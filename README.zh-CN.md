@@ -85,4 +85,4 @@ PR、必需检查和发行流程见[贡献指南](CONTRIBUTING.zh-CN.md)。功�
 
 ## 许可证
 
-IQuji Community Mobile 使用 [LGPL-3.0-or-later](LICENSE)，并附有 [GPL-3.0 正文](COPYING)。随附工具与字体的许可见[第三方声明](THIRD_PARTY_NOTICES.zh-CN.md)。参与项目时请遵守[行为准则](CODE_OF_CONDUCT.zh-CN.md)。
+IQuji Community Mobile 源文件使用 [MPL-2.0](LICENSE)，具有独立声明的第三方材料除外。随附工具与字体的许可见[第三方声明](THIRD_PARTY_NOTICES.zh-CN.md)。参与项目时请遵守[行为准则](CODE_OF_CONDUCT.zh-CN.md)。

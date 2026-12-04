@@ -57,15 +57,24 @@ class PublicationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unexpected JVM class"):
                 check_packaged_namespace(archive, "shape.aar", UI_GROUP)
 
-    def test_license_pair(self):
+    def test_complete_mpl_license_replaces_obsolete_pair(self):
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
             jar = root.joinpath(*UI_GROUP.split("."), "shape", "1.0", "shape-1.0.jar")
             jar.parent.mkdir(parents=True)
-            jar.write_bytes(package({"META-INF/COPYING": b"sample", "META-INF/LICENSE": b"sample"}))
+            license_name = "META-INF/licenses/iquji-community-mobile/shape/LICENSE"
+            license_text = (Path(__file__).resolve().parents[1] / "LICENSE").read_bytes()
+            jar.write_bytes(package({license_name: license_text}))
             self.assertEqual(check_artifacts(root), 1)
-            jar.write_bytes(package({"META-INF/COPYING": b"sample"}))
+            jar.write_bytes(package({"META-INF/NOTICE": b"sample"}))
             with self.assertRaisesRegex(ValueError, "missing project license"):
+                check_artifacts(root)
+            jar.write_bytes(package({license_name: b"Mozilla Public License Version 2.0\n"}))
+            with self.assertRaisesRegex(ValueError, "complete MPL-2.0"):
+                check_artifacts(root)
+            jar.write_bytes(package({license_name: license_text,
+                                    str(Path(license_name).with_name("COPYING")): b"obsolete"}))
+            with self.assertRaisesRegex(ValueError, "obsolete project license"):
                 check_artifacts(root)
 
     def test_sdk_log_requires_constant(self):

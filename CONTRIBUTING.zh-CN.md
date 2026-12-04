@@ -72,4 +72,4 @@ GitHub 分别检查候选提交，以及该提交与目标分支的合并结果�
 
 ## 安全与许可
 
-漏洞按[安全政策](SECURITY.zh-CN.md)私下报告。贡献按项目的 [LGPL-3.0-or-later 许可证](LICENSE)分发。新增依赖或随附资源时，在[第三方声明](THIRD_PARTY_NOTICES.zh-CN.md)中记录来源与许可，并提供对应的英文说明。
+漏洞按[安全政策](SECURITY.zh-CN.md)私下报告。贡献按项目的 [MPL-2.0 许可证](LICENSE)分发。新增依赖或随附资源时，在[第三方声明](THIRD_PARTY_NOTICES.zh-CN.md)中记录来源与许可，并提供对应的英文说明。
