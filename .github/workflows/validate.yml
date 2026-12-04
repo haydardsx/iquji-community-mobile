@@ -2,6 +2,9 @@ name: Validate mobile baseline
 on:
   push:
     branches: [main, 'release/**']
+  pull_request:
+    branches: [main, 'release/**']
+    types: [opened, reopened, synchronize, edited, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +20,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: 核对 PR 分支及维护变更范围
+        if: github.event_name == 'pull_request'
+        run: python3 .github/scripts/gate_policy.py
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin

@@ -4,7 +4,7 @@
 
 ## 分支与检查
 
-在 `main` 上运行 **Manage release branches** 创建 `release/X.Y.Z`。贡献使用带类型的用途分支，目标为未封版的版本分支。两项 App 检查成功后，选择 `merge` 操作并填写 PR 编号。只有版本 PR 可以进入 `main`，文档与维护修改也遵循此路径。已发行版本分支永久保留并封版。用途分支合入后，只有当前提交仍等于已审源提交时才删除。
+在 `main` 上运行 **Manage release branches** 创建 `release/X.Y.Z`。产品改动通过用途分支进入未封版的版本分支。仅改文档、测试、CI 或站点维护的 PR 可直接进入 `main`，前提是产品代码、依赖和版本均未改变。两项 App 检查成功后选择 `merge` 并填写 PR 编号。已发行版本分支永久保留并封版。用途分支合入后，只在当前提交仍等于已审源提交时删除。
 
 **Trusted mobile gates** 分别构建候选提交和它与当前目标基线的合并结果。检查策略取自受保护的 `main`，结果由仓库专用 App 签发。构建或门禁策略变更需要在策略审阅环境中获得维护者批准。PR 或基线变化后重新验证。**Validate mobile baseline** 也支持在 `main` 手动运行。
 
@@ -35,7 +35,7 @@ Central 账号必须拥有 `com.iquji` 命名空间权限。PGP 签名身份使�
 
 ## 发行与恢复
 
-获准的 `release/X.Y.Z` PR 合入 `main` 后，**Release** 工作流核对精确合并修订，构建全部平台，在独立作业签名，创建不可改指标签，发布 Central 并验证独立消费工程，最后发布 demo 下载和文档站。没有匹配版本合并记录的 main 推送不会发包。
+获准的 `release/X.Y.Z` PR 合入 `main` 后，**Release** 工作流核对该合并修订，构建平台制品，在独立作业签名，创建不可改指的标签，发布 Central 并验证独立消费工程。仅在原生 Demo 的构建输入有变化时追加 APK 和 iOS 模拟器框架。每个版本更新 [CHANGELOG.md](../CHANGELOG.md)。**Community Mobile Pages** 工作流从受保护的 `main` 独立部署文档和浏览器示例。维护 PR 合入后运行 CI 并可部署站点。
 
 Android `versionCode` 为 `major × 1,000,000 + minor × 1,000 + patch`；minor、patch 必须小于 1,000，major 最大为 2,099。每次发行递增版本。iOS 下载项是需要宿主应用的 arm64 Simulator framework，并非可安装 App。
 

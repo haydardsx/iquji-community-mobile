@@ -9,7 +9,7 @@ from zipfile import ZipFile
 import unittest
 from unittest.mock import patch
 from central_publish import next_action, publish as publish_central
-from release_state import validate_release, read_state, state_body, version_code, save_state
+from release_state import demo_inputs_changed, release_context, validate_release, read_state, state_body, version_code, save_state
 from restore_release import restore
 from tag_release import tag_release
 
@@ -47,6 +47,32 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(read_state(state_body(state)), state)
         with self.assertRaisesRegex(ValueError, "no recoverable"):
             read_state("Unrelated release")
+
+    def test_native_demo_ignores_docs_tests_and_only_release_version(self):
+        before = '[versions]\nmobile = "1.2.2"\nkotlin = "2.3.0"\n'
+        after = '[versions]\nmobile = "1.2.3"\nkotlin = "2.3.0"\n'
+        changes = b"demo/README.md\0demo/shared/src/commonTest/Example.kt\0site/docs/index.md\0gradle/libs.versions.toml\0"
+        with patch("release_state.subprocess.check_output", side_effect=[changes, before, after]):
+            self.assertFalse(demo_inputs_changed("base", "head"))
+        with patch("release_state.subprocess.check_output", return_value=b"demo/src/main/Example.kt\0"):
+            self.assertTrue(demo_inputs_changed("base", "head"))
+        with patch("release_state.subprocess.check_output", side_effect=[changes, before, after.replace("2.3.0", "2.3.1")]):
+            self.assertTrue(demo_inputs_changed("base", "head"))
+
+    def test_reserved_demo_decision_is_used_even_if_another_release_completes(self):
+        prior = {**self.context, "notes": "Changes", "demo_changed": False, "previous_demo_tag": "v1.2.1"}
+        release = {"tag_name": "v1.2.3", "body": state_body(prior)}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "gradle").mkdir()
+            (root / "gradle/libs.versions.toml").write_text('[versions]\nmobile = "1.2.3"\n')
+            with patch("release_state.pages", side_effect=[[{"number": 42}], [release]]), \
+                    patch("release_state.github", return_value={**self.pr, "number": 42}), \
+                    patch("release_state.subprocess.run") as git, \
+                    patch("release_state.demo_release_baseline") as baseline:
+                git.return_value.returncode = 0
+                self.assertEqual(release_context(self.repository, self.context["commit"], root), prior)
+                baseline.assert_not_called()
 
     def test_android_version_code_is_monotonic_across_release_levels(self):
         versions = ("0.2.1", "0.2.999", "0.3.0", "0.999.999", "1.0.0", "2099.999.999")

@@ -4,7 +4,7 @@
 
 ## Branches and checks
 
-Use **Manage release branches** on `main` to create `release/X.Y.Z`. Contributions use typed branches and target an open release branch. Select the `merge` operation with a PR number after both App checks succeed. A release PR is the only route into `main`; documentation and maintenance changes follow the same route. Published release branches remain sealed. Merged contribution branches are removed only when their current commit still matches the reviewed source.
+Use **Manage release branches** on `main` to create `release/X.Y.Z`. Product contributions target an open release branch. Documentation, test, CI and site maintenance can target `main` when the diff leaves product code, dependencies and versions intact. Select the `merge` operation after both App checks succeed. Published release branches remain sealed. Merged contribution branches are removed only when their current commit still matches the reviewed source.
 
 **Trusted mobile gates** builds the candidate and the merge with the current target independently. It uses the policy from protected `main`, and its App signs both results. Changes to build or gate policy require approval in the policy review environment. Changing a PR or its baseline requires a new run. **Validate mobile baseline** also supports a manual run on `main`.
 
@@ -35,7 +35,7 @@ The Central account must control the `com.iquji` namespace. PGP signing identity
 
 ## Releases and recovery
 
-The **Release** workflow runs after an approved `release/X.Y.Z` PR merges into `main`. It validates that exact merge, builds every platform, signs in a separate job, creates an immutable version tag, publishes to Central, verifies an independent consumer, publishes demo downloads, and deploys the documentation. A main push without a matching release merge does not publish.
+The **Release** workflow validates an approved `release/X.Y.Z` merge, builds every platform, signs in a separate job, creates an immutable version tag, publishes to Central and verifies an independent consumer. It uploads native demo downloads only when inputs changed since the last demo release. Update [CHANGELOG.md](../CHANGELOG.md) for each release. The **Community Mobile Pages** workflow independently deploys the documentation and browser showcase from protected `main`. Maintenance merges run CI and can deploy Pages.
 
 Android `versionCode` is `major × 1,000,000 + minor × 1,000 + patch`; minor and patch must be below 1,000, and major at most 2,099. Version numbers increase on each release. The iOS download is an arm64 Simulator framework requiring an application host, not an installable app.
 

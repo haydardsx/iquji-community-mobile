@@ -42,18 +42,27 @@ def sign(staging, output, context):
                      "--armor", "--detach-sign", str(path)], env=environment)
             execute(["gpg", "--batch", "--verify", str(path) + ".asc", str(path)], env=environment)
         bundle(repository, version, output / "central.zip")
-        keystore = private / "demo.jks"
-        keystore.write_bytes(base64.b64decode(os.environ["ANDROID_KEYSTORE_BASE64"], validate=True))
-        keystore.chmod(0o600)
-        tools = Path(os.environ["ANDROID_HOME"]) / "build-tools" / os.environ.get("ANDROID_BUILD_TOOLS", "36.0.0")
-        unsigned = staging / "demo-release-unsigned.apk"
-        aligned = private / "aligned.apk"
-        execute([str(tools / "zipalign"), "-p", "-f", "4", str(unsigned), str(aligned)])
-        apk = output / f"community-mobile-demo-{version}.apk"
-        execute([str(tools / "apksigner"), "sign", "--ks", str(keystore), "--ks-key-alias", os.environ["ANDROID_KEY_ALIAS"],
-                 "--ks-pass", "env:ANDROID_KEYSTORE_PASSWORD", "--key-pass", "env:ANDROID_KEY_PASSWORD",
-                 "--out", str(apk), str(aligned)])
-        execute([str(tools / "apksigner"), "verify", "--verbose", str(apk)])
+        if context.get("demo_changed", True):
+            sign_demo(staging, output, version, private)
+    manifest = {**context, "files": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                                   for path in sorted(output.iterdir()) if path.name != "central.zip"}}
+    (output / "release-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (output / "SHA256SUMS").write_text("".join(f"{digest}  {name}\n" for name, digest in manifest["files"].items()))
+
+
+def sign_demo(staging, output, version, private):
+    keystore = private / "demo.jks"
+    keystore.write_bytes(base64.b64decode(os.environ["ANDROID_KEYSTORE_BASE64"], validate=True))
+    keystore.chmod(0o600)
+    tools = Path(os.environ["ANDROID_HOME"]) / "build-tools" / os.environ.get("ANDROID_BUILD_TOOLS", "36.0.0")
+    unsigned = staging / "demo-release-unsigned.apk"
+    aligned = private / "aligned.apk"
+    execute([str(tools / "zipalign"), "-p", "-f", "4", str(unsigned), str(aligned)])
+    apk = output / f"community-mobile-demo-{version}.apk"
+    execute([str(tools / "apksigner"), "sign", "--ks", str(keystore), "--ks-key-alias", os.environ["ANDROID_KEY_ALIAS"],
+             "--ks-pass", "env:ANDROID_KEYSTORE_PASSWORD", "--key-pass", "env:ANDROID_KEY_PASSWORD",
+             "--out", str(apk), str(aligned)])
+    execute([str(tools / "apksigner"), "verify", "--verbose", str(apk)])
     framework = staging / "IqujiUiDemo.framework"
     archive = output / f"community-mobile-demo-{version}-ios-simulator-arm64.zip"
     with ZipFile(archive, "w", compression=ZIP_DEFLATED) as package:
@@ -67,10 +76,6 @@ def sign(staging, output, context):
         package.writestr(ZipInfo("README.txt", (1980, 1, 1, 0, 0, 0)), "iOS Simulator arm64 framework, iOS 16+. Add it to an iOS host project and present MainViewControllerKt.MainViewController(). This archive is not an installable iOS app.\n")
         for license_name in ("LICENSE", "COPYING"):
             package.writestr(ZipInfo(license_name, (1980, 1, 1, 0, 0, 0)), (staging / license_name).read_bytes())
-    manifest = {**context, "files": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-                                   for path in sorted(output.iterdir()) if path.name != "central.zip"}}
-    (output / "release-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (output / "SHA256SUMS").write_text("".join(f"{digest}  {name}\n" for name, digest in manifest["files"].items()))
 
 
 if __name__ == "__main__":

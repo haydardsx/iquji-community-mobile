@@ -33,6 +33,10 @@ def restore(repository, context, output):
         return False
     output.mkdir(parents=True, exist_ok=True)
     if state.get("demo_complete"):
+        if not context.get("demo_changed", True):
+            (output / "release-manifest.json").write_text(json.dumps(state["demo_manifest"]))
+            validate_manifest(output, context, state["demo_manifest"])
+            return True
         subprocess.run(["gh", "release", "download", "v" + context["version"], "--repo", repository,
                         "--dir", str(output)], check=True)
         validate_manifest(output, context, state["demo_manifest"])

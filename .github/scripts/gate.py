@@ -6,8 +6,8 @@ from pathlib import Path
 import subprocess
 import tomllib
 
-from conventions import commits
-from gate_policy import CONTEXTS, SHA, description, policy_changed, snapshot, unchanged
+from conventions import RELEASE, commits
+from gate_policy import CONTEXTS, SHA, description, maintenance, policy_changed, snapshot, unchanged
 from github_api import GitHub
 
 
@@ -76,12 +76,18 @@ def checkout(state, mode, destination):
     os.chdir(directory)
     try:
         commits(state["base"], state["head"])
-        if state["target"] == "main":
+        if state["target"] == "main" and not RELEASE.fullmatch(state["source"]):
+            if not maintenance(state["base"], state["head"]):
+                raise ValueError("Product changes require a versioned release branch")
+        elif state["target"] == "main":
             version = tomllib.loads(Path("gradle/libs.versions.toml").read_text())["versions"]["mobile"]
             if version != state["source"].removeprefix("release/"):
                 raise ValueError("Release branch and project version must match")
             baseline = tomllib.loads(git("show", state["base"] + ":gradle/libs.versions.toml"))["versions"]["mobile"]
-            if tuple(map(int, version.split("."))) <= tuple(map(int, baseline.split("."))):
+            release = tuple(map(int, version.split(".")))
+            previous_version = tuple(map(int, baseline.split(".")))
+            tagged = git("ls-remote", "--refs", "origin", f"refs/tags/v{version}")
+            if tagged or release < previous_version:
                 raise ValueError("Release version must be newer than main")
         if mode == "integration":
             git("checkout", "--detach", state["base"])

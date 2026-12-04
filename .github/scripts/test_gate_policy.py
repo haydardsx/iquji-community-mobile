@@ -4,10 +4,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from conventions import commits, message, route
 from configure_github import configuration
-from gate_policy import description, may_delete, policy_changed, snapshot, unchanged, verified_statuses
+from gate_policy import description, maintenance, may_delete, policy_changed, snapshot, unchanged, verified_statuses
 
 REPO = "example/mobile"
 HEAD = "a" * 40
@@ -59,6 +60,21 @@ class GatePolicyTests(unittest.TestCase):
             changed = dict(original, **{key: "changed"})
             with self.subTest(key=key), self.assertRaises(ValueError):
                 unchanged(original, changed)
+
+    def test_maintenance_diff_excludes_library_and_dependency_changes(self):
+        def entry(name, mode=b"100644"):
+            return b":000000 " + mode + b" 0000000 1234567 A\0" + name + b"\0"
+        for diff, allowed in (
+            (entry(b"site/docs/index.md"), True),
+            (entry(b"site/showcase/src/Example.kt"), True),
+            (entry(b"site/package-lock.json"), False),
+            (entry(b".github/workflows/pages.yml"), True),
+            (entry(b"README.md", b"120000"), False),
+            (entry(b"README.md") + entry(b"modules/ui/widgets/src/MyComponent.kt"), False),
+            (entry(b"gradle/libs.versions.toml"), False),
+        ):
+            with self.subTest(diff=diff), patch("gate_policy.subprocess.check_output", return_value=diff):
+                self.assertEqual(maintenance(BASE, HEAD), allowed)
 
     def test_status_is_bound_to_app_pr_base_and_trusted_run(self):
         pr = snapshot(pull(), REPO)

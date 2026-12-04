@@ -24,6 +24,12 @@ def publish(repository, context, directory):
     if state.get("demo_manifest") and state["demo_manifest"] != manifest:
         raise ValueError("A previous run already reserved different demo artifacts")
     state["demo_manifest"] = manifest
+    if not context.get("demo_changed", True):
+        if manifest["files"] or release.get("assets"):
+            raise ValueError("An unchanged demo must not have new release attachments")
+        state["demo_complete"] = True
+        save_state(repository, release, state, complete=True)
+        return
     save_state(repository, release, state)
     assets = {asset["name"]: asset for asset in release.get("assets", [])}
     for name in [*manifest["files"], "release-manifest.json", "SHA256SUMS"]:

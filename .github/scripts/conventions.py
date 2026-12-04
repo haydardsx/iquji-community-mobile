@@ -23,12 +23,12 @@ def message(text):
         raise ValueError("Use an English Conventional Commit with the mobile scope, including the body")
 
 
-def route(source, target, *, same_repository=True, sealed=False):
+def route(source, target, *, same_repository=True, sealed=False, maintenance=False):
     if target == "main":
         if sealed:
             raise ValueError("Published release branches cannot be reused")
-        if not same_repository or not RELEASE.fullmatch(source):
-            raise ValueError("Only a release/X.Y.Z branch in this repository can target main")
+        if not same_repository or not (RELEASE.fullmatch(source) or (maintenance and BRANCH.fullmatch(source))):
+            raise ValueError("Use a release branch or an eligible maintenance branch in this repository")
     elif RELEASE.fullmatch(target):
         if sealed:
             raise ValueError("Published release branches are sealed")

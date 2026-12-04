@@ -6,7 +6,7 @@ Contributions to components, documentation, accessibility, and platform support 
 
 ## Branches and pull requests
 
-Start a typed branch, such as `feat/date-picker` or `fix/slider-focus`, from the target `release/X.Y.Z` branch. Open the pull request against that release branch. Documentation, build, and workflow changes follow the same route. Only a `release/X.Y.Z` pull request may target `main`.
+Start product changes on a branch such as `feat/date-picker` or `fix/slider-focus` from the target `release/X.Y.Z`. Open a PR against that release branch, then open a release PR to `main`. Documentation, tests, CI and site maintenance can target `main` directly when product code, dependencies and versions stay the same.
 
 Maintainers create version branches and merge reviewed pull requests through the GitHub Actions **Manage release branches** workflow (`branch-lifecycle.yml`). Use `operation=create` with `release_branch`, or `operation=merge` with `pull_request`. Passing checks do not automatically merge a pull request. The workflow verifies the current source and target revisions and uses a rebase merge.
 
@@ -66,7 +66,7 @@ The libraries and documentation must build using this repository and publicly av
 
 ## Releases
 
-A reviewed version branch merges into `main` to start a release. The version branch name, Gradle version, Maven metadata, and demo version must agree. GitHub builds the merged revision, publishes signed libraries to Maven Central, attaches the Android APK and iOS Simulator framework to the GitHub release, and deploys the documentation to GitHub Pages.
+A reviewed version branch merges into `main` to start a release. The version branch and Gradle and Maven versions must agree. Add release notes to [CHANGELOG.md](CHANGELOG.md). GitHub publishes signed libraries from the merged revision to Maven Central. It uploads a signed Android APK and iOS Simulator framework when their build inputs changed since the latest native demo release. The documentation and browser showcase deploy independently through GitHub Pages.
 
 Published tags and package versions are immutable. Retrying a release verifies existing outputs and resumes incomplete steps without replacing a published version. Release credentials are available only to protected release jobs.
 
