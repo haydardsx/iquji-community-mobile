@@ -19,6 +19,23 @@ def execute(command, **kwargs):
     return result.stdout
 
 
+def release_manifest(output, context):
+    # demo 仍参与构建和签名验证；只有决策要求发布时才进入公开附件清单。
+    names = (f"community-mobile-demo-{context['version']}.apk",
+             f"community-mobile-demo-{context['version']}-ios-simulator-arm64.zip")
+    files = {name: hashlib.sha256((output / name).read_bytes()).hexdigest()
+             for name in names} if context.get("demo_required", True) else {}
+    return {**context, "files": files}
+
+
+def write_release_metadata(output, context):
+    manifest = release_manifest(output, context)
+    path = output / "release-manifest.json"
+    path.write_text(json.dumps(manifest, indent=2) + "\n")
+    checksums = {**manifest["files"], path.name: hashlib.sha256(path.read_bytes()).hexdigest()}
+    (output / "SHA256SUMS").write_text("".join(f"{digest}  {name}\n" for name, digest in checksums.items()))
+
+
 def sign(staging, output, context):
     version = context["version"]
     repository = staging / "maven-repository"
@@ -67,10 +84,7 @@ def sign(staging, output, context):
         package.writestr(ZipInfo("README.txt", (1980, 1, 1, 0, 0, 0)), "iOS Simulator arm64 framework, iOS 16+. Add it to an iOS host project and present MainViewControllerKt.MainViewController(). This archive is not an installable iOS app.\n")
         for license_name in ("LICENSE",):
             package.writestr(ZipInfo(license_name, (1980, 1, 1, 0, 0, 0)), (staging / license_name).read_bytes())
-    manifest = {**context, "files": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-                                   for path in sorted(output.iterdir()) if path.name != "central.zip"}}
-    (output / "release-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (output / "SHA256SUMS").write_text("".join(f"{digest}  {name}\n" for name, digest in manifest["files"].items()))
+    write_release_metadata(output, context)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""核对不可改指标签与已有附件，完成同一修订的 demo 发行。"""
+"""核对不可改指标签与已有附件，按 demo 决策完成同一修订的发行。"""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from release_state import ensure_release, github, save_state
+from release_state import context_matches, ensure_release, github, save_state
 
 
 def publish(repository, context, directory):
@@ -19,11 +19,17 @@ def publish(repository, context, directory):
     if state["central_phase"] != "published":
         raise ValueError("Maven Central publication must finish before the demo release")
     manifest = json.loads((directory / "release-manifest.json").read_text())
-    if any(manifest.get(key) != value for key, value in context.items()):
+    if not context_matches(manifest, context):
         raise ValueError("Demo manifest has a different source revision")
-    if state.get("demo_manifest") and state["demo_manifest"] != manifest:
+    demo_required = context.get("demo_required", True)
+    if not demo_required and manifest["files"]:
+        raise ValueError("A release without demo changes must not publish demo assets")
+    previous_manifest = state.get("release_manifest") or state.get("demo_manifest")
+    if previous_manifest and previous_manifest != manifest:
         raise ValueError("A previous run already reserved different demo artifacts")
-    state["demo_manifest"] = manifest
+    state["release_manifest"] = manifest
+    if demo_required:
+        state["demo_manifest"] = manifest
     save_state(repository, release, state)
     assets = {asset["name"]: asset for asset in release.get("assets", [])}
     for name in [*manifest["files"], "release-manifest.json", "SHA256SUMS"]:
@@ -42,7 +48,8 @@ def publish(repository, context, directory):
                     raise ValueError("Existing release asset differs; refusing overwrite")
         else:
             subprocess.run(["gh", "release", "upload", tag, str(path), "--repo", repository], check=True)
-    state["demo_complete"] = True
+    state["demo_complete"] = demo_required
+    state["release_complete"] = True
     save_state(repository, release, state, complete=True)
 
 

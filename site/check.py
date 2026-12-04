@@ -6,6 +6,7 @@ import re
 import tomllib
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
+from changelog import page_content
 
 SITE = Path(__file__).resolve().parent
 DIST = SITE / "dist"
@@ -116,6 +117,10 @@ def main():
     pages = read_pages()
     for locale in ("", "/zh"):
         lang = "zh" if locale else "en"
+        assert (SITE / f"docs/{lang}/changelog.md").read_text() == page_content(SITE.parent, lang), "stale changelog page"
+        changelog = assert_page_meta(normalized(f"{locale}/changelog"), pages, indexed)
+        released = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", page_content(SITE.parent, lang), re.M)
+        assert released and all(version in "".join(changelog.text) for version in released), "missing release notes"
         home = assert_page_meta(normalized(locale or "/"), pages, indexed)
         assert any(f"/showcase/index.html?lang={lang}&component=hero" in f for f in home.frames), locale
 

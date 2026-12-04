@@ -1,6 +1,6 @@
 # IQuji Community Mobile
 
-[简体中文](README.zh-CN.md) · [Documentation & live previews](https://community-mobile.iquji.com) · [Releases](https://github.com/haydardsx/iquji-community-mobile/releases)
+[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Documentation & live previews](https://community-mobile.iquji.com) · [Releases](https://github.com/haydardsx/iquji-community-mobile/releases)
 
 Compose Multiplatform UI components for Android and iOS, with glass surfaces, smooth corners, adaptable themes, and independent foundation modules.
 
@@ -58,6 +58,8 @@ For example, use `implementation("com.iquji.mobile.community.component:shape:0.2
 ## Try the demo
 
 [GitHub Releases](https://github.com/haydardsx/iquji-community-mobile/releases) contains the Android demo APK and the iOS Simulator arm64 framework archive. The framework exposes a Compose view controller for integration into an iOS host application; it is not a standalone iOS app.
+
+New demo downloads are published when the demo or its runtime dependencies change. For other library releases, use the demo download linked from the [release notes](https://github.com/haydardsx/iquji-community-mobile/releases).
 
 Build the Android demo or iOS Simulator framework from the repository root:
 

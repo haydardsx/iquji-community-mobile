@@ -1,6 +1,6 @@
 # IQuji Community Mobile
 
-[English](README.md) · [文档与在线预览](https://community-mobile.iquji.com/zh/) · [发行版本](https://github.com/haydardsx/iquji-community-mobile/releases)
+[English](README.md) · [更新日志](CHANGELOG.zh-CN.md) · [文档与在线预览](https://community-mobile.iquji.com/zh/) · [发行版本](https://github.com/haydardsx/iquji-community-mobile/releases)
 
 面向 Android 和 iOS 的 Compose Multiplatform UI 组件库，提供毛玻璃表面、平滑圆角、可配置主题，以及可独立使用的基础模块。
 
@@ -58,6 +58,8 @@ kotlin.sourceSets.commonMain.dependencies {
 ## 体验 demo
 
 [GitHub Releases](https://github.com/haydardsx/iquji-community-mobile/releases) 提供 Android demo APK 与 iOS Simulator arm64 framework 压缩包。framework 提供 Compose 视图控制器，需要接入 iOS 宿主应用，不是独立的 iOS App。
+
+demo 或运行时依赖发生变化时才发布新的 demo 下载。其他库版本可使用[发行说明](https://github.com/haydardsx/iquji-community-mobile/releases)链接的最近一次 demo。
 
 在仓库根目录构建 Android demo 或 iOS 模拟器 framework：
 

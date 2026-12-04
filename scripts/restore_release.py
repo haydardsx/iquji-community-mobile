@@ -8,12 +8,12 @@ from pathlib import Path, PurePosixPath
 import stat
 import subprocess
 from zipfile import ZipFile
-from release_state import ensure_release, github, pages, read_state, save_state
+from release_state import context_matches, ensure_release, github, pages, read_state, save_state
 
 
 def validate_manifest(directory, context, expected):
     manifest = json.loads((directory / "release-manifest.json").read_text())
-    if manifest != expected or any(manifest.get(key) != value for key, value in context.items()):
+    if manifest != expected or not context_matches(manifest, context):
         raise ValueError("Restored release manifest differs")
     for name, digest in manifest["files"].items():
         if Path(name).name != name or hashlib.sha256((directory / name).read_bytes()).hexdigest() != digest:
@@ -27,15 +27,16 @@ def restore(repository, context, output):
         return False
     release = matches[0]
     state = read_state(release.get("body") or "")
-    if any(state.get(key) != value for key, value in context.items()):
+    if not context_matches(state, context):
         raise ValueError("Existing version belongs to another commit")
-    if not state.get("signed_artifact") and not state.get("demo_complete"):
+    complete = state.get("release_complete") or state.get("demo_complete")
+    if not state.get("signed_artifact") and not complete:
         return False
     output.mkdir(parents=True, exist_ok=True)
-    if state.get("demo_complete"):
+    if complete:
         subprocess.run(["gh", "release", "download", "v" + context["version"], "--repo", repository,
                         "--dir", str(output)], check=True)
-        validate_manifest(output, context, state["demo_manifest"])
+        validate_manifest(output, context, state.get("release_manifest") or state["demo_manifest"])
         return True
     record = state["signed_artifact"]
     artifact = github(f"repos/{repository}/actions/artifacts/{int(record['id'])}")
@@ -57,7 +58,7 @@ def restore(repository, context, output):
 
 def record(repository, context, directory, artifact_id):
     release, state = ensure_release(repository, context)
-    if state.get("signed_artifact") or state.get("demo_complete"):
+    if state.get("signed_artifact") or state.get("release_complete") or state.get("demo_complete"):
         return
     manifest = json.loads((directory / "release-manifest.json").read_text())
     validate_manifest(directory, context, manifest)
