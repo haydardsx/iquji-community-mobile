@@ -16,4 +16,7 @@ bash site/build-showcase.sh --no-daemon
 npm --prefix site ci --ignore-scripts
 npm --prefix site run build
 python3 "$checks_root/site/check.py" --site "$candidate_root/site"
+mkdir -p site/dist/legal
+cp LICENSE THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.zh-CN.md site/dist/legal/
+cp -R licenses site/dist/legal/
 python3 "$checks_root/.github/scripts/public_tree.py" --directory site/dist

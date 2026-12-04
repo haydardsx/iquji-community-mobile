@@ -5,8 +5,8 @@ import os
 import subprocess
 from urllib.parse import quote
 
-from conventions import RELEASE
-from gate import read_snapshot, sealed, trusted_main
+from conventions import BRANCH, RELEASE
+from gate import pull_files, read_snapshot, sealed, trusted_main
 from gate_policy import may_delete, unchanged, verified_statuses
 from github_api import GitHub
 
@@ -28,12 +28,20 @@ def merge(api, number):
     })
     if not result.get("merged"):
         raise ValueError("GitHub refused the protected pull request merge")
-    if before["target"] != "main":
+    if before["lane"] == "docs":
+        if api.repo("GET", "git/ref/heads/main")["object"]["sha"] != result["sha"]:
+            raise ValueError("Main moved after the documentation merge; run cleanup from the new main")
+        cleanup_merged(api, number)
+    elif before["target"] != "main":
         cleanup(api, number)
 
 
 def cleanup(api, number):
     trusted_main(api)
+    cleanup_merged(api, number)
+
+
+def cleanup_merged(api, number):
     pr = api.repo("GET", f"pulls/{number}")
     branch = pr["head"]["ref"]
     if not pr.get("merged") or pr["head"]["repo"]["full_name"] != api.repository:
@@ -44,7 +52,8 @@ def cleanup(api, number):
         if "HTTP 404" in str(error):
             return
         raise
-    if not may_delete(pr, api.repository, current):
+    files = pull_files(api, pr) if pr["base"]["ref"] == "main" and BRANCH.fullmatch(branch) else None
+    if not may_delete(pr, api.repository, current, files):
         return
     # REST 删除没有 SHA 条件，使用 Git 租约避免删掉合入后新增的提交。
     subprocess.run([

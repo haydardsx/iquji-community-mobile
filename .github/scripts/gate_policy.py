@@ -1,4 +1,7 @@
 """门禁、状态绑定与分支生命周期的纯策略。"""
+import hashlib
+import json
+from pathlib import PurePosixPath
 import re
 
 from conventions import BRANCH, RELEASE, message, route
@@ -6,21 +9,70 @@ from conventions import BRANCH, RELEASE, message, route
 SHA = re.compile(r"[0-9a-f]{40}")
 CONTEXTS = ("mobile/candidate", "mobile/integration")
 POLICY_PATHS = (".github/", ".githooks/", "scripts/")
+DOC_ROOT_FILES = frozenset(
+    name + language + ".md"
+    for name in ("README", "CONTRIBUTING", "CODE_OF_CONDUCT", "SECURITY", "CHANGELOG")
+    for language in ("", ".zh-CN")
+)
 
 
-def snapshot(pr, repository, sealed=False):
+def documentation_path(path):
+    if (not isinstance(path, str) or not path or "\\" in path or
+            any(ord(char) < 32 or ord(char) == 127 for char in path)):
+        return False
+    parts = path.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return False
+    if path in DOC_ROOT_FILES:
+        return True
+    if path == ".github/workflows/documentation.yml":
+        return True
+    suffix = PurePosixPath(path).suffix
+    return ((len(parts) > 1 and parts[0] == "docs" and suffix == ".md") or
+            (len(parts) > 1 and parts[0] == "site"))
+
+
+def docs_only(files):
+    # 同时检查重命名前后的路径，不能把代码移入文档目录来绕过发行门禁。
+    if not files:
+        return False
+    for item in files:
+        if item.get("status") not in ("added", "modified", "removed", "renamed"):
+            return False
+        if not documentation_path(item.get("filename")):
+            return False
+        old = item.get("previous_filename")
+        if item["status"] == "renamed" and not old:
+            return False
+        if old is not None and not documentation_path(old):
+            return False
+    return True
+
+
+def files_digest(files):
+    manifest = sorted((item["filename"], item["status"], item.get("previous_filename", ""),
+                       item.get("sha", "")) for item in files)
+    return hashlib.sha256(json.dumps(manifest, separators=(",", ":")).encode()).hexdigest()
+
+
+def snapshot(pr, repository, sealed=False, files=None):
     if pr.get("state") != "open" or pr.get("draft") or pr.get("merged"):
         raise ValueError("The pull request must be open and ready for review")
     source = pr["head"]["ref"]
     target = pr["base"]["ref"]
     same = pr["head"]["repo"]["full_name"] == repository
     # 来源路由与标题来自 API，不能使用工作流输入中的声明。
-    route(source, target, same_repository=same, sealed=sealed)
+    documentation = BRANCH.fullmatch(source) and target == "main" and docs_only(files)
+    route(source, target, same_repository=same, sealed=sealed, docs_only=documentation)
     message(pr["title"])
     result = {
         "number": str(pr["number"]), "source": source, "target": target,
         "head": pr["head"]["sha"], "base": pr["base"]["sha"],
         "repository": repository, "title": pr["title"],
+        "lane": "docs" if documentation else "full",
+        "files_digest": files_digest(files) if files is not None else "",
+        "policy": policy_changed(path for item in (files or [])
+                                 for path in (item["filename"], item.get("previous_filename")) if path),
     }
     if not all(SHA.fullmatch(result[field]) for field in ("head", "base")):
         raise ValueError("Invalid source or target commit")
@@ -63,8 +115,10 @@ def verified_statuses(statuses, pr, bot_login, run_lookup, repository, trusted_s
         raise ValueError("The trusted policy changed; run both gates again")
 
 
-def may_delete(pr, repository, current_sha):
-    return bool(pr.get("merged") and RELEASE.fullmatch(pr["base"]["ref"]) and
+def may_delete(pr, repository, current_sha, files=None):
+    target = pr["base"]["ref"]
+    documentation = target == "main" and docs_only(files)
+    return bool(pr.get("merged") and (RELEASE.fullmatch(target) or documentation) and
                 BRANCH.fullmatch(pr["head"]["ref"]) and
                 pr["head"]["repo"]["full_name"] == repository and
                 current_sha == pr["head"]["sha"])
@@ -72,6 +126,7 @@ def may_delete(pr, repository, current_sha):
 
 def policy_changed(paths):
     return any(path.startswith(POLICY_PATHS) or path.startswith("gradle/") or
+               (path.startswith("site/") and not path.startswith("site/docs/")) or
                path.endswith((".gradle", ".gradle.kts")) or
                path in ("gradlew", "gradlew.bat", "gradle.properties", "site/build-showcase.sh",
                         "site/check.py", "site/package.json", "site/package-lock.json")

@@ -6,8 +6,8 @@ from pathlib import Path
 import subprocess
 import tomllib
 
-from conventions import commits
-from gate_policy import CONTEXTS, SHA, description, policy_changed, snapshot, unchanged
+from conventions import RELEASE, commits
+from gate_policy import CONTEXTS, SHA, description, docs_only, policy_changed, snapshot, unchanged
 from github_api import GitHub
 
 
@@ -19,7 +19,7 @@ def output(name, value):
 
 
 def sealed(api, branch):
-    if branch == "main":
+    if not RELEASE.fullmatch(branch):
         return False
     for pr in api.pages("pulls?state=closed&base=main"):
         if pr["head"]["ref"] == branch and pr.get("merged_at"):
@@ -27,10 +27,25 @@ def sealed(api, branch):
     return False
 
 
+def pull_files(api, pr):
+    files = list(api.pages(f"pulls/{int(pr['number'])}/files"))
+    count = pr.get("changed_files")
+    # GitHub 最多返回 3000 个文件；缺页或缺失计数时不允许缩小验证范围。
+    if (type(count) is not int or count < 1 or count > 3000 or len(files) != count or
+            len({item["filename"] for item in files}) != count):
+        raise ValueError("The complete pull request file list is required")
+    return files
+
+
 def read_snapshot(api, number):
     pr = api.repo("GET", f"pulls/{int(number)}")
     branch = pr["head"]["ref"] if pr["base"]["ref"] == "main" else pr["base"]["ref"]
-    return snapshot(pr, api.repository, sealed(api, branch))
+    closed = sealed(api, branch)
+    files = pull_files(api, pr)
+    state = snapshot(pr, api.repository, closed, files)
+    # 分页读取期间不能接受来源、目标、标题或状态已经变化的 PR。
+    unchanged(state, snapshot(api.repo("GET", f"pulls/{int(number)}"), api.repository, closed, files))
+    return state
 
 
 def trusted_main(api):
@@ -45,13 +60,47 @@ def trusted_main(api):
 def prepare(api, number):
     trusted_main(api)
     state = read_snapshot(api, number)
-    files = api.pages(f"pulls/{int(number)}/files")
-    changed = policy_changed(item["filename"] for item in files)
     # JSON 保留为单行输出；SHA 和分支仍分别经过策略校验。
     output("snapshot", json.dumps(state, ensure_ascii=True))
     for field in ("number", "head", "base"):
         output(field, state[field])
-    output("policy", "true" if changed else "false")
+    output("policy", "true" if state["policy"] else "false")
+    output("lane", state["lane"])
+
+
+def git_docs_only(base, head):
+    """核对文档提交的实际 Git 路径和文件类型，不接受隐藏代码提交。"""
+    def git(*args):
+        return subprocess.check_output(["git", *args])
+    if subprocess.run(["git", "merge-base", "--is-ancestor", base, head], capture_output=True).returncode:
+        return False
+
+    def changed(before, after):
+        fields = git("diff", "--name-status", "--no-renames", "-z", before, after).decode().split("\0")[:-1]
+        files = []
+        for index in range(0, len(fields), 2):
+            status, path = fields[index:index + 2]
+            kind = {"A": "added", "M": "modified", "D": "removed"}.get(status)
+            if kind is None:
+                return None
+            for revision in (before, after):
+                entry = git("ls-tree", "-z", revision, "--", ":(literal)" + path)
+                if entry and not entry.startswith((b"100644 blob ", b"100755 blob ")):
+                    return None
+            files.append({"filename": path, "status": kind})
+        return files
+
+    combined = changed(base, head)
+    if combined is None or not docs_only(combined):
+        return False
+    for line in git("rev-list", "--parents", f"{base}..{head}").decode().splitlines():
+        revisions = line.split()
+        if len(revisions) != 2:
+            return False
+        files = changed(revisions[1], revisions[0])
+        if files is None or (files and not docs_only(files)):
+            return False
+    return True
 
 
 def checkout(state, mode, destination):
@@ -76,7 +125,13 @@ def checkout(state, mode, destination):
     os.chdir(directory)
     try:
         commits(state["base"], state["head"])
-        if state["target"] == "main":
+        changed_paths = git("diff", "--name-only", "--no-renames", "-z",
+                            f"{state['base']}...{state['head']}").split("\0")
+        if policy_changed(path for path in changed_paths if path) and not state["policy"]:
+            raise ValueError("Changed policy files require a new gate run with maintainer approval")
+        if state["lane"] == "docs" and not git_docs_only(state["base"], state["head"]):
+            raise ValueError("The documentation lane requires only regular documentation files on the current baseline")
+        if state["target"] == "main" and state["lane"] != "docs":
             version = tomllib.loads(Path("gradle/libs.versions.toml").read_text())["versions"]["mobile"]
             if version != state["source"].removeprefix("release/"):
                 raise ValueError("Release branch and project version must match")

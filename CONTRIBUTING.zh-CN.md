@@ -6,11 +6,13 @@
 
 ## 分支与 PR
 
-从目标 `release/X.Y.Z` 分支创建带类型的用途分支，例如 `feat/date-picker` 或 `fix/slider-focus`，然后向该版本分支提交 PR。文档、构建和工作流改动采用相同路径。只有 `release/X.Y.Z` 分支的 PR 可以合入 `main`。
+每个产品版本先从受保护的 `main` 创建 `release/X.Y.Z`。再从该版本分支创建带类型的用途分支，例如 `feat/date-picker` 或 `fix/slider-focus`，向版本分支提交 PR。用途分支通过检查并合入后，版本分支再向 `main` 提交独立 PR，针对最新 main 基线重新验证。组件、demo、共享构建、依赖、许可与门禁改动采用此路径。
+
+文档与 GitHub Pages 改动可以从 `main` 创建用途分支并直接向 `main` 提交 PR。此例外依据每个实际改动文件判断，不依赖分支名称。允许范围为根目录的双语 README、贡献指南、行为准则、安全指南和变更日志，`docs/` 下的 Markdown、`site/` 下的全部文件，以及 `.github/workflows/documentation.yml`。如果同时改动组件、demo、共享工具、许可或其他工作流，仍须向版本分支提交。站点构建与部署改动仍需策略审阅。此路径只更新站点，不发布 Maven 包或 demo 制品。
 
 维护者通过 GitHub Actions 的 **Manage release branches** 工作流（`branch-lifecycle.yml`）创建版本分支和合并通过审查的 PR。创建时使用 `operation=create` 与 `release_branch`，合并时使用 `operation=merge` 与 `pull_request`。检查通过后不会自动合并；工作流会再次核对当前源提交与目标提交，再执行 rebase 合并。
 
-用途分支合入版本分支后，如果没有新的提交，项目将删除该用途分支。已发行的版本分支保留并停止接收改动。每个新版本都从 `main` 创建新的版本分支。
+用途分支合入版本分支，或文档与 Pages 分支合入 `main` 后，如果没有新的提交，项目将删除该用途分支。已合入 `main` 的版本分支保留并停止接收改动。每个新版本都从 `main` 创建新的版本分支。
 
 每个 PR 聚焦一个明确问题，描述最终行为、兼容性影响及实际完成的验证。视觉改动附上截图，行为变化同步更新英文与中文文档。
 
@@ -60,13 +62,17 @@ npm --prefix site run check
 
 ## 必需检查
 
-GitHub 分别检查候选提交，以及该提交与目标分支的合并结果。两个阶段验证贡献规范、公开内容、平台构建、测试和文档。候选提交或目标分支更新后，需要重新验证。检查逻辑本身的改动需要维护者审阅。
+GitHub 独立检查候选提交，以及该提交与目标分支的合并结果。产品改动在两个阶段执行平台构建、测试、制品检查与文档检查。确认只涉及文档与 Pages 的贡献，在两个阶段执行 Wasm showcase 和站点检查，均不提供发行凭据。文件分类同时核对重命名、文件类型和完整贡献历史；先修改组件再回退的提交不能使用独立站点路径。文档与 Pages 分支请求检查前，先 rebase 到最新 `main`。
+
+候选提交或目标分支更新后，需要重新验证。用途分支检查成功不能替代版本分支合入 `main` 前的再次检查。构建、部署或门禁策略改动需要维护者审阅。
 
 库与文档必须使用本仓和公开依赖完成构建。凭据仅存放在相应的受保护 GitHub 环境中，不得进入源码或构建产物。
 
 ## 发行
 
-通过审查的版本分支合入 `main` 后启动发行。版本分支名称、Gradle 版本、Maven 元数据和 demo 版本必须一致。GitHub 构建合并后的修订，将签名库发布到 Maven Central，将 Android APK 与 iOS Simulator framework 附加到 GitHub Release，并将文档部署到 GitHub Pages。
+通过审查的版本分支合入 `main` 后启动发行。版本分支名称、Gradle 版本和 Maven 元数据必须一致。GitHub 构建合并后的修订，将签名库发布到 Maven Central，并将文档部署到 GitHub Pages。
+
+Demo 是否发布独立判断。首次发行包含签名 Android APK 与 iOS Simulator framework；后续只有 demo、库或运行构建输入相对最近一次成功 demo 发行发生变化时，才发布新的 demo 制品。仅修改库版本号不会产生新的 demo 下载。发布 demo 时，其版本与本次库发行一致。独立的文档与 Pages 合并不会启动库或 demo 发行。
 
 已发布的标签与包版本不可变。重试发行时验证既有产物并恢复未完成步骤，不替换已发布版本。发行凭据仅供受保护的发布作业使用。
 
