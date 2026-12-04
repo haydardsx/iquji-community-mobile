@@ -5,6 +5,11 @@
     "label": "Overview"
   },
   {
+    "type": "file",
+    "name": "changelog",
+    "label": "Changelog"
+  },
+  {
     "type": "dir",
     "name": "ui",
     "label": "Components",

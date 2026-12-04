@@ -5,6 +5,11 @@
     "label": "概览"
   },
   {
+    "type": "file",
+    "name": "changelog",
+    "label": "发行记录"
+  },
+  {
     "type": "dir",
     "name": "ui",
     "label": "组件库",

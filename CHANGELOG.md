@@ -2,8 +2,29 @@
 
 [简体中文](CHANGELOG.zh-CN.md)
 
-## Unreleased
+All notable changes are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
-- Compose Multiplatform UI components and six modular UI libraries.
-- Android demo and iOS Simulator framework.
-- English and Simplified Chinese documentation with interactive previews.
+## [Unreleased]
+
+No unreleased changes.
+
+## [0.2.1]
+
+### Added
+
+- Six Compose Multiplatform UI libraries for Android and iOS: core, shape, blur, glass, theme and widgets.
+- Components for forms, navigation, collections, feedback and overlays, with accessible behavior and shared design tokens.
+- English and Simplified Chinese documentation with interactive Compose Wasm previews.
+- A signed Android demo APK and an iOS Simulator arm64 framework, with checksums and integration instructions.
+
+### Changed
+
+- Organize all UI libraries under `modules/ui/`, preserving Kotlin packages, Android namespaces and Maven coordinates.
+- Distribute the project under the Mozilla Public License 2.0 (MPL-2.0); third-party materials retain their own licenses.
+
+### Release automation
+
+- Verify candidate commits and their integration with the latest target branch through independent GitHub App checks. Require English Conventional Commits and retain published release branches.
+- Publish Maven Central artifacts only after a matching `release/X.Y.Z` merge into `main`; other main updates do not publish packages.
+- Publish demo downloads when demo or library runtime code, resources or relevant build configuration has changed since the latest successful demo release. The first public release includes demos. A library version bump alone does not publish new demos.
+- Deploy documentation changes independently through GitHub Pages at `community-mobile.iquji.com`.

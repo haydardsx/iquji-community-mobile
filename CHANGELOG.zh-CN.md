@@ -2,8 +2,29 @@
 
 [English](CHANGELOG.md)
 
-## 未发行
+本文件记录各版本的重要变更。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-- Compose Multiplatform UI 组件及六个模块化 UI 库。
-- Android demo 和 iOS Simulator framework。
-- 英文、简体中文文档及交互预览。
+## [Unreleased]
+
+暂无未发行变更。
+
+## [0.2.1]
+
+### 新增
+
+- 面向 Android 与 iOS 的六个 Compose Multiplatform UI 库：core、shape、blur、glass、theme 和 widgets。
+- 表单、导航、集合、反馈与浮层组件，提供无障碍行为与共享设计令牌。
+- 英文与简体中文文档，以及交互式 Compose Wasm 组件预览。
+- 稳定签名的 Android demo APK 和 iOS Simulator arm64 framework，附校验和与接入说明。
+
+### 调整
+
+- 将全部 UI 库统一放入 `modules/ui/`，保持 Kotlin 包名、Android namespace 和 Maven 坐标不变。
+- 项目采用 Mozilla Public License 2.0（MPL-2.0）；第三方材料继续遵守各自许可证。
+
+### 发行自动化
+
+- 通过独立的 GitHub App 检查验证候选提交及其与最新目标基线的集成结果。提交使用英文 Conventional Commits，已发行版本分支保留。
+- 仅在匹配的 `release/X.Y.Z` 合入 `main` 后发布 Maven Central 制品；其他 main 更新不发包。
+- 相比最近一次成功发布的 demo，只有 demo 或组件库运行代码、资源或相关构建配置发生变化时才发布新的 demo 下载。首个公开版本包含 demo；单独递增库版本号不会重新发布 demo。
+- 文档变化独立通过 GitHub Pages 部署到 `community-mobile.iquji.com`。
