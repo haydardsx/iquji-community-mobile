@@ -1,0 +1,25 @@
+---
+title: "IqujiSwitchRow"
+description: "Capsule toggle switch with spring thumb translation and light shadow."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSwitchRow
+
+Capsule toggle switch with spring thumb translation and light shadow.
+
+<MobileExample id="switch-row" language="en" title="IqujiSwitchRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiSwitchRow
+
+@Composable
+fun SwitchExample() {
+    var active by remember { mutableStateOf(true) }
+    IqujiSwitchRow(label = "Glass navigation bars", checked = active, onCheckedChange = { active = it })
+}
+```
+
+</MobileExample>

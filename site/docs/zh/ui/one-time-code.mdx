@@ -1,0 +1,25 @@
+---
+title: "验证码输入框 · IqujiOneTimeCodeField"
+description: "保留统一可粘贴的无障碍输入节点，视觉呈现为半透明磨砂分格，附带呼吸光标与数字弹入动效。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 验证码输入框 · IqujiOneTimeCodeField
+
+保留统一可粘贴的无障碍输入节点，视觉呈现为半透明磨砂分格，附带呼吸光标与数字弹入动效。
+
+<MobileExample id="one-time-code" language="zh" title="IqujiOneTimeCodeField">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiOneTimeCodeField
+
+@Composable
+fun VerificationCodeInput() {
+    var code by remember { mutableStateOf("") }
+    IqujiOneTimeCodeField(value = code, onValueChange = { code = it }, label = "六位验证码")
+}
+```
+
+</MobileExample>

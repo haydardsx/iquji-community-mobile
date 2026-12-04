@@ -1,0 +1,31 @@
+---
+title: "左滑操作行 · IqujiSwipeActionRow"
+description: "基于 `:core` 手势边界计算的左滑菜单行，滑出操作键并支持轻拍自动归位。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 左滑操作行 · IqujiSwipeActionRow
+
+基于 `:core` 手势边界计算的左滑菜单行，滑出操作键并支持轻拍自动归位。
+
+<MobileExample id="swipe-action-row" language="zh" title="IqujiSwipeActionRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SwipeActionExample() {
+    IqujiSwipeActionRow(
+        actions = listOf(
+            IqujiSwipeAction("pin", "Pin") {},
+            IqujiSwipeAction("del", "Remove", destructive = true) {},
+        ),
+    ) {
+        IqujiListItem(title = "Swipe row item")
+    }
+}
+```
+
+</MobileExample>

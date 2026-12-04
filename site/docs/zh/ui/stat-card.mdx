@@ -1,0 +1,30 @@
+---
+title: "指标统计卡 · IqujiStatCard"
+description: "集成大号等宽关键数字、趋势胶囊及矢量平滑渐变趋势图的指标卡片。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 指标统计卡 · IqujiStatCard
+
+集成大号等宽关键数字、趋势胶囊及矢量平滑渐变趋势图的指标卡片。
+
+<MobileExample id="stat-card" language="zh" title="IqujiStatCard">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StatCardExample() {
+    IqujiStatCard(
+        title = "Active Installs",
+        value = "48,920",
+        delta = "+14.5%",
+        tone = IqujiStatusTone.Positive,
+        sparkline = listOf(14f, 19f, 16f, 24f, 32f, 44f),
+    )
+}
+```
+
+</MobileExample>

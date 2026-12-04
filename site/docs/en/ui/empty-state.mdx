@@ -1,0 +1,28 @@
+---
+title: "IqujiEmptyState"
+description: "Balanced whitespace empty panel with hairline border and optional next-step action."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiEmptyState
+
+Balanced whitespace empty panel with hairline border and optional next-step action.
+
+<MobileExample id="empty-state" language="en" title="IqujiEmptyState">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun EmptyPanel() {
+    IqujiEmptyState(
+        title = "No drafts yet",
+        body = "Create a draft to preview it here.",
+        action = { IqujiButton({}, style = IqujiButtonStyle.Secondary) { IqujiText("Create draft") } },
+    )
+}
+```
+
+</MobileExample>

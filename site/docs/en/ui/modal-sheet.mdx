@@ -1,0 +1,30 @@
+---
+title: "IqujiModalSheet"
+description: "General-purpose bottom glass sheet container with drag handle, header metadata, and blurred scrim."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiModalSheet
+
+General-purpose bottom glass sheet container with drag handle, header metadata, and blurred scrim.
+
+<MobileExample id="modal-sheet" language="en" title="IqujiModalSheet">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ModalSheetExample(onDismiss: () -> Unit) {
+    IqujiModalSheet(
+        onDismissRequest = onDismiss,
+        title = "Details",
+        subtitle = "Frosted overlay container",
+    ) {
+        IqujiText("Custom sheet content")
+    }
+}
+```
+
+</MobileExample>

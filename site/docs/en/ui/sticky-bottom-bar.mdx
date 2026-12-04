@@ -1,0 +1,31 @@
+---
+title: "IqujiStickyBottomBar"
+description: "Full-width bottom action bar with translucent frosted backdrop, hairline divider, and navigation bar insets."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiStickyBottomBar
+
+Full-width bottom action bar with translucent frosted backdrop, hairline divider, and navigation bar insets.
+
+<MobileExample id="sticky-bottom-bar" language="en" title="IqujiStickyBottomBar">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StickyBottomBarExample() {
+    IqujiStickyBottomBar(glass = true) {
+        IqujiButton({}, style = IqujiButtonStyle.Secondary, modifier = Modifier.weight(1f)) {
+            IqujiText("Draft")
+        }
+        IqujiButton({}, style = IqujiButtonStyle.Primary, modifier = Modifier.weight(1f)) {
+            IqujiText("Publish")
+        }
+    }
+}
+```
+
+</MobileExample>

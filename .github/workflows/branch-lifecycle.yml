@@ -1,0 +1,57 @@
+name: Manage release branches
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Explicit maintainer operation
+        required: true
+        type: choice
+        options: [merge, create, cleanup]
+      pull_request:
+        description: Pull request number for merge or cleanup
+        type: string
+      release_branch:
+        description: New release/X.Y.Z branch for create
+        type: string
+permissions: {}
+concurrency:
+  group: mobile-branch-lifecycle
+  cancel-in-progress: false
+jobs:
+  manage:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-24.04
+    environment: branch-management
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: ${{ vars.GATE_APP_ID }}
+          private-key: ${{ secrets.GATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-statuses: read
+          permission-actions: read
+      - name: Apply the requested operation with current API evidence
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GATE_APP_BOT_LOGIN: ${{ vars.GATE_APP_BOT_LOGIN }}
+          GIT_ASKPASS: ${{ github.workspace }}/.github/scripts/askpass.sh
+          GIT_TERMINAL_PROMPT: '0'
+          OPERATION: ${{ inputs.operation }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          RELEASE_BRANCH: ${{ inputs.release_branch }}
+        run: |
+          if [ "$OPERATION" = create ]; then
+            python3 .github/scripts/branch_lifecycle.py create --branch "$RELEASE_BRANCH"
+          else
+            python3 .github/scripts/branch_lifecycle.py "$OPERATION" --pr "$PR_NUMBER"
+          fi

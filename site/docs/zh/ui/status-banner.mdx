@@ -1,0 +1,28 @@
+---
+title: "半透明状态横幅 · IqujiStatusBanner"
+description: "使用极低饱和半透明底色与细描边表达 `Neutral`、`Info`、`Positive`、`Warning` 与 `Critical` 语义。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 半透明状态横幅 · IqujiStatusBanner
+
+使用极低饱和半透明底色与细描边表达 `Neutral`、`Info`、`Positive`、`Warning` 与 `Critical` 语义。
+
+<MobileExample id="status-banner" language="zh" title="IqujiStatusBanner">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StatusNotice() {
+    IqujiStatusBanner(
+        title = "状态通知横幅",
+        message = "采用低饱和半透明底色与极细描边。",
+        tone = IqujiStatusTone.Positive,
+    )
+}
+```
+
+</MobileExample>

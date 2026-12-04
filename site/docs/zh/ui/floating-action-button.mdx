@@ -1,0 +1,30 @@
+---
+title: "悬浮动作按钮 · IqujiFloatingActionButton"
+description: "支持紧凑圆、标准圆与图文扩展胶囊三种尺寸，并可切换柔和毛玻璃底板的悬浮按钮。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 悬浮动作按钮 · IqujiFloatingActionButton
+
+支持紧凑圆、标准圆与图文扩展胶囊三种尺寸，并可切换柔和毛玻璃底板的悬浮按钮。
+
+<MobileExample id="floating-action-button" language="zh" title="IqujiFloatingActionButton">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun FabExample() {
+    IqujiFloatingActionButton(
+        onClick = {},
+        label = "Create",
+        icon = { IqujiText("+") },
+        size = IqujiFabSize.Extended,
+        glass = true,
+    )
+}
+```
+
+</MobileExample>

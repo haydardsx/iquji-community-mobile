@@ -1,0 +1,665 @@
+:root {
+  color-scheme: light;
+  --iquji-canvas: #f8f9f7;
+  --iquji-surface: #ffffff;
+  --iquji-surface-muted: #f2f3f5;
+  --iquji-ink: #222428;
+  --iquji-muted: #686d76;
+  --iquji-subtle: #9297a0;
+  --iquji-line: rgb(0 0 0 / 7%);
+  --iquji-line-strong: rgb(0 0 0 / 13%);
+  --iquji-accent: #cf2634;
+  --iquji-accent-soft: #f7e9ea;
+  --iquji-action: #cf2634;
+  --iquji-action-hover: #a71928;
+  --iquji-shadow-surface: 0 1px 2px rgb(0 0 0 / 3%);
+  --iquji-shadow-raised: 0 8px 28px rgb(20 22 26 / 8%);
+  --iquji-shadow-phone: 0 22px 54px rgb(18 20 24 / 12%), 0 2px 8px rgb(0 0 0 / 5%);
+  --iquji-glass-header: rgb(255 255 255 / 88%);
+  --rp-c-brand: var(--iquji-accent);
+  --rp-c-brand-dark: var(--iquji-action-hover);
+  --rp-c-brand-light: #e4515d;
+  --rp-c-brand-tint: var(--iquji-accent-soft);
+  --rp-c-bg: var(--iquji-surface);
+  --rp-c-bg-soft: var(--iquji-canvas);
+  --rp-c-divider: var(--iquji-line);
+  --rp-c-divider-light: var(--iquji-line);
+  --rp-c-text-1: var(--iquji-ink);
+  --rp-c-text-2: var(--iquji-muted);
+  --rp-font-family-base:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+:root.rp-dark {
+  color-scheme: dark;
+  --iquji-canvas: #111216;
+  --iquji-surface: #191b20;
+  --iquji-surface-muted: #22252c;
+  --iquji-ink: #f2f3f5;
+  --iquji-muted: #b5bac3;
+  --iquji-subtle: #8f959f;
+  --iquji-line: rgb(255 255 255 / 8%);
+  --iquji-line-strong: rgb(255 255 255 / 15%);
+  --iquji-accent: #e4515d;
+  --iquji-accent-soft: #3b2227;
+  --iquji-action: #cf2634;
+  --iquji-action-hover: #b62237;
+  --iquji-shadow-surface: 0 1px 2px rgb(0 0 0 / 20%);
+  --iquji-shadow-raised: 0 10px 32px rgb(0 0 0 / 30%);
+  --iquji-shadow-phone: 0 24px 60px rgb(0 0 0 / 45%);
+  --iquji-glass-header: rgb(25 27 32 / 88%);
+}
+
+html,
+body {
+  background: var(--iquji-surface);
+  color: var(--iquji-ink);
+  font-family: var(--rp-font-family-base);
+}
+
+.rp-nav {
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background: var(--iquji-glass-header) !important;
+  border-bottom: 1px solid var(--iquji-line);
+}
+
+.rp-nav__title__link {
+  font-weight: 720;
+  letter-spacing: -0.025em;
+}
+
+.rp-nav__title__logo {
+  margin-inline-end: 8px;
+}
+
+.rp-doc-layout__sidebar {
+  background: var(--iquji-canvas);
+}
+
+.rp-sidebar-item--active {
+  color: var(--iquji-accent);
+  font-weight: 650;
+}
+
+.rspress-doc > h1 {
+  color: var(--iquji-ink);
+  font-size: clamp(1.8rem, 3.45vw, 2.65rem);
+  font-weight: 730;
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.rspress-doc > :where(h1) + p {
+  color: var(--iquji-muted);
+  font-size: 1.075rem;
+}
+
+.rspress-doc > h2 {
+  color: var(--iquji-ink);
+  font-size: 1.4rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+
+.rspress-doc > div:has(> pre) {
+  border-radius: 10px;
+}
+
+.rspress-doc table {
+  border-color: var(--iquji-line);
+}
+
+.rspress-doc :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+/* 独立组件手机视图卡片 */
+.guide-example {
+  background: var(--iquji-canvas);
+  border: 1px solid var(--iquji-line-strong);
+  border-radius: 14px;
+  box-shadow: var(--iquji-shadow-surface);
+  margin: 0.75rem 0 2.25rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.phone-stage {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.phone-stage__bar {
+  align-items: center;
+  background: var(--iquji-surface);
+  border-bottom: 1px solid var(--iquji-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+
+.phone-stage__meta {
+  align-items: center;
+  color: var(--iquji-muted);
+  display: inline-flex;
+  font-family: var(--rp-font-family-mono);
+  font-size: 0.75rem;
+  gap: 8px;
+}
+
+.phone-stage__badge {
+  background: var(--iquji-surface-muted);
+  border: 1px solid var(--iquji-line);
+  border-radius: 999px;
+  color: var(--iquji-ink);
+  font-weight: 600;
+  padding: 2px 9px;
+}
+
+.phone-stage__controls {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.phone-stage__btn {
+  align-items: center;
+  background: var(--iquji-surface);
+  border: 1px solid var(--iquji-line-strong);
+  border-radius: 8px;
+  color: var(--iquji-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 600;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.phone-stage__btn:hover {
+  border-color: var(--iquji-accent);
+  color: var(--iquji-accent);
+}
+
+.phone-stage__btn[aria-pressed="true"] {
+  background: var(--iquji-accent-soft);
+  border-color: var(--iquji-accent);
+  color: var(--iquji-accent);
+}
+
+.phone-stage__viewport {
+  --phone-inline-padding: 32px;
+  align-items: center;
+  background:
+    radial-gradient(circle at 18% 18%, rgb(207 38 52 / 7%), transparent 44%),
+    radial-gradient(circle at 82% 82%, rgb(120 130 150 / 10%), transparent 48%),
+    var(--iquji-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  padding: clamp(20px, 3vw, 32px) 16px;
+}
+
+.phone-stage__hero-wrap {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 根据外层容器缩放，保留预览内部的标准坐标与交互区域。 */
+.phone-bezel {
+  background: #141519;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 60px;
+  box-shadow: var(--iquji-shadow-phone);
+  padding: 11px;
+  width: 424px;
+  zoom: min(1, calc((100cqw - var(--phone-inline-padding, 0px)) / 424px));
+}
+
+.phone-bezel__screen {
+  background: #f7f7f5;
+  border-radius: 49px;
+  height: 874px;
+  overflow: hidden;
+  position: relative;
+  width: 402px;
+}
+
+.phone-bezel__screen[data-preview-theme="dark"] {
+  background: #0f1014;
+}
+
+.phone-bezel__statusbar {
+  align-items: center;
+  color: #1d1f23;
+  display: flex;
+  font-size: 0.78rem;
+  font-weight: 680;
+  height: 52px;
+  justify-content: space-between;
+  left: 0;
+  padding: 0 26px;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  user-select: none;
+  z-index: 2;
+}
+
+.phone-bezel__screen[data-preview-theme="dark"] .phone-bezel__statusbar {
+  color: #f3f4f6;
+}
+
+.phone-bezel__time {
+  min-width: 44px;
+}
+
+.phone-bezel__signals {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  justify-content: flex-end;
+  min-width: 44px;
+}
+
+.phone-bezel__island {
+  background: #0c0d10;
+  border-radius: 999px;
+  height: 30px;
+  width: 114px;
+}
+
+.phone-bezel__frame {
+  border: 0;
+  display: block;
+  height: 874px;
+  width: 402px;
+}
+
+.phone-bezel__placeholder {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 874px;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  width: 402px;
+}
+
+.phone-bezel__placeholder p {
+  color: var(--iquji-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.phone-bezel__homebar {
+  align-items: center;
+  bottom: 0;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  z-index: 2;
+}
+
+.phone-bezel__homebar span {
+  background: rgb(128 132 142 / 46%);
+  border-radius: 999px;
+  height: 5px;
+  width: 136px;
+}
+
+/* 手机视图底部的日间/夜间模式切换条 */
+.phone-mode-bar {
+  align-items: center;
+  background: var(--iquji-surface);
+  border: 1px solid var(--iquji-line-strong);
+  border-radius: 999px;
+  box-shadow: var(--iquji-shadow-surface);
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+}
+
+.phone-mode-bar__btn {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--iquji-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 620;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.phone-mode-bar__btn:hover {
+  color: var(--iquji-ink);
+}
+
+.phone-mode-bar__btn[aria-pressed="true"] {
+  background: var(--iquji-ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  color: var(--iquji-surface);
+}
+
+.guide-example__source {
+  background: var(--iquji-surface);
+  border-top: 1px solid var(--iquji-line);
+}
+
+.guide-example__source > summary {
+  align-items: center;
+  color: var(--iquji-ink);
+  cursor: pointer;
+  display: flex;
+  font-size: 0.875rem;
+  font-weight: 650;
+  gap: 9px;
+  list-style: none;
+  min-height: 44px;
+  padding: 10px 14px;
+}
+
+.guide-example__source > summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-example__source > summary:hover {
+  color: var(--iquji-accent);
+}
+
+.guide-example__source > summary svg:last-child {
+  margin-inline-start: auto;
+  transition: transform 150ms ease;
+}
+
+.guide-example__source[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+.guide-example__source[open] > summary {
+  border-bottom: 1px solid var(--iquji-line);
+}
+
+.guide-example__source > div {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+
+/* 参考 community-web.iquji.com 的首页样式 */
+.community-home {
+  background: var(--iquji-canvas);
+  color: var(--iquji-ink);
+  min-height: calc(100dvh - var(--rp-nav-height, 64px));
+  padding: 0 max(24px, calc((100% - 1160px) / 2)) 72px;
+}
+
+.community-home__hero {
+  align-items: center;
+  display: grid;
+  gap: clamp(24px, 6vw, 72px);
+  grid-template-columns: minmax(0, 1.05fr) auto;
+  padding: clamp(28px, 4vw, 48px) 0 clamp(36px, 5vw, 56px);
+}
+
+.community-home__hero > .phone-stage {
+  max-width: 100%;
+  width: 424px;
+}
+
+.community-home__intro h1 {
+  font-size: clamp(2.85rem, 6vw, 5.25rem);
+  font-weight: 780;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.community-home__intro h1 span {
+  color: var(--iquji-accent);
+}
+
+.community-home__intro p {
+  color: var(--iquji-muted);
+  font-size: clamp(1rem, 1.7vw, 1.15rem);
+  line-height: 1.65;
+  margin: 22px 0 0;
+  max-width: 44ch;
+}
+
+.community-home__actions,
+.community-home__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.community-home__actions {
+  margin-top: 26px;
+}
+
+.community-home__button {
+  align-items: center;
+  background: var(--iquji-surface);
+  border: 1px solid var(--iquji-line-strong);
+  border-radius: 9px;
+  color: var(--iquji-ink);
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 680;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  text-decoration: none;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.community-home__button:hover {
+  border-color: var(--iquji-accent);
+  color: var(--iquji-accent);
+}
+
+.community-home__button--primary,
+.community-home__button--primary:hover {
+  background: var(--iquji-action);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.community-home__button--primary:hover {
+  background: var(--iquji-action-hover);
+}
+
+.community-home__section {
+  border-top: 1px solid var(--iquji-line);
+  padding: 32px 0 42px;
+}
+
+.community-home__section h2 {
+  font-size: clamp(1.5rem, 2.8vw, 1.95rem);
+  font-weight: 740;
+  letter-spacing: -0.04em;
+  margin: 0 0 18px;
+}
+
+.community-home__packages,
+.community-home__groups {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.community-home__package {
+  align-items: start;
+  background: var(--iquji-surface);
+  border: 1px solid var(--iquji-line);
+  border-radius: 10px;
+  box-shadow: var(--iquji-shadow-surface);
+  color: inherit;
+  display: grid;
+  font-size: 0.875rem;
+  gap: 10px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  padding: 13px 12px;
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.community-home__package:hover {
+  border-color: var(--iquji-accent);
+  transform: translateY(-1px);
+}
+
+.community-home__package-icon {
+  align-items: center;
+  background: var(--iquji-accent-soft);
+  border-radius: 7px;
+  color: var(--iquji-accent);
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 700;
+  height: 32px;
+  justify-content: center;
+}
+
+.community-home__package strong {
+  font-family: var(--rp-font-family-mono);
+  font-size: 0.84rem;
+}
+
+.community-home__package p {
+  color: var(--iquji-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  margin: 3px 0 0;
+}
+
+.community-home__link-icon {
+  color: var(--iquji-accent);
+  margin-top: 6px;
+}
+
+.community-home__filter-btn {
+  background: var(--iquji-surface);
+  border: 1px solid var(--iquji-line-strong);
+  border-radius: 999px;
+  color: var(--iquji-ink);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 620;
+  min-height: 36px;
+  padding: 0 14px;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.community-home__filter-btn[aria-pressed="true"] {
+  background: var(--iquji-accent-soft);
+  border-color: var(--iquji-accent);
+  color: var(--iquji-accent);
+}
+
+.community-home__groups {
+  margin-top: 16px;
+}
+
+.community-home__group {
+  background: var(--iquji-surface);
+  border: 1px solid var(--iquji-line);
+  border-radius: 10px;
+  min-width: 0;
+  padding: 13px;
+}
+
+.community-home__group h3 {
+  color: var(--iquji-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 0 6px 6px;
+}
+
+.community-home__group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.community-home__group a {
+  align-items: center;
+  border-radius: 6px;
+  color: var(--iquji-ink);
+  display: flex;
+  font-size: 0.84rem;
+  gap: 6px;
+  justify-content: space-between;
+  min-height: 34px;
+  overflow-wrap: anywhere;
+  padding: 3px 8px;
+  text-decoration: none;
+}
+
+.community-home__group a:hover {
+  background: var(--iquji-accent-soft);
+  color: var(--iquji-accent);
+}
+
+@media (max-width: 1040px) {
+  .community-home__packages,
+  .community-home__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .community-home__hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .community-home__intro p {
+    margin-inline: auto;
+  }
+
+  .community-home__actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .community-home {
+    padding-inline: 16px;
+  }
+
+  .community-home__packages,
+  .community-home__groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}

@@ -1,0 +1,31 @@
+---
+title: "IqujiProgressOverlay"
+description: "Fullscreen window-scoped frosted glass HUD loading overlay covering navigation bars with backdrop blur and optional cancel action."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiProgressOverlay
+
+Fullscreen window-scoped frosted glass HUD loading overlay covering navigation bars with backdrop blur and optional cancel action.
+
+<MobileExample id="progress-overlay" language="en" title="IqujiProgressOverlay">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun LoadingHud(visible: Boolean, onDismiss: () -> Unit) {
+    if (visible) {
+        IqujiProgressOverlay(
+            progress = 0.72f,
+            cancelLabel = "Cancel",
+            onDismissRequest = onDismiss,
+            label = { IqujiText("Syncing...") },
+        )
+    }
+}
+```
+
+</MobileExample>

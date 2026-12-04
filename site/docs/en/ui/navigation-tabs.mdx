@@ -1,0 +1,29 @@
+---
+title: "IqujiNavigationTabs"
+description: "Horizontally scrollable segmented pill strip with soft elevated active capsule."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiNavigationTabs
+
+Horizontally scrollable segmented pill strip with soft elevated active capsule.
+
+<MobileExample id="navigation-tabs" language="en" title="IqujiNavigationTabs">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TabsExample() {
+    var selected by remember { mutableStateOf("all") }
+    IqujiNavigationTabs(
+        destinations = listOf(IqujiChoice("all", "All"), IqujiChoice("forms", "Forms")),
+        selected = selected,
+        onSelected = { selected = it },
+    )
+}
+```
+
+</MobileExample>

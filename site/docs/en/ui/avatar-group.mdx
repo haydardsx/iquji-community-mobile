@@ -1,0 +1,24 @@
+---
+title: "IqujiAvatarGroup"
+description: "Overlapping circular avatar cluster with canvas border cutout and +N overflow badge."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiAvatarGroup
+
+Overlapping circular avatar cluster with canvas border cutout and +N overflow badge.
+
+<MobileExample id="avatar-group" language="en" title="IqujiAvatarGroup">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun AvatarGroupExample(items: List<IqujiAvatarItem>) {
+    IqujiAvatarGroup(avatars = items, maxVisible = 3)
+}
+```
+
+</MobileExample>

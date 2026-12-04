@@ -1,0 +1,29 @@
+---
+title: "IqujiErrorState"
+description: "Restrained translucent critical notice paired with a clear retry action button."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiErrorState
+
+Restrained translucent critical notice paired with a clear retry action button.
+
+<MobileExample id="error-state" language="en" title="IqujiErrorState">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiErrorState
+
+@Composable
+fun ErrorPanel(onRetry: () -> Unit) {
+    IqujiErrorState(
+        title = "Connection unavailable",
+        message = "Check your network and retry.",
+        retryLabel = "Retry",
+        onRetry = onRetry,
+    )
+}
+```
+
+</MobileExample>

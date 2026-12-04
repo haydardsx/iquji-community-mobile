@@ -1,0 +1,29 @@
+---
+title: "时间线 · IqujiTimelineItems"
+description: "可嵌入 `LazyColumn` 的极细竖向轨道时间线，节点采用微光状态圆点与半透明状态标签。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 时间线 · IqujiTimelineItems
+
+可嵌入 `LazyColumn` 的极细竖向轨道时间线，节点采用微光状态圆点与半透明状态标签。
+
+<MobileExample id="timeline" language="zh" title="IqujiTimelineItems">
+
+```kotlin
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TimelineExample() {
+    LazyColumn {
+        IqujiTimelineItems(
+            listOf(IqujiTimelineEntry("1", "重设计色板", "极简黑白灰基底", "10:00", "已完成", IqujiStatusTone.Positive)),
+        )
+    }
+}
+```
+
+</MobileExample>

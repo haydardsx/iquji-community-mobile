@@ -1,0 +1,25 @@
+---
+title: "IqujiOneTimeCodeField"
+description: "Single paste-friendly input node rendered as frosted digit slots with animated focus border and cursor pulse."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiOneTimeCodeField
+
+Single paste-friendly input node rendered as frosted digit slots with animated focus border and cursor pulse.
+
+<MobileExample id="one-time-code" language="en" title="IqujiOneTimeCodeField">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiOneTimeCodeField
+
+@Composable
+fun VerificationCodeInput() {
+    var code by remember { mutableStateOf("") }
+    IqujiOneTimeCodeField(value = code, onValueChange = { code = it }, label = "Verification code")
+}
+```
+
+</MobileExample>

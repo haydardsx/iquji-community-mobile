@@ -1,0 +1,83 @@
+package com.iquji.mobile.community.component.glass
+
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.theme.IqujiThemeTokens
+
+/** 轻量柔和投影层级：克制弥散，避免厚重黑影遮盖界面留白。 */
+public enum class ShadowLevel {
+    /** 无投影，适用于贴合底板的扁平或极简元素。 */
+    None,
+
+    /** 轻微浮起，适用于按钮、胶囊选中项及列表分组。 */
+    Subtle,
+
+    /** 卡片与信息面板抬升，适用于主卡与浮层标题栏。 */
+    Raised,
+
+    /** 顶层浮动容器，适用于悬浮底栏、弹窗与动作抽屉。 */
+    Floating,
+}
+
+/** 投影物理高度与明暗双色不透明度描述。 */
+@Immutable
+public data class ShadowSpec(
+    val elevation: Dp,
+    val lightSpotAlpha: Float,
+    val lightAmbientAlpha: Float,
+    val darkSpotAlpha: Float,
+    val darkAmbientAlpha: Float,
+)
+
+/** 各级投影默认参数表。 */
+public object ShadowDefaults {
+    public val None: ShadowSpec = ShadowSpec(0.dp, 0f, 0f, 0f, 0f)
+    public val Subtle: ShadowSpec = ShadowSpec(4.dp, 0.05f, 0.03f, 0.22f, 0.14f)
+    public val Raised: ShadowSpec = ShadowSpec(10.dp, 0.07f, 0.04f, 0.30f, 0.20f)
+    public val Floating: ShadowSpec = ShadowSpec(18.dp, 0.10f, 0.06f, 0.38f, 0.26f)
+
+    /** 按层级读取投影规格。 */
+    public fun spec(level: ShadowLevel): ShadowSpec =
+        when (level) {
+            ShadowLevel.None -> None
+            ShadowLevel.Subtle -> Subtle
+            ShadowLevel.Raised -> Raised
+            ShadowLevel.Floating -> Floating
+        }
+}
+
+/** 计算深浅模式下主阴影与环境阴影透明度组合。 */
+internal fun resolvedShadowAlpha(isDark: Boolean, level: ShadowLevel): Pair<Float, Float> {
+    val spec = ShadowDefaults.spec(level)
+    return if (isDark) {
+        spec.darkSpotAlpha to spec.darkAmbientAlpha
+    } else {
+        spec.lightSpotAlpha to spec.lightAmbientAlpha
+    }
+}
+
+/** 根据当前主题明暗状态为任意平滑形状附加柔和弥散阴影。 */
+@Composable
+public fun Modifier.softShadow(
+    level: ShadowLevel,
+    shape: Shape = CircleShape,
+): Modifier {
+    if (level == ShadowLevel.None) return this
+    val spec = ShadowDefaults.spec(level)
+    val isDark = IqujiThemeTokens.colors.isDark
+    val (spotAlpha, ambientAlpha) = resolvedShadowAlpha(isDark, level)
+    return shadow(
+        elevation = spec.elevation,
+        shape = shape,
+        clip = false,
+        ambientColor = Color.Black.copy(alpha = ambientAlpha),
+        spotColor = Color.Black.copy(alpha = spotAlpha),
+    )
+}

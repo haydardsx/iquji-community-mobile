@@ -1,0 +1,28 @@
+---
+title: "IqujiKeyValueRow"
+description: "Two-column metadata row supporting tabular alignment and optional text selection."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiKeyValueRow
+
+Two-column metadata row supporting tabular alignment and optional text selection.
+
+<MobileExample id="key-value-row" language="en" title="IqujiKeyValueRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun KeyValueRowExample() {
+    IqujiKeyValueRow(
+        label = "Version",
+        value = "0.2.0",
+        copyable = true,
+    )
+}
+```
+
+</MobileExample>

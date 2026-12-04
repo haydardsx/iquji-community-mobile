@@ -1,0 +1,30 @@
+---
+title: "IqujiFloatingActionButton"
+description: "Floating action button supporting compact, regular, and extended pill variants with optional glass surface."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiFloatingActionButton
+
+Floating action button supporting compact, regular, and extended pill variants with optional glass surface.
+
+<MobileExample id="floating-action-button" language="en" title="IqujiFloatingActionButton">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun FabExample() {
+    IqujiFloatingActionButton(
+        onClick = {},
+        label = "Create",
+        icon = { IqujiText("+") },
+        size = IqujiFabSize.Extended,
+        glass = true,
+    )
+}
+```
+
+</MobileExample>

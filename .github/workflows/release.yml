@@ -1,0 +1,296 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Previously merged main commit to resume
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.context.outputs.eligible }}
+      version: ${{ steps.context.outputs.version }}
+      commit: ${{ steps.context.outputs.commit }}
+      version_code: ${{ steps.context.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ inputs.sha || github.sha }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$RELEASE_SHA" origin/main
+          git worktree add --detach .release-source "$RELEASE_SHA"
+          python3 scripts/release_state.py --sha "$RELEASE_SHA" --root .release-source > release-context.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.context.outputs.eligible == 'true'
+        with:
+          name: release-context
+          overwrite: true
+          path: release-context.json
+          if-no-files-found: error
+  build:
+    needs: context
+    if: needs.context.outputs.eligible == 'true'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26'
+      - name: Install Android build tools
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Validate the exact release revision
+        env:
+          VERSION_CODE: ${{ needs.context.outputs.version_code }}
+        run: bash scripts/ci.sh "-PreleaseVersionCode=$VERSION_CODE"
+      - name: Prepare unsigned release materials
+        run: |
+          mkdir -p build/staging
+          cp -R build/maven-repository build/staging/
+          cp demo/build/outputs/apk/release/demo-release-unsigned.apk build/staging/
+          cp -R demo/shared/build/bin/iosSimulatorArm64/releaseFramework/IqujiUiDemo.framework build/staging/
+          xcrun strip -S build/staging/IqujiUiDemo.framework/IqujiUiDemo
+          cp LICENSE COPYING build/staging/
+          python3 .github/scripts/public_tree.py --directory build/staging
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-release
+          overwrite: true
+          path: build/staging
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: documentation
+          overwrite: true
+          path: site/dist
+          if-no-files-found: error
+  sign:
+    needs: [context, build]
+    runs-on: ubuntu-latest
+    environment: release-signing
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact_id: ${{ steps.signed.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: sdkmanager 'build-tools;36.0.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: unsigned-release
+          path: staging
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-context
+      - name: Restore the original signed release on retry
+        id: restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/restore_release.py restore release-context.json signed
+      - name: Sign validated artifacts
+        if: steps.restore.outputs.restored != 'true'
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python3 scripts/sign_release.py staging signed release-context.json
+      - run: python3 .github/scripts/public_tree.py --directory signed
+      - id: signed
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed-release-${{ github.run_attempt }}
+          path: signed
+          if-no-files-found: error
+          retention-days: 90
+  record:
+    needs: [context, sign, tag]
+    runs-on: ubuntu-latest
+    environment: maven-central
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-context
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact_id }}
+          merge-multiple: true
+          path: signed
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED_ARTIFACT_ID: ${{ needs.sign.outputs.artifact_id }}
+        run: python3 scripts/restore_release.py record release-context.json signed --artifact-id "$SIGNED_ARTIFACT_ID"
+  tag:
+    needs: [context, sign]
+    runs-on: ubuntu-latest
+    environment: branch-management
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: ${{ vars.GATE_APP_ID }}
+          private-key: ${{ secrets.GATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-context
+      - name: Create an immutable version tag
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 scripts/tag_release.py release-context.json
+  central:
+    needs: [context, record, sign]
+    runs-on: ubuntu-latest
+    environment: maven-central
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-context
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact_id }}
+          merge-multiple: true
+          path: signed
+      - name: Publish or resume Central deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: python3 scripts/central_publish.py release-context.json signed/central.zip
+  consumer:
+    needs: [context, central]
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Verify public coordinates
+        env:
+          RELEASE_VERSION: ${{ needs.context.outputs.version }}
+        run: |
+          python3 scripts/wait_central.py "$RELEASE_VERSION"
+          python3 scripts/verify_consumer.py --version "$RELEASE_VERSION"
+  demo:
+    needs: [context, consumer, sign]
+    runs-on: ubuntu-latest
+    environment: maven-central
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-context
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact_id }}
+          merge-multiple: true
+          path: signed
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/publish_demo.py release-context.json signed
+  pages:
+    needs: [context, demo]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Refuse an older documentation deployment
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ needs.context.outputs.commit }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current" == "$RELEASE_SHA" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.latest.outputs.deploy == 'true'
+        with:
+          name: documentation
+          path: site-output
+      - name: Package Pages output
+        if: steps.latest.outputs.deploy == 'true'
+        run: tar --dereference --hard-dereference -cvf "$RUNNER_TEMP/artifact.tar" -C site-output .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.latest.outputs.deploy == 'true'
+        with:
+          name: github-pages
+          overwrite: true
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        if: steps.latest.outputs.deploy == 'true'
+        id: deploy

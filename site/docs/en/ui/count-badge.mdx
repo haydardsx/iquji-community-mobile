@@ -1,0 +1,28 @@
+---
+title: "IqujiCountBadge"
+description: "Minimal high-contrast corner count pill anchored over avatars or action icons."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiCountBadge
+
+Minimal high-contrast corner count pill anchored over avatars or action icons.
+
+<MobileExample id="count-badge" language="en" title="IqujiCountBadge">
+
+```kotlin
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun BadgeExample() {
+    IqujiCountBadge(count = 5) {
+        IqujiAvatar(ColorPainter(Color.DarkGray), "Messages")
+    }
+}
+```
+
+</MobileExample>

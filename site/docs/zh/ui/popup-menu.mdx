@@ -1,0 +1,31 @@
+---
+title: "上下文菜单 · IqujiPopupMenu"
+description: "贴近触发控件弹出的紧凑毛玻璃上下文菜单，支持选中态与危险操作着色。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 上下文菜单 · IqujiPopupMenu
+
+贴近触发控件弹出的紧凑毛玻璃上下文菜单，支持选中态与危险操作着色。
+
+<MobileExample id="popup-menu" language="zh" title="IqujiPopupMenu">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun PopupMenuExample(expanded: Boolean, onDismiss: () -> Unit) {
+    IqujiPopupMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        items = listOf(
+            IqujiMenuItem("copy", "Copy config", selected = true) {},
+            IqujiMenuItem("del", "Delete", destructive = true) {},
+        ),
+    )
+}
+```
+
+</MobileExample>

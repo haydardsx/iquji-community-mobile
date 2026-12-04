@@ -1,0 +1,29 @@
+---
+title: "面包屑导航 · IqujiBreadcrumb"
+description: "可横向平滑滚动的多级页面路径导航栏，末项高亮突出当前位置。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 面包屑导航 · IqujiBreadcrumb
+
+可横向平滑滚动的多级页面路径导航栏，末项高亮突出当前位置。
+
+<MobileExample id="breadcrumb" language="zh" title="IqujiBreadcrumb">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun BreadcrumbExample() {
+    IqujiBreadcrumb(
+        items = listOf(
+            IqujiBreadcrumbItem("home", "Home", onClick = {}),
+            IqujiBreadcrumbItem("ui", "UI"),
+        ),
+    )
+}
+```
+
+</MobileExample>

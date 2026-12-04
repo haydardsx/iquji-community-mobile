@@ -1,0 +1,29 @@
+---
+title: "IqujiBreadcrumb"
+description: "Horizontally scrollable hierarchical path bar highlighting the current destination."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiBreadcrumb
+
+Horizontally scrollable hierarchical path bar highlighting the current destination.
+
+<MobileExample id="breadcrumb" language="en" title="IqujiBreadcrumb">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun BreadcrumbExample() {
+    IqujiBreadcrumb(
+        items = listOf(
+            IqujiBreadcrumbItem("home", "Home", onClick = {}),
+            IqujiBreadcrumbItem("ui", "UI"),
+        ),
+    )
+}
+```
+
+</MobileExample>

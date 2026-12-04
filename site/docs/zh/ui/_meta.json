@@ -1,0 +1,395 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "总览与安装"
+  },
+  {
+    "type": "section-header",
+    "label": "基础模块与主题"
+  },
+  {
+    "type": "file",
+    "name": "theme",
+    "label": "主题与配置 · theme"
+  },
+  {
+    "type": "file",
+    "name": "shape",
+    "label": "G2 平滑圆角 · shape"
+  },
+  {
+    "type": "file",
+    "name": "blur",
+    "label": "实时背景模糊 · blur"
+  },
+  {
+    "type": "file",
+    "name": "glass",
+    "label": "毛玻璃与阴影 · glass"
+  },
+  {
+    "type": "file",
+    "name": "core",
+    "label": "无样式行为原语 · core"
+  },
+  {
+    "type": "file",
+    "name": "scaffold",
+    "label": "毛玻璃框架 · IqujiScaffold"
+  },
+  {
+    "type": "file",
+    "name": "card",
+    "label": "极简与毛玻璃卡片 · IqujiCard"
+  },
+  {
+    "type": "file",
+    "name": "divider",
+    "label": "极细分割线 · IqujiDivider"
+  },
+  {
+    "type": "file",
+    "name": "section-header",
+    "label": "章节标题栏 · IqujiSectionHeader"
+  },
+  {
+    "type": "section-header",
+    "label": "操作与数量"
+  },
+  {
+    "type": "file",
+    "name": "button",
+    "label": "按钮 · IqujiButton"
+  },
+  {
+    "type": "file",
+    "name": "icon-button",
+    "label": "图标按钮 · IqujiIconButton"
+  },
+  {
+    "type": "file",
+    "name": "floating-action-button",
+    "label": "悬浮动作按钮 · IqujiFloatingActionButton"
+  },
+  {
+    "type": "file",
+    "name": "tag",
+    "label": "状态标签 · IqujiTag"
+  },
+  {
+    "type": "file",
+    "name": "stepper",
+    "label": "步进器 · IqujiStepper"
+  },
+  {
+    "type": "section-header",
+    "label": "表单与选择"
+  },
+  {
+    "type": "file",
+    "name": "text-field",
+    "label": "单行输入框 · IqujiTextField"
+  },
+  {
+    "type": "file",
+    "name": "text-area",
+    "label": "多行文本域 · IqujiTextArea"
+  },
+  {
+    "type": "file",
+    "name": "password-field",
+    "label": "密码输入框 · IqujiPasswordField"
+  },
+  {
+    "type": "file",
+    "name": "search-field",
+    "label": "胶囊搜索框 · IqujiSearchField"
+  },
+  {
+    "type": "file",
+    "name": "one-time-code",
+    "label": "验证码输入框 · IqujiOneTimeCodeField"
+  },
+  {
+    "type": "file",
+    "name": "dropdown-field",
+    "label": "毛玻璃下拉框 · IqujiDropdownField"
+  },
+  {
+    "type": "file",
+    "name": "date-picker",
+    "label": "毛玻璃日期选择器 · IqujiDatePickerDialog"
+  },
+  {
+    "type": "file",
+    "name": "time-picker",
+    "label": "滚轮时间选择器 · IqujiTimePickerDialog"
+  },
+  {
+    "type": "file",
+    "name": "wheel-picker",
+    "label": "单列滚轮选择器 · IqujiWheelPicker"
+  },
+  {
+    "type": "file",
+    "name": "checkbox-row",
+    "label": "复选框行 · IqujiCheckboxRow"
+  },
+  {
+    "type": "file",
+    "name": "radio-group",
+    "label": "单选分组 · IqujiRadioGroup"
+  },
+  {
+    "type": "file",
+    "name": "switch-row",
+    "label": "弹性开关行 · IqujiSwitchRow"
+  },
+  {
+    "type": "file",
+    "name": "segmented-selector",
+    "label": "滑动分段选择 · IqujiSegmentedSelector"
+  },
+  {
+    "type": "file",
+    "name": "filter-chip",
+    "label": "单色筛选胶囊 · IqujiFilterChip"
+  },
+  {
+    "type": "file",
+    "name": "slider",
+    "label": "滑块 · IqujiSlider"
+  },
+  {
+    "type": "file",
+    "name": "range-slider",
+    "label": "双端区间滑块 · IqujiRangeSlider"
+  },
+  {
+    "type": "file",
+    "name": "rating-bar",
+    "label": "星级评分条 · IqujiRatingBar"
+  },
+  {
+    "type": "section-header",
+    "label": "导航与分页"
+  },
+  {
+    "type": "file",
+    "name": "app-top-bar",
+    "label": "毛玻璃顶栏 · IqujiAppTopBar"
+  },
+  {
+    "type": "file",
+    "name": "bottom-navigation",
+    "label": "悬浮毛玻璃底栏 · IqujiBottomNavigation"
+  },
+  {
+    "type": "file",
+    "name": "sticky-bottom-bar",
+    "label": "吸底操作条 · IqujiStickyBottomBar"
+  },
+  {
+    "type": "file",
+    "name": "navigation-tabs",
+    "label": "分段导航标签 · IqujiNavigationTabs"
+  },
+  {
+    "type": "file",
+    "name": "breadcrumb",
+    "label": "面包屑导航 · IqujiBreadcrumb"
+  },
+  {
+    "type": "file",
+    "name": "popup-menu",
+    "label": "上下文菜单 · IqujiPopupMenu"
+  },
+  {
+    "type": "file",
+    "name": "side-drawer",
+    "label": "毛玻璃侧边抽屉 · IqujiSideDrawer"
+  },
+  {
+    "type": "file",
+    "name": "pagination",
+    "label": "分页器 · IqujiPagination"
+  },
+  {
+    "type": "section-header",
+    "label": "弹窗与浮层"
+  },
+  {
+    "type": "file",
+    "name": "confirm-dialog",
+    "label": "毛玻璃确认弹窗 · IqujiConfirmDialog"
+  },
+  {
+    "type": "file",
+    "name": "input-dialog",
+    "label": "输入确认弹窗 · IqujiInputDialog"
+  },
+  {
+    "type": "file",
+    "name": "action-sheet",
+    "label": "毛玻璃操作面板 · IqujiActionSheet"
+  },
+  {
+    "type": "file",
+    "name": "modal-sheet",
+    "label": "通用底部抽屉 · IqujiModalSheet"
+  },
+  {
+    "type": "file",
+    "name": "option-picker-sheet",
+    "label": "底部滚轮选择器 · IqujiOptionPickerSheet"
+  },
+  {
+    "type": "file",
+    "name": "multi-select-dialog",
+    "label": "多选弹窗 · IqujiMultiSelectDialog"
+  },
+  {
+    "type": "file",
+    "name": "search-dialog",
+    "label": "搜索弹窗 · IqujiSearchDialog"
+  },
+  {
+    "type": "section-header",
+    "label": "状态反馈"
+  },
+  {
+    "type": "file",
+    "name": "snackbar",
+    "label": "毛玻璃胶囊提示 · IqujiSnackbarHost"
+  },
+  {
+    "type": "file",
+    "name": "count-badge",
+    "label": "计数角标 · IqujiCountBadge"
+  },
+  {
+    "type": "file",
+    "name": "progress-indicator",
+    "label": "进度指示器 · IqujiProgressIndicator"
+  },
+  {
+    "type": "file",
+    "name": "progress-overlay",
+    "label": "毛玻璃加载浮层 · IqujiProgressOverlay"
+  },
+  {
+    "type": "file",
+    "name": "pull-to-refresh",
+    "label": "下拉刷新容器 · IqujiPullToRefresh"
+  },
+  {
+    "type": "file",
+    "name": "skeleton",
+    "label": "骨架占位 · IqujiSkeletonListItem"
+  },
+  {
+    "type": "file",
+    "name": "notice-bar",
+    "label": "顶部通告栏 · IqujiNoticeBar"
+  },
+  {
+    "type": "file",
+    "name": "empty-state",
+    "label": "空白状态 · IqujiEmptyState"
+  },
+  {
+    "type": "file",
+    "name": "error-state",
+    "label": "错误重试状态 · IqujiErrorState"
+  },
+  {
+    "type": "file",
+    "name": "status-banner",
+    "label": "半透明状态横幅 · IqujiStatusBanner"
+  },
+  {
+    "type": "file",
+    "name": "tooltip",
+    "label": "毛玻璃提示气泡 · IqujiTooltip"
+  },
+  {
+    "type": "section-header",
+    "label": "内容与数据"
+  },
+  {
+    "type": "file",
+    "name": "avatar",
+    "label": "头像 · IqujiAvatar"
+  },
+  {
+    "type": "file",
+    "name": "avatar-group",
+    "label": "堆叠头像组 · IqujiAvatarGroup"
+  },
+  {
+    "type": "file",
+    "name": "settings-group",
+    "label": "设置分组与行 · IqujiSettingsGroup"
+  },
+  {
+    "type": "file",
+    "name": "list-item",
+    "label": "标准列表行 · IqujiListItem"
+  },
+  {
+    "type": "file",
+    "name": "key-value-row",
+    "label": "键值对行 · IqujiKeyValueRow"
+  },
+  {
+    "type": "file",
+    "name": "swipe-action-row",
+    "label": "左滑操作行 · IqujiSwipeActionRow"
+  },
+  {
+    "type": "file",
+    "name": "form-steps",
+    "label": "步骤条 · IqujiFormSteps"
+  },
+  {
+    "type": "file",
+    "name": "stat-card",
+    "label": "指标统计卡 · IqujiStatCard"
+  },
+  {
+    "type": "file",
+    "name": "carousel",
+    "label": "轮播容器 · IqujiCarousel"
+  },
+  {
+    "type": "file",
+    "name": "timeline",
+    "label": "时间线 · IqujiTimelineItems"
+  },
+  {
+    "type": "file",
+    "name": "color-picker",
+    "label": "拾色器与色板 · IqujiColorPicker"
+  },
+  {
+    "type": "file",
+    "name": "accordion",
+    "label": "手风琴折叠 · IqujiAccordion"
+  },
+  {
+    "type": "file",
+    "name": "data-table",
+    "label": "数据表格 · IqujiDataTable"
+  },
+  {
+    "type": "file",
+    "name": "log-viewer",
+    "label": "日志查看器 · IqujiLogViewer"
+  },
+  {
+    "type": "file",
+    "name": "tour-prompt",
+    "label": "锚点引导浮窗 · IqujiTourPrompt"
+  }
+]

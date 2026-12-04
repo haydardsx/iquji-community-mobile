@@ -1,0 +1,29 @@
+---
+title: "IqujiSectionHeader"
+description: "Section heading bar with optional subtitle and trailing text action."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSectionHeader
+
+Section heading bar with optional subtitle and trailing text action.
+
+<MobileExample id="section-header" language="en" title="IqujiSectionHeader">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SectionHeaderExample() {
+    IqujiSectionHeader(
+        title = "Recent releases",
+        subtitle = "Automatically synced",
+        actionLabel = "View all",
+        onActionClick = {},
+    )
+}
+```
+
+</MobileExample>

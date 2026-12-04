@@ -1,0 +1,26 @@
+---
+title: "IqujiSkeletonListItem"
+description: "Low-contrast shimmer skeleton blocks, text lines, and list item presets."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSkeletonListItem
+
+Low-contrast shimmer skeleton blocks, text lines, and list item presets.
+
+<MobileExample id="skeleton" language="en" title="IqujiSkeletonListItem">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SkeletonExample(loading: Boolean) {
+    if (loading) {
+        IqujiSkeletonListItem(showAvatar = true, lines = 2)
+    }
+}
+```
+
+</MobileExample>

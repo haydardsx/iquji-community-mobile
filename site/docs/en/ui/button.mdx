@@ -1,0 +1,27 @@
+---
+title: "IqujiButton"
+description: "Tactile spring-press buttons in primary, secondary hairline, frosted glass, and minimal text styles."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiButton
+
+Tactile spring-press buttons in primary, secondary hairline, frosted glass, and minimal text styles.
+
+<MobileExample id="button" language="en" title="IqujiButton">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ButtonsExample(onSave: () -> Unit) {
+    IqujiButton(onClick = onSave) { IqujiText("Primary action") }
+    IqujiButton(onClick = onSave, style = IqujiButtonStyle.Secondary) { IqujiText("Secondary") }
+    IqujiButton(onClick = onSave, style = IqujiButtonStyle.Secondary, glass = true) { IqujiText("Glass") }
+    IqujiButton(onClick = onSave, style = IqujiButtonStyle.Text) { IqujiText("Text") }
+}
+```
+
+</MobileExample>

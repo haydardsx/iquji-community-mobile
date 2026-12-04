@@ -1,0 +1,27 @@
+---
+title: "头像 · IqujiAvatar"
+description: "圆形头像容器，自带细腻半透明细环描边与轻柔投影。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 头像 · IqujiAvatar
+
+圆形头像容器，自带细腻半透明细环描边与轻柔投影。
+
+<MobileExample id="avatar" language="zh" title="IqujiAvatar">
+
+```kotlin
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.ui.IqujiAvatar
+
+@Composable
+fun AvatarExample() {
+    IqujiAvatar(ColorPainter(Color(0xFFCF2634)), "头像", borderSize = 2.dp)
+}
+```
+
+</MobileExample>

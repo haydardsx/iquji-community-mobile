@@ -1,0 +1,28 @@
+---
+title: "IqujiStatusBanner"
+description: "Subtle translucent banner supporting `Neutral`, `Info`, `Positive`, `Warning`, and `Critical` semantic tones."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiStatusBanner
+
+Subtle translucent banner supporting `Neutral`, `Info`, `Positive`, `Warning`, and `Critical` semantic tones.
+
+<MobileExample id="status-banner" language="en" title="IqujiStatusBanner">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StatusNotice() {
+    IqujiStatusBanner(
+        title = "Synced",
+        message = "Subtle translucent fill with hairline border.",
+        tone = IqujiStatusTone.Positive,
+    )
+}
+```
+
+</MobileExample>

@@ -1,0 +1,28 @@
+---
+title: "分页器 · IqujiPagination"
+description: "从第一页开始的精简分页栏，自动保护首尾边界禁用态并支持自定义页码摘要。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 分页器 · IqujiPagination
+
+从第一页开始的精简分页栏，自动保护首尾边界禁用态并支持自定义页码摘要。
+
+<MobileExample id="pagination" language="zh" title="IqujiPagination">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiPagination
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun PaginationExample() {
+    var page by remember { mutableIntStateOf(1) }
+    IqujiPagination(page, 10, 30, { page = it }, "上一页", "下一页") { info ->
+        IqujiText("${info.page} / ${info.pages}")
+    }
+}
+```
+
+</MobileExample>

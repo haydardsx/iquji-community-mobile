@@ -1,0 +1,28 @@
+---
+title: "IqujiTag"
+description: "Semantic status pill supporting soft, outline, and solid variants with an optional dismiss button."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiTag
+
+Semantic status pill supporting soft, outline, and solid variants with an optional dismiss button.
+
+<MobileExample id="tag" language="en" title="IqujiTag">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TagExample() {
+    IqujiTag(
+        text = "Stable",
+        tone = IqujiStatusTone.Positive,
+        style = IqujiTagStyle.Soft,
+    )
+}
+```
+
+</MobileExample>

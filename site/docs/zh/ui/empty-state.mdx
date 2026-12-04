@@ -1,0 +1,28 @@
+---
+title: "空白状态 · IqujiEmptyState"
+description: "极简留白卡片与清晰可读的引导说明及行动按钮。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 空白状态 · IqujiEmptyState
+
+极简留白卡片与清晰可读的引导说明及行动按钮。
+
+<MobileExample id="empty-state" language="zh" title="IqujiEmptyState">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun EmptyPanel() {
+    IqujiEmptyState(
+        title = "暂无草稿",
+        body = "创建新草稿后会显示在此处。",
+        action = { IqujiButton({}, style = IqujiButtonStyle.Secondary) { IqujiText("新建草稿") } },
+    )
+}
+```
+
+</MobileExample>

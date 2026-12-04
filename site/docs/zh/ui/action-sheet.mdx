@@ -1,0 +1,30 @@
+---
+title: "毛玻璃操作面板 · IqujiActionSheet"
+description: "带顶部拖拽条与底部弹性滑升动画的半透明毛玻璃操作表单。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃操作面板 · IqujiActionSheet
+
+带顶部拖拽条与底部弹性滑升动画的半透明毛玻璃操作表单。
+
+<MobileExample id="action-sheet" language="zh" title="IqujiActionSheet">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SheetExample(open: Boolean, onClose: () -> Unit) {
+    if (open) {
+        IqujiActionSheet(onDismissRequest = onClose) {
+            IqujiSettingsRow(headline = { IqujiText("分享链接") }, onClick = onClose)
+            IqujiDivider()
+            IqujiSettingsRow(headline = { IqujiText("取消") }, onClick = onClose)
+        }
+    }
+}
+```
+
+</MobileExample>

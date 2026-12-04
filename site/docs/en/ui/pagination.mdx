@@ -1,0 +1,28 @@
+---
+title: "IqujiPagination"
+description: "Compact one-based pagination bar with disabled boundary protection and tabular page readout."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiPagination
+
+Compact one-based pagination bar with disabled boundary protection and tabular page readout.
+
+<MobileExample id="pagination" language="en" title="IqujiPagination">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiPagination
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun PaginationExample() {
+    var page by remember { mutableIntStateOf(1) }
+    IqujiPagination(page, 10, 30, { page = it }, "Previous", "Next") { info ->
+        IqujiText("${info.page} / ${info.pages}")
+    }
+}
+```
+
+</MobileExample>

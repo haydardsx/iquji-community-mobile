@@ -1,0 +1,30 @@
+---
+title: "IqujiWheelPicker"
+description: "Scrollable wheel picker with center highlight band, tap-to-center, and snap alignment."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiWheelPicker
+
+Scrollable wheel picker with center highlight band, tap-to-center, and snap alignment.
+
+<MobileExample id="wheel-picker" language="en" title="IqujiWheelPicker">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun WheelPickerExample(options: List<IqujiChoice>) {
+    var index by remember { mutableIntStateOf(0) }
+    IqujiWheelPicker(
+        items = options,
+        selectedIndex = index,
+        onSelectedIndexChange = { index = it },
+        itemLabel = { it.label },
+    )
+}
+```
+
+</MobileExample>

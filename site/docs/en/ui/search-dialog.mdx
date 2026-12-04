@@ -1,0 +1,35 @@
+---
+title: "IqujiSearchDialog"
+description: "Frosted glass command/option search modal keeping search query state managed by the caller."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSearchDialog
+
+Frosted glass command/option search modal keeping search query state managed by the caller.
+
+<MobileExample id="search-dialog" language="en" title="IqujiSearchDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SearchModalExample(open: Boolean, onClose: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    if (open) {
+        IqujiSearchDialog(
+            options = listOf(IqujiChoice("top", "Top Bar"), IqujiChoice("sheet", "Action Sheet")),
+            title = "Quick search",
+            search = IqujiChoiceSearch(query, { query = it }, "Search"),
+            emptyLabel = "No results",
+            closeLabel = "Close",
+            onSelect = { onClose() },
+            onDismissRequest = onClose,
+        )
+    }
+}
+```
+
+</MobileExample>

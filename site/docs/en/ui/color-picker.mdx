@@ -1,0 +1,31 @@
+---
+title: "IqujiColorPicker & IqujiColorPalette"
+description: "Hex color field with live swatch preview and accessible ring-animated palette choices."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiColorPicker & IqujiColorPalette
+
+Hex color field with live swatch preview and accessible ring-animated palette choices.
+
+<MobileExample id="color-picker" language="en" title="IqujiColorPicker">
+
+```kotlin
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ColorExample() {
+    var color by remember { mutableStateOf(Color(0xFFCF2634)) }
+    IqujiColorPicker(
+        value = color,
+        onValueChange = { color = it },
+        label = "Accent color",
+        palette = listOf(IqujiColorChoice("Crimson", Color(0xFFCF2634)), IqujiColorChoice("Graphite", Color(0xFF1D1F23))),
+    )
+}
+```
+
+</MobileExample>

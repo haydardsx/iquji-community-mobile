@@ -1,0 +1,27 @@
+---
+title: "图标按钮 · IqujiIconButton"
+description: "紧凑圆形半透明图标按钮，支持玻璃模式并强制要求无障碍操作名称。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 图标按钮 · IqujiIconButton
+
+紧凑圆形半透明图标按钮，支持玻璃模式并强制要求无障碍操作名称。
+
+<MobileExample id="icon-button" language="zh" title="IqujiIconButton">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiIconButton
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun IconActions(onAdd: () -> Unit) {
+    IqujiIconButton(label = "添加项目", onClick = onAdd, glass = true) {
+        IqujiText("+")
+    }
+}
+```
+
+</MobileExample>

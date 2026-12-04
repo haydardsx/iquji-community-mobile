@@ -1,0 +1,25 @@
+---
+title: "IqujiTextField"
+description: "Clean flat text field without Material notched cutouts, supporting subtle focus border and helper/error states."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiTextField
+
+Clean flat text field without Material notched cutouts, supporting subtle focus border and helper/error states.
+
+<MobileExample id="text-field" language="en" title="IqujiTextField">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiTextField
+
+@Composable
+fun NameField() {
+    var name by remember { mutableStateOf("") }
+    IqujiTextField(value = name, onValueChange = { name = it }, label = "Display name")
+}
+```
+
+</MobileExample>

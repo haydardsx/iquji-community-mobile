@@ -1,0 +1,25 @@
+---
+title: "滑块 · IqujiSlider"
+description: "细圆角轨道搭配带轻阴影的白色圆形滑块，拖动时呈现柔和光晕反馈。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 滑块 · IqujiSlider
+
+细圆角轨道搭配带轻阴影的白色圆形滑块，拖动时呈现柔和光晕反馈。
+
+<MobileExample id="slider" language="zh" title="IqujiSlider">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiSlider
+
+@Composable
+fun IntensitySlider() {
+    var value by remember { mutableFloatStateOf(6f) }
+    IqujiSlider(value = value, onValueChange = { value = it }, valueRange = 0f..10f, steps = 9)
+}
+```
+
+</MobileExample>

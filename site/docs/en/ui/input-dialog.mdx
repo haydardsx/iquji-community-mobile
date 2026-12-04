@@ -1,0 +1,32 @@
+---
+title: "IqujiInputDialog"
+description: "Frosted modal dialog containing a validated text field and primary/secondary actions."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiInputDialog
+
+Frosted modal dialog containing a validated text field and primary/secondary actions.
+
+<MobileExample id="input-dialog" language="en" title="IqujiInputDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun InputDialogExample(onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    IqujiInputDialog(
+        onDismissRequest = onDismiss,
+        title = "Rename",
+        fieldLabel = "Workspace",
+        confirmLabel = "Save",
+        dismissLabel = "Cancel",
+        validate = { if (it.isBlank()) "Required" else null },
+        onConfirm = onSave,
+    )
+}
+```
+
+</MobileExample>

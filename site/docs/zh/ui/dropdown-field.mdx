@@ -1,0 +1,26 @@
+---
+title: "毛玻璃下拉框 · IqujiDropdownField"
+description: "基于稳定键值的下拉选择器，展开时弹出带轻阴影与缩放动效的半透明毛玻璃浮层菜单。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃下拉框 · IqujiDropdownField
+
+基于稳定键值的下拉选择器，展开时弹出带轻阴影与缩放动效的半透明毛玻璃浮层菜单。
+
+<MobileExample id="dropdown-field" language="zh" title="IqujiDropdownField">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun RegionDropdown() {
+    val options = listOf(IqujiChoice("apac", "亚太区域"), IqujiChoice("eu", "欧洲区域"))
+    var selected by remember { mutableStateOf("apac") }
+    IqujiDropdownField(options, selected, { selected = it }, label = "部署节点")
+}
+```
+
+</MobileExample>

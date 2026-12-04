@@ -1,0 +1,28 @@
+---
+title: "计数角标 · IqujiCountBadge"
+description: "贴合头像或图标右上角的精简高对比计数徽标。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 计数角标 · IqujiCountBadge
+
+贴合头像或图标右上角的精简高对比计数徽标。
+
+<MobileExample id="count-badge" language="zh" title="IqujiCountBadge">
+
+```kotlin
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun BadgeExample() {
+    IqujiCountBadge(count = 5) {
+        IqujiAvatar(ColorPainter(Color.DarkGray), "消息")
+    }
+}
+```
+
+</MobileExample>

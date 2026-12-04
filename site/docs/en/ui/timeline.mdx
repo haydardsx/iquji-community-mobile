@@ -1,0 +1,29 @@
+---
+title: "IqujiTimelineItems"
+description: "LazyColumn-friendly vertical timeline with hairline rail and luminous tone status dots."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiTimelineItems
+
+LazyColumn-friendly vertical timeline with hairline rail and luminous tone status dots.
+
+<MobileExample id="timeline" language="en" title="IqujiTimelineItems">
+
+```kotlin
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TimelineExample() {
+    LazyColumn {
+        IqujiTimelineItems(
+            listOf(IqujiTimelineEntry("1", "Created", "Draft ready", "10:00", "Done", IqujiStatusTone.Positive)),
+        )
+    }
+}
+```
+
+</MobileExample>

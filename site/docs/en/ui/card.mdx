@@ -1,0 +1,28 @@
+---
+title: "IqujiCard"
+description: "Minimalist surface container with optional translucent frosted glass mode, hairline border, and light elevation shadow."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiCard
+
+Minimalist surface container with optional translucent frosted glass mode, hairline border, and light elevation shadow.
+
+<MobileExample id="card" language="en" title="IqujiCard">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiCard
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun GlassCardExample() {
+    IqujiCard(glass = true) {
+        IqujiText("Frosted glass card")
+        IqujiText("Uses backdrop Gaussian blur when hosted inside IqujiScaffold.")
+    }
+}
+```
+
+</MobileExample>

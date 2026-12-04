@@ -1,0 +1,28 @@
+---
+title: "状态标签 · IqujiTag"
+description: "用于展示受控语义状态的轻量胶囊标签，支持柔和、描边、实心三种样式与关闭回调。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 状态标签 · IqujiTag
+
+用于展示受控语义状态的轻量胶囊标签，支持柔和、描边、实心三种样式与关闭回调。
+
+<MobileExample id="tag" language="zh" title="IqujiTag">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TagExample() {
+    IqujiTag(
+        text = "Stable",
+        tone = IqujiStatusTone.Positive,
+        style = IqujiTagStyle.Soft,
+    )
+}
+```
+
+</MobileExample>

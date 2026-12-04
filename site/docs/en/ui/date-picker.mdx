@@ -1,0 +1,27 @@
+---
+title: "IqujiDatePickerDialog"
+description: "Calendar selection hosted inside a frosted glass modal with backdrop depth blur."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiDatePickerDialog
+
+Calendar selection hosted inside a frosted glass modal with backdrop depth blur.
+
+<MobileExample id="date-picker" language="en" title="IqujiDatePickerDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiDatePickerDialog
+
+@Composable
+fun DateModal(open: Boolean, onClose: () -> Unit) {
+    var selected by remember { mutableStateOf<Long?>(null) }
+    if (open) {
+        IqujiDatePickerDialog(selected, { selected = it }, onClose, "Apply", "Cancel", title = "Choose date")
+    }
+}
+```
+
+</MobileExample>

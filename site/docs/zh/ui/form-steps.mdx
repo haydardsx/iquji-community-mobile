@@ -1,0 +1,34 @@
+---
+title: "步骤条 · IqujiFormSteps"
+description: "连续动画进度轨道分步引导条，配备已完成打勾徽标、激活聚焦光环及水平/纵向排布切换。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 步骤条 · IqujiFormSteps
+
+连续动画进度轨道分步引导条，配备已完成打勾徽标、激活聚焦光环及水平/纵向排布切换。
+
+<MobileExample id="form-steps" language="zh" title="IqujiFormSteps">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StepsExample() {
+    var current by remember { mutableStateOf("edit") }
+    IqujiFormSteps(
+        steps = listOf(
+            IqujiFormStep("edit", "Details"),
+            IqujiFormStep("review", "Verify"),
+            IqujiFormStep("done", "Submit"),
+        ),
+        current = current,
+        onStepSelected = { current = it },
+        orientation = IqujiFormStepOrientation.Horizontal,
+    )
+}
+```
+
+</MobileExample>

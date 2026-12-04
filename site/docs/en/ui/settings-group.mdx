@@ -1,0 +1,29 @@
+---
+title: "IqujiSettingsGroup & IqujiSettingsRow"
+description: "Inset grouped settings container with 0.5dp hairline dividers and soft press highlights."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSettingsGroup & IqujiSettingsRow
+
+Inset grouped settings container with 0.5dp hairline dividers and soft press highlights.
+
+<MobileExample id="settings-group" language="en" title="IqujiSettingsGroup">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SettingsPanel() {
+    var notify by remember { mutableStateOf(true) }
+    IqujiSettingsGroup {
+        IqujiSwitchRow("Notifications", notify, { notify = it })
+        IqujiDivider()
+        IqujiSettingsRow(headline = { IqujiText("Language") }, trailing = { IqujiText("English") }, onClick = {})
+    }
+}
+```
+
+</MobileExample>

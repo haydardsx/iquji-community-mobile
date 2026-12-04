@@ -1,0 +1,33 @@
+---
+title: "IqujiConfirmDialog"
+description: "Centered frosted glass modal dialog with soft shadow, spring entrance, and automatic host backdrop blur."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiConfirmDialog
+
+Centered frosted glass modal dialog with soft shadow, spring entrance, and automatic host backdrop blur.
+
+<MobileExample id="confirm-dialog" language="en" title="IqujiConfirmDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiConfirmDialog
+
+@Composable
+fun ConfirmModal(open: Boolean, onClose: () -> Unit) {
+    if (open) {
+        IqujiConfirmDialog(
+            title = "Publish changes?",
+            message = "Changes will be visible immediately.",
+            confirmLabel = "Confirm",
+            dismissLabel = "Cancel",
+            onConfirm = onClose,
+            onDismissRequest = onClose,
+        )
+    }
+}
+```
+
+</MobileExample>

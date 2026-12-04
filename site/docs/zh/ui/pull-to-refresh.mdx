@@ -1,0 +1,26 @@
+---
+title: "下拉刷新容器 · IqujiPullToRefresh"
+description: "基于手势嵌套滚动截获的下拉刷新容器，配备悬浮毛玻璃加载胶囊与弹簧归位。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 下拉刷新容器 · IqujiPullToRefresh
+
+基于手势嵌套滚动截获的下拉刷新容器，配备悬浮毛玻璃加载胶囊与弹簧归位。
+
+<MobileExample id="pull-to-refresh" language="zh" title="IqujiPullToRefresh">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun PullToRefreshExample(refreshing: Boolean, onRefresh: () -> Unit) {
+    IqujiPullToRefresh(refreshing = refreshing, onRefresh = onRefresh) {
+        IqujiListItem("Release 0.2.0", subtitle = "Pull down to reload")
+    }
+}
+```
+
+</MobileExample>

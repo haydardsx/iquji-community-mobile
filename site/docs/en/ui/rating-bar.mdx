@@ -1,0 +1,29 @@
+---
+title: "IqujiRatingBar"
+description: "Canvas-drawn 5-star rating bar supporting interactive tap/drag scoring and half-star increments."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiRatingBar
+
+Canvas-drawn 5-star rating bar supporting interactive tap/drag scoring and half-star increments.
+
+<MobileExample id="rating-bar" language="en" title="IqujiRatingBar">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun RatingBarExample() {
+    var rating by remember { mutableFloatStateOf(4.0f) }
+    IqujiRatingBar(
+        rating = rating,
+        allowHalf = true,
+        onRatingChange = { rating = it },
+    )
+}
+```
+
+</MobileExample>

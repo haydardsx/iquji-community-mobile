@@ -1,0 +1,27 @@
+---
+title: "按钮 · IqujiButton"
+description: "按压时带物理弹簧微缩放动效，提供主操作、极细描边次操作、毛玻璃半透明次按钮与文本按钮风格。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 按钮 · IqujiButton
+
+按压时带物理弹簧微缩放动效，提供主操作、极细描边次操作、毛玻璃半透明次按钮与文本按钮风格。
+
+<MobileExample id="button" language="zh" title="IqujiButton">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ButtonsExample(onSave: () -> Unit) {
+    IqujiButton(onClick = onSave) { IqujiText("主要操作") }
+    IqujiButton(onClick = onSave, style = IqujiButtonStyle.Secondary) { IqujiText("次要细描边") }
+    IqujiButton(onClick = onSave, style = IqujiButtonStyle.Secondary, glass = true) { IqujiText("毛玻璃按钮") }
+    IqujiButton(onClick = onSave, style = IqujiButtonStyle.Text) { IqujiText("文本操作") }
+}
+```
+
+</MobileExample>

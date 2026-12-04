@@ -1,0 +1,30 @@
+---
+title: "IqujiActionSheet"
+description: "Bottom-anchored frosted glass action sheet with minimal drag grabber and spring slide-up animation."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiActionSheet
+
+Bottom-anchored frosted glass action sheet with minimal drag grabber and spring slide-up animation.
+
+<MobileExample id="action-sheet" language="en" title="IqujiActionSheet">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SheetExample(open: Boolean, onClose: () -> Unit) {
+    if (open) {
+        IqujiActionSheet(onDismissRequest = onClose) {
+            IqujiSettingsRow(headline = { IqujiText("Share link") }, onClick = onClose)
+            IqujiDivider()
+            IqujiSettingsRow(headline = { IqujiText("Cancel") }, onClick = onClose)
+        }
+    }
+}
+```
+
+</MobileExample>

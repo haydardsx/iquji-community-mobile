@@ -1,0 +1,25 @@
+---
+title: "单色筛选胶囊 · IqujiFilterChip"
+description: "去除多彩色块的单色半透明筛选胶囊，选中态克制呈现淡红透明底与高亮描边。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 单色筛选胶囊 · IqujiFilterChip
+
+去除多彩色块的单色半透明筛选胶囊，选中态克制呈现淡红透明底与高亮描边。
+
+<MobileExample id="filter-chip" language="zh" title="IqujiFilterChip">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiFilterChip
+
+@Composable
+fun ChipExample() {
+    var selected by remember { mutableStateOf(true) }
+    IqujiFilterChip(label = "高斯模糊", selected = selected, onClick = { selected = !selected })
+}
+```
+
+</MobileExample>

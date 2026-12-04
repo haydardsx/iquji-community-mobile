@@ -1,0 +1,34 @@
+---
+title: "IqujiFormSteps"
+description: "Connected progress rail step indicator with checkmark completed badges, halo focus state, and horizontal or vertical orientations."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiFormSteps
+
+Connected progress rail step indicator with checkmark completed badges, halo focus state, and horizontal or vertical orientations.
+
+<MobileExample id="form-steps" language="en" title="IqujiFormSteps">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StepsExample() {
+    var current by remember { mutableStateOf("edit") }
+    IqujiFormSteps(
+        steps = listOf(
+            IqujiFormStep("edit", "Details"),
+            IqujiFormStep("review", "Verify"),
+            IqujiFormStep("done", "Submit"),
+        ),
+        current = current,
+        onStepSelected = { current = it },
+        orientation = IqujiFormStepOrientation.Horizontal,
+    )
+}
+```
+
+</MobileExample>

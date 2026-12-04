@@ -1,0 +1,32 @@
+---
+title: "毛玻璃框架 · IqujiScaffold"
+description: "自动管理安全区、向顶栏与底栏提供实时背景高斯模糊采样源，并在弹出确认框或操作表时对宿主底层施加景深模糊。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃框架 · IqujiScaffold
+
+自动管理安全区、向顶栏与底栏提供实时背景高斯模糊采样源，并在弹出确认框或操作表时对宿主底层施加景深模糊。
+
+<MobileExample id="scaffold" language="zh" title="IqujiScaffold">
+
+```kotlin
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ScreenShell() {
+    IqujiScaffold(
+        topBar = { IqujiAppTopBar("工作台") },
+    ) { padding ->
+        IqujiCard(Modifier.padding(padding)) {
+            IqujiText("滚动内容会在半透明顶栏与底栏背后呈现实时高斯模糊。")
+        }
+    }
+}
+```
+
+</MobileExample>

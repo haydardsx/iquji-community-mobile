@@ -1,0 +1,31 @@
+---
+title: "IqujiAppTopBar"
+description: "Frosted translucent top app bar that applies real-time Gaussian blur over scrolled content underneath."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiAppTopBar
+
+Frosted translucent top app bar that applies real-time Gaussian blur over scrolled content underneath.
+
+<MobileExample id="app-top-bar" language="en" title="IqujiAppTopBar">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TopBarScreen() {
+    IqujiScaffold(
+        topBar = {
+            IqujiAppTopBar(
+                title = "Glass Top Bar",
+                navigationIcon = { IqujiIconButton("Back", {}, glass = true) { IqujiText("←") } },
+            )
+        },
+    ) { /* scrollable content */ }
+}
+```
+
+</MobileExample>

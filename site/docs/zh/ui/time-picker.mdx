@@ -1,0 +1,32 @@
+---
+title: "滚轮时间选择器 · IqujiTimePickerDialog"
+description: "基于双/三列同步惯性滚轮的毛玻璃时间选择弹窗，支持 24 小时与 12 小时制切换。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 滚轮时间选择器 · IqujiTimePickerDialog
+
+基于双/三列同步惯性滚轮的毛玻璃时间选择弹窗，支持 24 小时与 12 小时制切换。
+
+<MobileExample id="time-picker" language="zh" title="IqujiTimePickerDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.core.TimeValue
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TimePickerExample(onConfirm: (TimeValue) -> Unit, onDismiss: () -> Unit) {
+    IqujiTimePickerDialog(
+        title = "Choose time",
+        initialTime = TimeValue(9, 30),
+        confirmLabel = "Confirm",
+        cancelLabel = "Cancel",
+        onConfirm = onConfirm,
+        onDismissRequest = onDismiss,
+    )
+}
+```
+
+</MobileExample>

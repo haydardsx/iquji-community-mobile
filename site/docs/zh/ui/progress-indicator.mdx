@@ -1,0 +1,25 @@
+---
+title: "进度指示器 · IqujiProgressIndicator"
+description: "圆角细轨线性进度条（带平滑插值动画）与极简圆环加载指示器。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 进度指示器 · IqujiProgressIndicator
+
+圆角细轨线性进度条（带平滑插值动画）与极简圆环加载指示器。
+
+<MobileExample id="progress-indicator" language="zh" title="IqujiProgressIndicator">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiProgressIndicator
+
+@Composable
+fun ProgressExample() {
+    IqujiProgressIndicator(progress = 0.68f, label = "同步进度")
+    IqujiProgressIndicator(label = "正在加载")
+}
+```
+
+</MobileExample>

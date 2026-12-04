@@ -1,0 +1,32 @@
+---
+title: "输入确认弹窗 · IqujiInputDialog"
+description: "内含表单合法性实时校验与玻璃遮罩的轻量文字输入弹窗。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 输入确认弹窗 · IqujiInputDialog
+
+内含表单合法性实时校验与玻璃遮罩的轻量文字输入弹窗。
+
+<MobileExample id="input-dialog" language="zh" title="IqujiInputDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun InputDialogExample(onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    IqujiInputDialog(
+        onDismissRequest = onDismiss,
+        title = "Rename",
+        fieldLabel = "Workspace",
+        confirmLabel = "Save",
+        dismissLabel = "Cancel",
+        validate = { if (it.isBlank()) "Required" else null },
+        onConfirm = onSave,
+    )
+}
+```
+
+</MobileExample>

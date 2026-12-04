@@ -1,0 +1,30 @@
+---
+title: "数据表格 · IqujiDataTable"
+description: "对齐 Web 组件库样式的极简数据表格：浅灰表头、0.5dp 行细分割线及水平惰性滚动区域。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 数据表格 · IqujiDataTable
+
+对齐 Web 组件库样式的极简数据表格：浅灰表头、0.5dp 行细分割线及水平惰性滚动区域。
+
+<MobileExample id="data-table" language="zh" title="IqujiDataTable">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TableExample() {
+    val rows = listOf("IqujiButton" to "已就绪", "IqujiCard" to "已就绪")
+    IqujiDataTable(
+        columns = listOf(IqujiTableColumn("组件", 150.dp), IqujiTableColumn("状态", 120.dp)),
+        rows = rows,
+        key = { it.first },
+    ) { row, col -> IqujiText(if (col == 0) row.first else row.second) }
+}
+```
+
+</MobileExample>

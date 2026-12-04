@@ -1,0 +1,119 @@
+---
+title: "Compose 组件库"
+description: "极简、轻阴影、流畅动画与半透明毛玻璃效果的 Compose Multiplatform 组件库。"
+---
+
+# Compose 组件库
+
+面向移动端的极简毛玻璃 Compose Multiplatform UI 组件库，底层基于零 Material 的 `shape`、`blur`、`glass`、`theme`、`core` 基础模块构建。每个组件拥有独立文档页与 **402 × 874** 手机比例 交互预览，可直接在手机视图下方切换日间模式 / 夜间模式，并展开对应 Kotlin Compose 示例源码。
+
+## 安装
+
+在 Gradle 仓库中加入 `google()` 与 `mavenCentral()`，可整包引入 UI 套件，或按需单独依赖底层基础模块（`shape` / `blur` / `glass` / `theme` / `core`）：
+
+```kotlin
+kotlin.sourceSets.commonMain.dependencies {
+    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.2.0")
+    // 或单独引入任意底层独立能力库：
+    // implementation("com.iquji.mobile.community.component:shape:0.2.0")
+    // implementation("com.iquji.mobile.community.component:blur:0.2.0")
+    // implementation("com.iquji.mobile.community.component:glass:0.2.0")
+    // implementation("com.iquji.mobile.community.component:theme:0.2.0")
+    // implementation("com.iquji.mobile.community.component:core:0.2.0")
+}
+```
+
+## 全部组件
+
+### 基础模块与主题
+
+- [主题与配置 · theme](/zh/ui/theme)
+- [G2 平滑圆角 · shape](/zh/ui/shape)
+- [实时背景模糊 · blur](/zh/ui/blur)
+- [毛玻璃与阴影 · glass](/zh/ui/glass)
+- [无样式行为原语 · core](/zh/ui/core)
+- [毛玻璃框架 · IqujiScaffold](/zh/ui/scaffold)
+- [极简与毛玻璃卡片 · IqujiCard](/zh/ui/card)
+- [极细分割线 · IqujiDivider](/zh/ui/divider)
+- [章节标题栏 · IqujiSectionHeader](/zh/ui/section-header)
+
+### 操作与数量
+
+- [按钮 · IqujiButton](/zh/ui/button)
+- [图标按钮 · IqujiIconButton](/zh/ui/icon-button)
+- [悬浮动作按钮 · IqujiFloatingActionButton](/zh/ui/floating-action-button)
+- [状态标签 · IqujiTag](/zh/ui/tag)
+- [步进器 · IqujiStepper](/zh/ui/stepper)
+
+### 表单与选择
+
+- [单行输入框 · IqujiTextField](/zh/ui/text-field)
+- [多行文本域 · IqujiTextArea](/zh/ui/text-area)
+- [密码输入框 · IqujiPasswordField](/zh/ui/password-field)
+- [胶囊搜索框 · IqujiSearchField](/zh/ui/search-field)
+- [验证码输入框 · IqujiOneTimeCodeField](/zh/ui/one-time-code)
+- [毛玻璃下拉框 · IqujiDropdownField](/zh/ui/dropdown-field)
+- [毛玻璃日期选择器 · IqujiDatePickerDialog](/zh/ui/date-picker)
+- [滚轮时间选择器 · IqujiTimePickerDialog](/zh/ui/time-picker)
+- [单列滚轮选择器 · IqujiWheelPicker](/zh/ui/wheel-picker)
+- [复选框行 · IqujiCheckboxRow](/zh/ui/checkbox-row)
+- [单选分组 · IqujiRadioGroup](/zh/ui/radio-group)
+- [弹性开关行 · IqujiSwitchRow](/zh/ui/switch-row)
+- [滑动分段选择 · IqujiSegmentedSelector](/zh/ui/segmented-selector)
+- [单色筛选胶囊 · IqujiFilterChip](/zh/ui/filter-chip)
+- [滑块 · IqujiSlider](/zh/ui/slider)
+- [双端区间滑块 · IqujiRangeSlider](/zh/ui/range-slider)
+- [星级评分条 · IqujiRatingBar](/zh/ui/rating-bar)
+
+### 导航与分页
+
+- [毛玻璃顶栏 · IqujiAppTopBar](/zh/ui/app-top-bar)
+- [悬浮毛玻璃底栏 · IqujiBottomNavigation](/zh/ui/bottom-navigation)
+- [吸底操作条 · IqujiStickyBottomBar](/zh/ui/sticky-bottom-bar)
+- [分段导航标签 · IqujiNavigationTabs](/zh/ui/navigation-tabs)
+- [面包屑导航 · IqujiBreadcrumb](/zh/ui/breadcrumb)
+- [上下文菜单 · IqujiPopupMenu](/zh/ui/popup-menu)
+- [毛玻璃侧边抽屉 · IqujiSideDrawer](/zh/ui/side-drawer)
+- [分页器 · IqujiPagination](/zh/ui/pagination)
+
+### 弹窗与浮层
+
+- [毛玻璃确认弹窗 · IqujiConfirmDialog](/zh/ui/confirm-dialog)
+- [输入确认弹窗 · IqujiInputDialog](/zh/ui/input-dialog)
+- [毛玻璃操作面板 · IqujiActionSheet](/zh/ui/action-sheet)
+- [通用底部抽屉 · IqujiModalSheet](/zh/ui/modal-sheet)
+- [底部滚轮选择器 · IqujiOptionPickerSheet](/zh/ui/option-picker-sheet)
+- [多选弹窗 · IqujiMultiSelectDialog](/zh/ui/multi-select-dialog)
+- [搜索弹窗 · IqujiSearchDialog](/zh/ui/search-dialog)
+
+### 状态反馈
+
+- [毛玻璃胶囊提示 · IqujiSnackbarHost](/zh/ui/snackbar)
+- [计数角标 · IqujiCountBadge](/zh/ui/count-badge)
+- [进度指示器 · IqujiProgressIndicator](/zh/ui/progress-indicator)
+- [毛玻璃加载浮层 · IqujiProgressOverlay](/zh/ui/progress-overlay)
+- [下拉刷新容器 · IqujiPullToRefresh](/zh/ui/pull-to-refresh)
+- [骨架占位 · IqujiSkeletonListItem](/zh/ui/skeleton)
+- [顶部通告栏 · IqujiNoticeBar](/zh/ui/notice-bar)
+- [空白状态 · IqujiEmptyState](/zh/ui/empty-state)
+- [错误重试状态 · IqujiErrorState](/zh/ui/error-state)
+- [半透明状态横幅 · IqujiStatusBanner](/zh/ui/status-banner)
+- [毛玻璃提示气泡 · IqujiTooltip](/zh/ui/tooltip)
+
+### 内容与数据
+
+- [头像 · IqujiAvatar](/zh/ui/avatar)
+- [堆叠头像组 · IqujiAvatarGroup](/zh/ui/avatar-group)
+- [设置分组与行 · IqujiSettingsGroup](/zh/ui/settings-group)
+- [标准列表行 · IqujiListItem](/zh/ui/list-item)
+- [键值对行 · IqujiKeyValueRow](/zh/ui/key-value-row)
+- [左滑操作行 · IqujiSwipeActionRow](/zh/ui/swipe-action-row)
+- [步骤条 · IqujiFormSteps](/zh/ui/form-steps)
+- [指标统计卡 · IqujiStatCard](/zh/ui/stat-card)
+- [轮播容器 · IqujiCarousel](/zh/ui/carousel)
+- [时间线 · IqujiTimelineItems](/zh/ui/timeline)
+- [拾色器与色板 · IqujiColorPicker](/zh/ui/color-picker)
+- [手风琴折叠 · IqujiAccordion](/zh/ui/accordion)
+- [数据表格 · IqujiDataTable](/zh/ui/data-table)
+- [日志查看器 · IqujiLogViewer](/zh/ui/log-viewer)
+- [锚点引导浮窗 · IqujiTourPrompt](/zh/ui/tour-prompt)

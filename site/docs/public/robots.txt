@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://community-mobile.iquji.com/sitemap.xml

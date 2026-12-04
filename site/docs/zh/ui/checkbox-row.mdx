@@ -1,0 +1,25 @@
+---
+title: "复选框行 · IqujiCheckboxRow"
+description: "轻盈的自定义复选行，附带圆角方框填充色过渡与勾号缩放动画。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 复选框行 · IqujiCheckboxRow
+
+轻盈的自定义复选行，附带圆角方框填充色过渡与勾号缩放动画。
+
+<MobileExample id="checkbox-row" language="zh" title="IqujiCheckboxRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiCheckboxRow
+
+@Composable
+fun CheckboxExample() {
+    var enabled by remember { mutableStateOf(true) }
+    IqujiCheckboxRow(label = "开启背景高斯模糊", checked = enabled, onCheckedChange = { enabled = it })
+}
+```
+
+</MobileExample>

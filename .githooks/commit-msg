@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+python3 .github/scripts/conventions.py --message-file "$1"

@@ -1,0 +1,128 @@
+name: Trusted mobile gates
+run-name: Mobile gates for PR ${{ inputs.pull_request }}
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Pull request number
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: mobile-gates-${{ inputs.pull_request }}
+  cancel-in-progress: true
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      snapshot: ${{ steps.snapshot.outputs.snapshot }}
+      policy: ${{ steps.snapshot.outputs.policy }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+        run: python3 .github/scripts/gate.py prepare --pr "$PR_NUMBER"
+  policy-review:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    environment: ${{ needs.prepare.outputs.policy == 'true' && 'gate-policy-review' || 'gate-unprivileged' }}
+    steps:
+      - run: echo 'Trusted policy approval is complete.'
+  candidate:
+    needs: [prepare, policy-review]
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: .trusted
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26'
+      - name: Install Android build tools
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Check out the exact candidate
+        env:
+          GATE_SNAPSHOT: ${{ needs.prepare.outputs.snapshot }}
+        run: python3 .trusted/.github/scripts/gate.py checkout --mode candidate
+      - name: Verify the candidate without release credentials
+        working-directory: candidate
+        env:
+          TRUSTED_CHECKS_ROOT: ${{ github.workspace }}/.trusted
+        run: bash "$TRUSTED_CHECKS_ROOT/scripts/ci.sh"
+  integration:
+    needs: [prepare, policy-review]
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: .trusted
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26'
+      - name: Install Android build tools
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Prepare the merge with the current target baseline
+        env:
+          GATE_SNAPSHOT: ${{ needs.prepare.outputs.snapshot }}
+        run: python3 .trusted/.github/scripts/gate.py checkout --mode integration
+      - name: Verify the merged tree without release credentials
+        working-directory: candidate
+        env:
+          TRUSTED_CHECKS_ROOT: ${{ github.workspace }}/.trusted
+        run: bash "$TRUSTED_CHECKS_ROOT/scripts/ci.sh"
+  attest:
+    if: always() && github.ref == 'refs/heads/main' && github.ref_protected && needs.prepare.result == 'success' && needs.policy-review.result == 'success'
+    needs: [prepare, policy-review, candidate, integration]
+    runs-on: ubuntu-24.04
+    environment: gate-signing
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: ${{ vars.GATE_APP_ID }}
+          private-key: ${{ secrets.GATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: read
+          permission-pull-requests: read
+          permission-statuses: write
+      - name: Sign results only if the PR and baseline still match
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GATE_SNAPSHOT: ${{ needs.prepare.outputs.snapshot }}
+          CANDIDATE_RESULT: ${{ needs.candidate.result }}
+          INTEGRATION_RESULT: ${{ needs.integration.result }}
+        run: python3 .github/scripts/gate.py finish

@@ -1,0 +1,33 @@
+---
+title: "Glass（液态毛玻璃与柔和投影库）"
+description: "半透明毛玻璃表面容器、顶部光泽渐变、细描边与轻量多层级投影渲染库。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# Glass（`glass`）
+
+独立的毛玻璃材质渲染模块，融合实时背景模糊（无背景源时自动平滑降级高透明遮罩）、顶部光泽高光渐变、精细内描边与多层级轻量弥散投影（`GlassSurface`、`GlassStyle`、`GlassDefaults`、`Modifier.softShadow`）。
+
+Gradle 依赖坐标：`com.iquji.mobile.community.component:glass:0.2.0`
+
+<MobileExample id="glass" language="zh" title="GlassSurface">
+
+```kotlin
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.core.CoreText
+import com.iquji.mobile.community.component.glass.GlassDefaults
+import com.iquji.mobile.community.component.glass.GlassSurface
+
+@Composable
+fun GlassSurfaceSample() {
+    GlassSurface(style = GlassDefaults.floatingBar()) {
+        CoreText("半透明毛玻璃容器", modifier = Modifier.padding(16.dp))
+    }
+}
+```
+
+</MobileExample>

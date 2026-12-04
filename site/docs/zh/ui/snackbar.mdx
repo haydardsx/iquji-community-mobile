@@ -1,0 +1,29 @@
+---
+title: "毛玻璃胶囊提示 · IqujiSnackbarHost"
+description: "悬浮于页面底部的半透明毛玻璃胶囊提示条宿主，附带柔和扩散投影。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃胶囊提示 · IqujiSnackbarHost
+
+悬浮于页面底部的半透明毛玻璃胶囊提示条宿主，附带柔和扩散投影。
+
+<MobileExample id="snackbar" language="zh" title="IqujiSnackbarHost">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+import kotlinx.coroutines.launch
+
+@Composable
+fun SnackbarExample() {
+    val state = rememberIqujiSnackbarState()
+    val scope = rememberCoroutineScope()
+    IqujiScaffold(snackbarHost = { IqujiSnackbarHost(state) }) {
+        IqujiButton({ scope.launch { state.showNotice("已保存本地更改") } }) { IqujiText("弹出提示") }
+    }
+}
+```
+
+</MobileExample>

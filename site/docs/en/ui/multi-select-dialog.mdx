@@ -1,0 +1,37 @@
+---
+title: "IqujiMultiSelectDialog"
+description: "Searchable multi-select modal inside a frosted glass dialog preserving hidden off-filter selections."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiMultiSelectDialog
+
+Searchable multi-select modal inside a frosted glass dialog preserving hidden off-filter selections.
+
+<MobileExample id="multi-select-dialog" language="en" title="IqujiMultiSelectDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun MultiSelectExample(open: Boolean, onClose: () -> Unit) {
+    var selected by remember { mutableStateOf(setOf("blur")) }
+    var query by remember { mutableStateOf("") }
+    if (open) {
+        IqujiMultiSelectDialog(
+            options = listOf(IqujiChoice("blur", "Gaussian blur"), IqujiChoice("motion", "Spring motion")),
+            selected = selected,
+            onSelectionChange = { selected = it },
+            onDismissRequest = onClose,
+            title = "Features",
+            doneLabel = "Done",
+            emptyLabel = "No matches",
+            search = IqujiChoiceSearch(query, { query = it }, "Filter"),
+        )
+    }
+}
+```
+
+</MobileExample>

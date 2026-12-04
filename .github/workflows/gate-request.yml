@@ -1,0 +1,30 @@
+name: Request mobile gates
+on:
+  pull_request_target:
+    branches: [main, 'release/**']
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main, 'release/**']
+permissions: {}
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      # 此入口只处理 API 数据，不检出或执行 PR 内容。
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const pulls = context.eventName === 'pull_request_target'
+              ? [context.payload.pull_request]
+              : await github.paginate(github.rest.pulls.list, {
+                  ...context.repo, state: 'open', base: context.ref.replace('refs/heads/', '')
+                });
+            for (const pull of pulls) {
+              if (!pull.draft) await github.rest.actions.createWorkflowDispatch({
+                ...context.repo, workflow_id: 'gate.yml', ref: 'main',
+                inputs: { pull_request: String(pull.number) }
+              });
+            }

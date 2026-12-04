@@ -1,0 +1,30 @@
+---
+title: "IqujiSideDrawer"
+description: "Slide-in glass side navigation drawer synchronized with global modal backdrop blur."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSideDrawer
+
+Slide-in glass side navigation drawer synchronized with global modal backdrop blur.
+
+<MobileExample id="side-drawer" language="en" title="IqujiSideDrawer">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SideDrawerExample(open: Boolean, onDismiss: () -> Unit) {
+    IqujiSideDrawer(
+        visible = open,
+        onDismissRequest = onDismiss,
+        header = { IqujiText("Workspace") },
+    ) {
+        IqujiListItem("Components", showChevron = true, onClick = onDismiss)
+    }
+}
+```
+
+</MobileExample>

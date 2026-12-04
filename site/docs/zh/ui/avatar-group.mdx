@@ -1,0 +1,24 @@
+---
+title: "堆叠头像组 · IqujiAvatarGroup"
+description: "带画布边界环隔离的重叠头像群组，自动折叠超出上限人数为 `+N` 尾标。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 堆叠头像组 · IqujiAvatarGroup
+
+带画布边界环隔离的重叠头像群组，自动折叠超出上限人数为 `+N` 尾标。
+
+<MobileExample id="avatar-group" language="zh" title="IqujiAvatarGroup">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun AvatarGroupExample(items: List<IqujiAvatarItem>) {
+    IqujiAvatarGroup(avatars = items, maxVisible = 3)
+}
+```
+
+</MobileExample>

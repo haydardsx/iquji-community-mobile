@@ -1,0 +1,80 @@
+"""移动制品的公开回归样例。"""
+from io import BytesIO
+from pathlib import Path
+import tempfile
+import unittest
+from zipfile import ZipFile
+
+from check_publication import UI_GROUP, check_archive, check_artifacts, check_logs, check_packaged_namespace
+
+
+def package(entries):
+    output = BytesIO()
+    with ZipFile(output, "w") as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return output.getvalue()
+
+
+class PublicationTests(unittest.TestCase):
+    def verify(self, entries):
+        with ZipFile(BytesIO(package(entries))) as archive:
+            check_archive(archive, "sample")
+
+    def test_relative_compiler_paths(self):
+        self.verify({"default/ir/strings.knt": b"src/commonMain/Example.kt"})
+
+    def test_nested_build_path(self):
+        path = b"/" + b"Users/" + b"example/Example.kt"
+        with self.assertRaisesRegex(ValueError, "build path"):
+            self.verify({"classes.jar": package({"Sample.class": path})})
+
+    def test_fixtures_are_excluded(self):
+        with self.assertRaisesRegex(ValueError, "unexpected archive entry"):
+            self.verify({"commonTest/resources/example.txt": b"sample"})
+
+    def test_published_source_package_matches_directory(self):
+        source = "package com.iquji.mobile.community.component.example"
+        entries = {"commonMain/com/iquji/mobile/old/Example.kt": source}
+        with ZipFile(BytesIO(package(entries))) as archive:
+            with self.assertRaisesRegex(ValueError, "directory differs"):
+                check_packaged_namespace(archive, "example-sources.jar", UI_GROUP)
+
+    def test_ui_sources_belong_to_the_component_group(self):
+        entries = {"commonMain/com/iquji/mobile/community/component/ui/Example.kt":
+                   "package com.iquji.mobile.community.component.ui"}
+        with ZipFile(BytesIO(package(entries))) as archive:
+            check_packaged_namespace(archive, "shape-1.0-sources.jar", UI_GROUP)
+            with self.assertRaisesRegex(ValueError, "unexpected Kotlin package"):
+                check_packaged_namespace(archive, "shape-1.0-sources.jar", "com.iquji.mobile.other")
+
+    def test_compiled_class_package_is_checked_inside_aar(self):
+        entries = {
+            "AndroidManifest.xml": '<manifest package="com.iquji.mobile.community.component.shape"/>',
+            "classes.jar": package({"old/Example.class": b"class"}),
+        }
+        with ZipFile(BytesIO(package(entries))) as archive:
+            with self.assertRaisesRegex(ValueError, "unexpected JVM class"):
+                check_packaged_namespace(archive, "shape.aar", UI_GROUP)
+
+    def test_license_pair(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            jar = root.joinpath(*UI_GROUP.split("."), "shape", "1.0", "shape-1.0.jar")
+            jar.parent.mkdir(parents=True)
+            jar.write_bytes(package({"META-INF/COPYING": b"sample", "META-INF/LICENSE": b"sample"}))
+            self.assertEqual(check_artifacts(root), 1)
+            jar.write_bytes(package({"META-INF/COPYING": b"sample"}))
+            with self.assertRaisesRegex(ValueError, "missing project license"):
+                check_artifacts(root)
+
+    def test_sdk_log_requires_constant(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            source = root / "modules/Example.kt"
+            source.parent.mkdir(parents=True)
+            source.write_text('fun status() { println("Done") }')
+            check_logs(root)
+            source.write_text('fun status(value: String) { println(value) }')
+            with self.assertRaisesRegex(ValueError, "constant message"):
+                check_logs(root)

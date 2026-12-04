@@ -1,0 +1,27 @@
+---
+title: "日志查看器 · IqujiLogViewer"
+description: "圆角浅灰表面中的等宽日志列表，支持关键字过滤、级别标签与文本选中复制。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 日志查看器 · IqujiLogViewer
+
+圆角浅灰表面中的等宽日志列表，支持关键字过滤、级别标签与文本选中复制。
+
+<MobileExample id="log-viewer" language="zh" title="IqujiLogViewer">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun LogExample() {
+    IqujiLogViewer(
+        entries = listOf(IqujiLogEntry(1L, "Backdrop blur surface ready", "INFO")),
+        emptyLabel = "暂无日志",
+    )
+}
+```
+
+</MobileExample>

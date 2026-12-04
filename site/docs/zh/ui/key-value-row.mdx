@@ -1,0 +1,28 @@
+---
+title: "键值对行 · IqujiKeyValueRow"
+description: "双列键值对信息展示行，支持可选自由选中复制与等宽数字对齐。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 键值对行 · IqujiKeyValueRow
+
+双列键值对信息展示行，支持可选自由选中复制与等宽数字对齐。
+
+<MobileExample id="key-value-row" language="zh" title="IqujiKeyValueRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun KeyValueRowExample() {
+    IqujiKeyValueRow(
+        label = "Version",
+        value = "0.2.0",
+        copyable = true,
+    )
+}
+```
+
+</MobileExample>

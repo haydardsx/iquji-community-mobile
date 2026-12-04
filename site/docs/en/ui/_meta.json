@@ -1,0 +1,395 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview & Setup"
+  },
+  {
+    "type": "section-header",
+    "label": "Modular Foundations & Theme"
+  },
+  {
+    "type": "file",
+    "name": "theme",
+    "label": "IqujiTheme · theme"
+  },
+  {
+    "type": "file",
+    "name": "shape",
+    "label": "Smooth Corners · shape"
+  },
+  {
+    "type": "file",
+    "name": "blur",
+    "label": "Backdrop Blur · blur"
+  },
+  {
+    "type": "file",
+    "name": "glass",
+    "label": "Glass Surface · glass"
+  },
+  {
+    "type": "file",
+    "name": "core",
+    "label": "Unstyled Primitives · core"
+  },
+  {
+    "type": "file",
+    "name": "scaffold",
+    "label": "IqujiScaffold"
+  },
+  {
+    "type": "file",
+    "name": "card",
+    "label": "IqujiCard"
+  },
+  {
+    "type": "file",
+    "name": "divider",
+    "label": "IqujiDivider"
+  },
+  {
+    "type": "file",
+    "name": "section-header",
+    "label": "IqujiSectionHeader"
+  },
+  {
+    "type": "section-header",
+    "label": "Actions"
+  },
+  {
+    "type": "file",
+    "name": "button",
+    "label": "IqujiButton"
+  },
+  {
+    "type": "file",
+    "name": "icon-button",
+    "label": "IqujiIconButton"
+  },
+  {
+    "type": "file",
+    "name": "floating-action-button",
+    "label": "IqujiFloatingActionButton"
+  },
+  {
+    "type": "file",
+    "name": "tag",
+    "label": "IqujiTag"
+  },
+  {
+    "type": "file",
+    "name": "stepper",
+    "label": "IqujiStepper"
+  },
+  {
+    "type": "section-header",
+    "label": "Forms & Selection"
+  },
+  {
+    "type": "file",
+    "name": "text-field",
+    "label": "IqujiTextField"
+  },
+  {
+    "type": "file",
+    "name": "text-area",
+    "label": "IqujiTextArea"
+  },
+  {
+    "type": "file",
+    "name": "password-field",
+    "label": "IqujiPasswordField"
+  },
+  {
+    "type": "file",
+    "name": "search-field",
+    "label": "IqujiSearchField"
+  },
+  {
+    "type": "file",
+    "name": "one-time-code",
+    "label": "IqujiOneTimeCodeField"
+  },
+  {
+    "type": "file",
+    "name": "dropdown-field",
+    "label": "IqujiDropdownField"
+  },
+  {
+    "type": "file",
+    "name": "date-picker",
+    "label": "IqujiDatePickerDialog"
+  },
+  {
+    "type": "file",
+    "name": "time-picker",
+    "label": "IqujiTimePickerDialog"
+  },
+  {
+    "type": "file",
+    "name": "wheel-picker",
+    "label": "IqujiWheelPicker"
+  },
+  {
+    "type": "file",
+    "name": "checkbox-row",
+    "label": "IqujiCheckboxRow"
+  },
+  {
+    "type": "file",
+    "name": "radio-group",
+    "label": "IqujiRadioGroup"
+  },
+  {
+    "type": "file",
+    "name": "switch-row",
+    "label": "IqujiSwitchRow"
+  },
+  {
+    "type": "file",
+    "name": "segmented-selector",
+    "label": "IqujiSegmentedSelector"
+  },
+  {
+    "type": "file",
+    "name": "filter-chip",
+    "label": "IqujiFilterChip"
+  },
+  {
+    "type": "file",
+    "name": "slider",
+    "label": "IqujiSlider"
+  },
+  {
+    "type": "file",
+    "name": "range-slider",
+    "label": "IqujiRangeSlider"
+  },
+  {
+    "type": "file",
+    "name": "rating-bar",
+    "label": "IqujiRatingBar"
+  },
+  {
+    "type": "section-header",
+    "label": "Navigation"
+  },
+  {
+    "type": "file",
+    "name": "app-top-bar",
+    "label": "IqujiAppTopBar"
+  },
+  {
+    "type": "file",
+    "name": "bottom-navigation",
+    "label": "IqujiBottomNavigation"
+  },
+  {
+    "type": "file",
+    "name": "sticky-bottom-bar",
+    "label": "IqujiStickyBottomBar"
+  },
+  {
+    "type": "file",
+    "name": "navigation-tabs",
+    "label": "IqujiNavigationTabs"
+  },
+  {
+    "type": "file",
+    "name": "breadcrumb",
+    "label": "IqujiBreadcrumb"
+  },
+  {
+    "type": "file",
+    "name": "popup-menu",
+    "label": "IqujiPopupMenu"
+  },
+  {
+    "type": "file",
+    "name": "side-drawer",
+    "label": "IqujiSideDrawer"
+  },
+  {
+    "type": "file",
+    "name": "pagination",
+    "label": "IqujiPagination"
+  },
+  {
+    "type": "section-header",
+    "label": "Dialogs & Sheets"
+  },
+  {
+    "type": "file",
+    "name": "confirm-dialog",
+    "label": "IqujiConfirmDialog"
+  },
+  {
+    "type": "file",
+    "name": "input-dialog",
+    "label": "IqujiInputDialog"
+  },
+  {
+    "type": "file",
+    "name": "action-sheet",
+    "label": "IqujiActionSheet"
+  },
+  {
+    "type": "file",
+    "name": "modal-sheet",
+    "label": "IqujiModalSheet"
+  },
+  {
+    "type": "file",
+    "name": "option-picker-sheet",
+    "label": "IqujiOptionPickerSheet"
+  },
+  {
+    "type": "file",
+    "name": "multi-select-dialog",
+    "label": "IqujiMultiSelectDialog"
+  },
+  {
+    "type": "file",
+    "name": "search-dialog",
+    "label": "IqujiSearchDialog"
+  },
+  {
+    "type": "section-header",
+    "label": "Feedback"
+  },
+  {
+    "type": "file",
+    "name": "snackbar",
+    "label": "IqujiSnackbarHost"
+  },
+  {
+    "type": "file",
+    "name": "count-badge",
+    "label": "IqujiCountBadge"
+  },
+  {
+    "type": "file",
+    "name": "progress-indicator",
+    "label": "IqujiProgressIndicator"
+  },
+  {
+    "type": "file",
+    "name": "progress-overlay",
+    "label": "IqujiProgressOverlay"
+  },
+  {
+    "type": "file",
+    "name": "pull-to-refresh",
+    "label": "IqujiPullToRefresh"
+  },
+  {
+    "type": "file",
+    "name": "skeleton",
+    "label": "IqujiSkeletonListItem"
+  },
+  {
+    "type": "file",
+    "name": "notice-bar",
+    "label": "IqujiNoticeBar"
+  },
+  {
+    "type": "file",
+    "name": "empty-state",
+    "label": "IqujiEmptyState"
+  },
+  {
+    "type": "file",
+    "name": "error-state",
+    "label": "IqujiErrorState"
+  },
+  {
+    "type": "file",
+    "name": "status-banner",
+    "label": "IqujiStatusBanner"
+  },
+  {
+    "type": "file",
+    "name": "tooltip",
+    "label": "IqujiTooltip"
+  },
+  {
+    "type": "section-header",
+    "label": "Content & Data"
+  },
+  {
+    "type": "file",
+    "name": "avatar",
+    "label": "IqujiAvatar"
+  },
+  {
+    "type": "file",
+    "name": "avatar-group",
+    "label": "IqujiAvatarGroup"
+  },
+  {
+    "type": "file",
+    "name": "settings-group",
+    "label": "IqujiSettingsGroup"
+  },
+  {
+    "type": "file",
+    "name": "list-item",
+    "label": "IqujiListItem"
+  },
+  {
+    "type": "file",
+    "name": "key-value-row",
+    "label": "IqujiKeyValueRow"
+  },
+  {
+    "type": "file",
+    "name": "swipe-action-row",
+    "label": "IqujiSwipeActionRow"
+  },
+  {
+    "type": "file",
+    "name": "form-steps",
+    "label": "IqujiFormSteps"
+  },
+  {
+    "type": "file",
+    "name": "stat-card",
+    "label": "IqujiStatCard"
+  },
+  {
+    "type": "file",
+    "name": "carousel",
+    "label": "IqujiCarousel"
+  },
+  {
+    "type": "file",
+    "name": "timeline",
+    "label": "IqujiTimelineItems"
+  },
+  {
+    "type": "file",
+    "name": "color-picker",
+    "label": "IqujiColorPicker"
+  },
+  {
+    "type": "file",
+    "name": "accordion",
+    "label": "IqujiAccordion"
+  },
+  {
+    "type": "file",
+    "name": "data-table",
+    "label": "IqujiDataTable"
+  },
+  {
+    "type": "file",
+    "name": "log-viewer",
+    "label": "IqujiLogViewer"
+  },
+  {
+    "type": "file",
+    "name": "tour-prompt",
+    "label": "IqujiTourPrompt"
+  }
+]

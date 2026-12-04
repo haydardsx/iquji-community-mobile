@@ -1,0 +1,28 @@
+---
+title: "手风琴折叠 · IqujiAccordion"
+description: "带旋转指示箭头与流畅高度展开/折叠动画的极简内容面板。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 手风琴折叠 · IqujiAccordion
+
+带旋转指示箭头与流畅高度展开/折叠动画的极简内容面板。
+
+<MobileExample id="accordion" language="zh" title="IqujiAccordion">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiAccordion
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun AccordionExample() {
+    var expanded by remember { mutableStateOf(true) }
+    IqujiAccordion(title = "关于此组件", expanded = expanded, onExpandedChange = { expanded = it }) {
+        IqujiText("内容区域与指示箭头同步呈现平滑弹性动画。")
+    }
+}
+```
+
+</MobileExample>

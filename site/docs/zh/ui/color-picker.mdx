@@ -1,0 +1,31 @@
+---
+title: "拾色器与色板 · IqujiColorPicker & IqujiColorPalette"
+description: "十六进制颜色输入框内嵌实时圆形色样预览，并搭配带选中环动画的预设色板。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 拾色器与色板 · IqujiColorPicker & IqujiColorPalette
+
+十六进制颜色输入框内嵌实时圆形色样预览，并搭配带选中环动画的预设色板。
+
+<MobileExample id="color-picker" language="zh" title="IqujiColorPicker">
+
+```kotlin
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ColorExample() {
+    var color by remember { mutableStateOf(Color(0xFFCF2634)) }
+    IqujiColorPicker(
+        value = color,
+        onValueChange = { color = it },
+        label = "强调色",
+        palette = listOf(IqujiColorChoice("深红", Color(0xFFCF2634)), IqujiColorChoice("炭黑", Color(0xFF1D1F23))),
+    )
+}
+```
+
+</MobileExample>

@@ -1,0 +1,28 @@
+---
+title: "IqujiDivider"
+description: "Ultra-thin 0.5dp translucent hairline separator for grouped rows and panels."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiDivider
+
+Ultra-thin 0.5dp translucent hairline separator for grouped rows and panels.
+
+<MobileExample id="divider" language="en" title="IqujiDivider">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun DividerExample() {
+    IqujiSettingsGroup {
+        IqujiSettingsRow(headline = { IqujiText("Account") })
+        IqujiDivider()
+        IqujiSettingsRow(headline = { IqujiText("Privacy") })
+    }
+}
+```
+
+</MobileExample>

@@ -1,0 +1,29 @@
+---
+title: "分段导航标签 · IqujiNavigationTabs"
+description: "可横向滚动的轻量化分段胶囊标签栏，选定项采用轻阴影表面高亮。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 分段导航标签 · IqujiNavigationTabs
+
+可横向滚动的轻量化分段胶囊标签栏，选定项采用轻阴影表面高亮。
+
+<MobileExample id="navigation-tabs" language="zh" title="IqujiNavigationTabs">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TabsExample() {
+    var selected by remember { mutableStateOf("all") }
+    IqujiNavigationTabs(
+        destinations = listOf(IqujiChoice("all", "全部"), IqujiChoice("forms", "表单")),
+        selected = selected,
+        onSelected = { selected = it },
+    )
+}
+```
+
+</MobileExample>

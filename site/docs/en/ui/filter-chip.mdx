@@ -1,0 +1,25 @@
+---
+title: "IqujiFilterChip"
+description: "Monochrome pill toggle avoiding multi-hue Material containers while keeping crisp active feedback."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiFilterChip
+
+Monochrome pill toggle avoiding multi-hue Material containers while keeping crisp active feedback.
+
+<MobileExample id="filter-chip" language="en" title="IqujiFilterChip">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiFilterChip
+
+@Composable
+fun ChipExample() {
+    var selected by remember { mutableStateOf(true) }
+    IqujiFilterChip(label = "Blur", selected = selected, onClick = { selected = !selected })
+}
+```
+
+</MobileExample>

@@ -1,0 +1,29 @@
+---
+title: "多行文本域 · IqujiTextArea"
+description: "支持多行自适应高度、输入限制及右下角等宽字符计数的文本域组件。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 多行文本域 · IqujiTextArea
+
+支持多行自适应高度、输入限制及右下角等宽字符计数的文本域组件。
+
+<MobileExample id="text-area" language="zh" title="IqujiTextArea">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TextAreaExample(value: String, onValueChange: (String) -> Unit) {
+    IqujiTextArea(
+        value = value,
+        onValueChange = onValueChange,
+        label = "Feedback",
+        maxLength = 120,
+    )
+}
+```
+
+</MobileExample>

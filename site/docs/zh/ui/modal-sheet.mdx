@@ -1,0 +1,30 @@
+---
+title: "通用底部抽屉 · IqujiModalSheet"
+description: "支持顶部拖动手柄与标题区排版的通用底部毛玻璃内容面板。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 通用底部抽屉 · IqujiModalSheet
+
+支持顶部拖动手柄与标题区排版的通用底部毛玻璃内容面板。
+
+<MobileExample id="modal-sheet" language="zh" title="IqujiModalSheet">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ModalSheetExample(onDismiss: () -> Unit) {
+    IqujiModalSheet(
+        onDismissRequest = onDismiss,
+        title = "Details",
+        subtitle = "Frosted overlay container",
+    ) {
+        IqujiText("Custom sheet content")
+    }
+}
+```
+
+</MobileExample>

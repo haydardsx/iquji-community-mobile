@@ -1,0 +1,30 @@
+---
+title: "标准列表行 · IqujiListItem"
+description: "面向动态列表与目录行的标准组件，整合主副文本、等宽尾标与箭头指示。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 标准列表行 · IqujiListItem
+
+面向动态列表与目录行的标准组件，整合主副文本、等宽尾标与箭头指示。
+
+<MobileExample id="list-item" language="zh" title="IqujiListItem">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ListItemExample(onClick: () -> Unit) {
+    IqujiListItem(
+        title = "Design System",
+        subtitle = "Zero Material3 dependency",
+        meta = "v0.2.0",
+        showChevron = true,
+        onClick = onClick,
+    )
+}
+```
+
+</MobileExample>

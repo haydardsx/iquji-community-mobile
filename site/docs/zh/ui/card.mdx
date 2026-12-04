@@ -1,0 +1,28 @@
+---
+title: "极简与毛玻璃卡片 · IqujiCard"
+description: "默认呈现带 0.75dp 细边框与轻阴影的纯净表面；设置 `glass = true` 后可透出底层内容的实时高斯模糊与高光边缘。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 极简与毛玻璃卡片 · IqujiCard
+
+默认呈现带 0.75dp 细边框与轻阴影的纯净表面；设置 `glass = true` 后可透出底层内容的实时高斯模糊与高光边缘。
+
+<MobileExample id="card" language="zh" title="IqujiCard">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiCard
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun GlassCardExample() {
+    IqujiCard(glass = true) {
+        IqujiText("毛玻璃半透明卡片")
+        IqujiText("配合 IqujiScaffold 自动获得背景高斯模糊效果。")
+    }
+}
+```
+
+</MobileExample>

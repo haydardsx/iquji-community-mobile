@@ -1,0 +1,25 @@
+---
+title: "IqujiSearchField"
+description: "Translucent pill search bar with drawn search glyph, quick clear button, and keyboard search action."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSearchField
+
+Translucent pill search bar with drawn search glyph, quick clear button, and keyboard search action.
+
+<MobileExample id="search-field" language="en" title="IqujiSearchField">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiSearchField
+
+@Composable
+fun SearchInput() {
+    var query by remember { mutableStateOf("") }
+    IqujiSearchField(query = query, onQueryChange = { query = it }, label = "Search styles...")
+}
+```
+
+</MobileExample>

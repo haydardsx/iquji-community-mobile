@@ -1,0 +1,25 @@
+---
+title: "IqujiCheckboxRow"
+description: "Minimalist checkbox row with animated checkmark stroke and soft press scale."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiCheckboxRow
+
+Minimalist checkbox row with animated checkmark stroke and soft press scale.
+
+<MobileExample id="checkbox-row" language="en" title="IqujiCheckboxRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiCheckboxRow
+
+@Composable
+fun CheckboxExample() {
+    var enabled by remember { mutableStateOf(true) }
+    IqujiCheckboxRow(label = "Enable backdrop blur", checked = enabled, onCheckedChange = { enabled = it })
+}
+```
+
+</MobileExample>

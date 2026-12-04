@@ -1,0 +1,28 @@
+---
+title: "IqujiTooltip"
+description: "Non-consuming long-press (380ms) and pointer hover frosted tooltip pill with smart above/below viewport positioning."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiTooltip
+
+Non-consuming long-press (380ms) and pointer hover frosted tooltip pill with smart above/below viewport positioning.
+
+<MobileExample id="tooltip" language="en" title="IqujiTooltip">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TooltipExample(onClick: () -> Unit) {
+    IqujiTooltip("Long press without blocking clicks") {
+        IqujiButton(onClick = onClick, style = IqujiButtonStyle.Secondary) {
+            IqujiText("Tap or long press")
+        }
+    }
+}
+```
+
+</MobileExample>

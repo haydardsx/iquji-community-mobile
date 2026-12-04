@@ -1,0 +1,32 @@
+---
+title: "IqujiBottomNavigation"
+description: "Floating frosted glass bottom capsule with spring-animated sliding destination highlight."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiBottomNavigation
+
+Floating frosted glass bottom capsule with spring-animated sliding destination highlight.
+
+<MobileExample id="bottom-navigation" language="en" title="IqujiBottomNavigation">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun BottomNavScreen() {
+    var selected by remember { mutableStateOf("inbox") }
+    val items = listOf(IqujiChoice("inbox", "Inbox"), IqujiChoice("saved", "Saved"))
+    IqujiScaffold(
+        bottomBar = {
+            IqujiBottomNavigation(items, selected, { selected = it }) {
+                IqujiText(if (it.key == "inbox") "✉" else "★")
+            }
+        },
+    ) { /* screen content */ }
+}
+```
+
+</MobileExample>

@@ -1,0 +1,31 @@
+---
+title: "毛玻璃加载浮层 · IqujiProgressOverlay"
+description: "全窗体级半透明毛玻璃加载遮罩，越过顶栏与底栏覆盖全局并联动底层模糊，支持可选进度值与取消按钮。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃加载浮层 · IqujiProgressOverlay
+
+全窗体级半透明毛玻璃加载遮罩，越过顶栏与底栏覆盖全局并联动底层模糊，支持可选进度值与取消按钮。
+
+<MobileExample id="progress-overlay" language="zh" title="IqujiProgressOverlay">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun LoadingHud(visible: Boolean, onDismiss: () -> Unit) {
+    if (visible) {
+        IqujiProgressOverlay(
+            progress = 0.72f,
+            cancelLabel = "Cancel",
+            onDismissRequest = onDismiss,
+            label = { IqujiText("Syncing...") },
+        )
+    }
+}
+```
+
+</MobileExample>

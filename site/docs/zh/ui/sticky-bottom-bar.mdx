@@ -1,0 +1,31 @@
+---
+title: "吸底操作条 · IqujiStickyBottomBar"
+description: "吸底双操作与多按钮栏，自带实时背景模糊、顶部发丝分割线与安全区避让。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 吸底操作条 · IqujiStickyBottomBar
+
+吸底双操作与多按钮栏，自带实时背景模糊、顶部发丝分割线与安全区避让。
+
+<MobileExample id="sticky-bottom-bar" language="zh" title="IqujiStickyBottomBar">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StickyBottomBarExample() {
+    IqujiStickyBottomBar(glass = true) {
+        IqujiButton({}, style = IqujiButtonStyle.Secondary, modifier = Modifier.weight(1f)) {
+            IqujiText("Draft")
+        }
+        IqujiButton({}, style = IqujiButtonStyle.Primary, modifier = Modifier.weight(1f)) {
+            IqujiText("Publish")
+        }
+    }
+}
+```
+
+</MobileExample>

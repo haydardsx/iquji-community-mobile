@@ -1,0 +1,31 @@
+---
+title: "顶部通告栏 · IqujiNoticeBar"
+description: "轻量语义色调通知横条，支持内联文字操作按钮与手动关闭动作。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 顶部通告栏 · IqujiNoticeBar
+
+轻量语义色调通知横条，支持内联文字操作按钮与手动关闭动作。
+
+<MobileExample id="notice-bar" language="zh" title="IqujiNoticeBar">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun NoticeBarExample(onDismiss: () -> Unit) {
+    IqujiNoticeBar(
+        message = "Compose UI 0.2.0 is ready.",
+        tone = IqujiStatusTone.Info,
+        actionLabel = "Details",
+        onActionClick = {},
+        dismissible = true,
+        onDismiss = onDismiss,
+    )
+}
+```
+
+</MobileExample>

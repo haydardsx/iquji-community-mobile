@@ -1,0 +1,30 @@
+---
+title: "IqujiStatCard"
+description: "KPI metric card combining tabular numbers, semantic trend tag, and smooth gradient sparkline."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiStatCard
+
+KPI metric card combining tabular numbers, semantic trend tag, and smooth gradient sparkline.
+
+<MobileExample id="stat-card" language="en" title="IqujiStatCard">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun StatCardExample() {
+    IqujiStatCard(
+        title = "Active Installs",
+        value = "48,920",
+        delta = "+14.5%",
+        tone = IqujiStatusTone.Positive,
+        sparkline = listOf(14f, 19f, 16f, 24f, 32f, 44f),
+    )
+}
+```
+
+</MobileExample>

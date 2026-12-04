@@ -1,0 +1,25 @@
+---
+title: "单行输入框 · IqujiTextField"
+description: "自绘极简输入框，无 Material 浮标切口框干扰，聚焦与错误态以柔顺边框和底色渐变反馈。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 单行输入框 · IqujiTextField
+
+自绘极简输入框，无 Material 浮标切口框干扰，聚焦与错误态以柔顺边框和底色渐变反馈。
+
+<MobileExample id="text-field" language="zh" title="IqujiTextField">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiTextField
+
+@Composable
+fun NameField() {
+    var name by remember { mutableStateOf("") }
+    IqujiTextField(value = name, onValueChange = { name = it }, label = "显示名称")
+}
+```
+
+</MobileExample>

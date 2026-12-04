@@ -1,0 +1,25 @@
+---
+title: "胶囊搜索框 · IqujiSearchField"
+description: "半透明圆角胶囊搜索输入框，内置自绘搜索图标、一键清空按钮与键盘搜索触发。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 胶囊搜索框 · IqujiSearchField
+
+半透明圆角胶囊搜索输入框，内置自绘搜索图标、一键清空按钮与键盘搜索触发。
+
+<MobileExample id="search-field" language="zh" title="IqujiSearchField">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiSearchField
+
+@Composable
+fun SearchInput() {
+    var query by remember { mutableStateOf("") }
+    IqujiSearchField(query = query, onQueryChange = { query = it }, label = "搜索组件特性…")
+}
+```
+
+</MobileExample>

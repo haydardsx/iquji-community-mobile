@@ -1,0 +1,29 @@
+---
+title: "星级评分条 · IqujiRatingBar"
+description: "纯矢量绘制星级评分条，支持半星精细拖拽打分与只读展示模式。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 星级评分条 · IqujiRatingBar
+
+纯矢量绘制星级评分条，支持半星精细拖拽打分与只读展示模式。
+
+<MobileExample id="rating-bar" language="zh" title="IqujiRatingBar">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun RatingBarExample() {
+    var rating by remember { mutableFloatStateOf(4.0f) }
+    IqujiRatingBar(
+        rating = rating,
+        allowHalf = true,
+        onRatingChange = { rating = it },
+    )
+}
+```
+
+</MobileExample>

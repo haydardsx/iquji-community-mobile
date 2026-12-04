@@ -1,0 +1,32 @@
+---
+title: "IqujiScaffold"
+description: "Edge-to-edge layout container that provides a shared backdrop blur source for top/bottom bars and automatic modal blur."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiScaffold
+
+Edge-to-edge layout container that provides a shared backdrop blur source for top/bottom bars and automatic modal blur.
+
+<MobileExample id="scaffold" language="en" title="IqujiScaffold">
+
+```kotlin
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ScreenShell() {
+    IqujiScaffold(
+        topBar = { IqujiAppTopBar("Workspace") },
+    ) { padding ->
+        IqujiCard(Modifier.padding(padding)) {
+            IqujiText("Content blurs smoothly beneath floating bars.")
+        }
+    }
+}
+```
+
+</MobileExample>

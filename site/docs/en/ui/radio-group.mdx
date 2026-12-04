@@ -1,0 +1,29 @@
+---
+title: "IqujiRadioGroup"
+description: "Single-choice group with optional supporting text and spring-animated inner selection dot."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiRadioGroup
+
+Single-choice group with optional supporting text and spring-animated inner selection dot.
+
+<MobileExample id="radio-group" language="en" title="IqujiRadioGroup">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun AppearanceRadio() {
+    var selected by remember { mutableStateOf("auto") }
+    IqujiRadioGroup(
+        choices = listOf(IqujiChoice("auto", "System default"), IqujiChoice("dark", "Always dark")),
+        selected = selected,
+        onSelected = { selected = it },
+    )
+}
+```
+
+</MobileExample>

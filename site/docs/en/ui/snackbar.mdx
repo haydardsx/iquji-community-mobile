@@ -1,0 +1,29 @@
+---
+title: "IqujiSnackbarHost"
+description: "Floating frosted glass pill snackbar host with soft elevation shadow."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSnackbarHost
+
+Floating frosted glass pill snackbar host with soft elevation shadow.
+
+<MobileExample id="snackbar" language="en" title="IqujiSnackbarHost">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+import kotlinx.coroutines.launch
+
+@Composable
+fun SnackbarExample() {
+    val state = rememberIqujiSnackbarState()
+    val scope = rememberCoroutineScope()
+    IqujiScaffold(snackbarHost = { IqujiSnackbarHost(state) }) {
+        IqujiButton({ scope.launch { state.showNotice("Saved locally") } }) { IqujiText("Notify") }
+    }
+}
+```
+
+</MobileExample>

@@ -1,0 +1,35 @@
+---
+title: "锚点引导浮窗 · IqujiTourPrompt"
+description: "配合 `IqujiRememberTourAnchors` 与 `Modifier.IqujiTourAnchor` 自动避让窗口边缘并呈现实景毛玻璃引导卡片。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 锚点引导浮窗 · IqujiTourPrompt
+
+配合 `IqujiRememberTourAnchors` 与 `Modifier.IqujiTourAnchor` 自动避让窗口边缘并呈现实景毛玻璃引导卡片。
+
+<MobileExample id="tour-prompt" language="zh" title="IqujiTourPrompt">
+
+```kotlin
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TourExample() {
+    val anchors = IqujiRememberTourAnchors()
+    var show by remember { mutableStateOf(false) }
+    Box(Modifier.IqujiTourAnchor("start", anchors)) {
+        IqujiButton({ show = true }) { IqujiText("开始") }
+    }
+    if (show) {
+        IqujiTourPrompt(anchors, "start", { show = false }) {
+            IqujiText("从这里开始")
+        }
+    }
+}
+```
+
+</MobileExample>

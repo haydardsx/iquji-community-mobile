@@ -1,0 +1,29 @@
+---
+title: "IqujiTextArea"
+description: "Multi-line text input with configurable line bounds, soft border transitions, and live character count."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiTextArea
+
+Multi-line text input with configurable line bounds, soft border transitions, and live character count.
+
+<MobileExample id="text-area" language="en" title="IqujiTextArea">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TextAreaExample(value: String, onValueChange: (String) -> Unit) {
+    IqujiTextArea(
+        value = value,
+        onValueChange = onValueChange,
+        label = "Feedback",
+        maxLength = 120,
+    )
+}
+```
+
+</MobileExample>

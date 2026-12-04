@@ -1,0 +1,29 @@
+---
+title: "错误重试状态 · IqujiErrorState"
+description: "基于克制半透明警告条与重试按钮的错误恢复面板。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 错误重试状态 · IqujiErrorState
+
+基于克制半透明警告条与重试按钮的错误恢复面板。
+
+<MobileExample id="error-state" language="zh" title="IqujiErrorState">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiErrorState
+
+@Composable
+fun ErrorPanel(onRetry: () -> Unit) {
+    IqujiErrorState(
+        title = "网络暂不可用",
+        message = "请检查网络连接后重试。",
+        retryLabel = "重试",
+        onRetry = onRetry,
+    )
+}
+```
+
+</MobileExample>

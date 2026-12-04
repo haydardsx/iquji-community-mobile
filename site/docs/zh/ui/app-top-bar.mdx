@@ -1,0 +1,31 @@
+---
+title: "毛玻璃顶栏 · IqujiAppTopBar"
+description: "覆盖于页面内容之上的半透明毛玻璃顶部导航栏，向下滑动页面即可透出底层高斯模糊。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃顶栏 · IqujiAppTopBar
+
+覆盖于页面内容之上的半透明毛玻璃顶部导航栏，向下滑动页面即可透出底层高斯模糊。
+
+<MobileExample id="app-top-bar" language="zh" title="IqujiAppTopBar">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TopBarScreen() {
+    IqujiScaffold(
+        topBar = {
+            IqujiAppTopBar(
+                title = "毛玻璃顶栏",
+                navigationIcon = { IqujiIconButton("返回", {}, glass = true) { IqujiText("←") } },
+            )
+        },
+    ) { /* 滚动内容 */ }
+}
+```
+
+</MobileExample>

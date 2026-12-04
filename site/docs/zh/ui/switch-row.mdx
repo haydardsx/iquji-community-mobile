@@ -1,0 +1,25 @@
+---
+title: "弹性开关行 · IqujiSwitchRow"
+description: "极简胶囊滑块开关，提供流畅弹簧位移动效与细腻白色圆形浮标。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 弹性开关行 · IqujiSwitchRow
+
+极简胶囊滑块开关，提供流畅弹簧位移动效与细腻白色圆形浮标。
+
+<MobileExample id="switch-row" language="zh" title="IqujiSwitchRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiSwitchRow
+
+@Composable
+fun SwitchExample() {
+    var active by remember { mutableStateOf(true) }
+    IqujiSwitchRow(label = "半透明毛玻璃导航栏", checked = active, onCheckedChange = { active = it })
+}
+```
+
+</MobileExample>

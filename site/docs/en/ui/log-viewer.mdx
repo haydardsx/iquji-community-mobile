@@ -1,0 +1,27 @@
+---
+title: "IqujiLogViewer"
+description: "Monospaced selectable log viewer with restrained level tags and query filtering."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiLogViewer
+
+Monospaced selectable log viewer with restrained level tags and query filtering.
+
+<MobileExample id="log-viewer" language="en" title="IqujiLogViewer">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun LogExample() {
+    IqujiLogViewer(
+        entries = listOf(IqujiLogEntry(1L, "Backdrop blur surface ready", "INFO")),
+        emptyLabel = "No logs",
+    )
+}
+```
+
+</MobileExample>

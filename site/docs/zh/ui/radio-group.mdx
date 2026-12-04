@@ -1,0 +1,29 @@
+---
+title: "单选分组 · IqujiRadioGroup"
+description: "支持选项描述说明与弹簧圆点缩放动效的单选列表组。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 单选分组 · IqujiRadioGroup
+
+支持选项描述说明与弹簧圆点缩放动效的单选列表组。
+
+<MobileExample id="radio-group" language="zh" title="IqujiRadioGroup">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun AppearanceRadio() {
+    var selected by remember { mutableStateOf("auto") }
+    IqujiRadioGroup(
+        choices = listOf(IqujiChoice("auto", "跟随系统"), IqujiChoice("dark", "始终深色")),
+        selected = selected,
+        onSelected = { selected = it },
+    )
+}
+```
+
+</MobileExample>

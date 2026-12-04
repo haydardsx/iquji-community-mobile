@@ -1,0 +1,34 @@
+---
+title: "Core (Unstyled Primitives)"
+description: "Material-free interactive behavior primitives, calendar math, notice queue, and accessibility semantics."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# Core (`core`)
+
+Material-free headless behavior primitives and cross-platform state math: `CoreText`, `CoreToggleRow`, `CoreSelectableRow`, `CoreSegmentedBar`, `CoreSlider`, `CoreCodeInput`, `CoreCollapsible`, `CorePagination`, `NoticeHostState`, `CoreDialog`, `CoreModalSheet`, `TourAnchorRegistry`, and `CalendarMath`.
+
+Gradle coordinate: `com.iquji.mobile.community.component:core:0.2.0`
+
+<MobileExample id="core" language="en" title="Core Primitives">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.core.CoreCollapsible
+import com.iquji.mobile.community.component.core.CoreText
+import com.iquji.mobile.community.component.core.rememberCollapsibleState
+
+@Composable
+fun CorePrimitiveSample() {
+    val state = rememberCollapsibleState(initialExpanded = true)
+    CoreCollapsible(
+        expanded = state.expanded,
+        header = { CoreText("Unstyled Disclosure Header") },
+    ) {
+        CoreText("Behavior & accessibility semantics without forced visual styling.")
+    }
+}
+```
+
+</MobileExample>

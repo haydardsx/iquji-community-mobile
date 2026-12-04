@@ -1,0 +1,30 @@
+---
+title: "IqujiListItem"
+description: "Structured list row with leading slot, title, subtitle, tabular meta label, and optional chevron."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiListItem
+
+Structured list row with leading slot, title, subtitle, tabular meta label, and optional chevron.
+
+<MobileExample id="list-item" language="en" title="IqujiListItem">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ListItemExample(onClick: () -> Unit) {
+    IqujiListItem(
+        title = "Design System",
+        subtitle = "Zero Material3 dependency",
+        meta = "v0.2.0",
+        showChevron = true,
+        onClick = onClick,
+    )
+}
+```
+
+</MobileExample>

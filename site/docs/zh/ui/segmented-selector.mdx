@@ -1,0 +1,29 @@
+---
+title: "滑动分段选择 · IqujiSegmentedSelector"
+description: "半透明轨道上承载平滑横向滑移的白底轻阴影选中胶囊。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 滑动分段选择 · IqujiSegmentedSelector
+
+半透明轨道上承载平滑横向滑移的白底轻阴影选中胶囊。
+
+<MobileExample id="segmented-selector" language="zh" title="IqujiSegmentedSelector">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun RangeSelector() {
+    var selected by remember { mutableStateOf("week") }
+    IqujiSegmentedSelector(
+        choices = listOf(IqujiChoice("day", "日"), IqujiChoice("week", "周"), IqujiChoice("month", "月")),
+        selected = selected,
+        onSelected = { selected = it },
+    )
+}
+```
+
+</MobileExample>

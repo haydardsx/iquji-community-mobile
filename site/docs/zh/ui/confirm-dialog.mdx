@@ -1,0 +1,33 @@
+---
+title: "毛玻璃确认弹窗 · IqujiConfirmDialog"
+description: "居中悬浮的高斯模糊半透明确认窗，自动协同 `IqujiScaffold` 为底层视图施加景深模糊。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃确认弹窗 · IqujiConfirmDialog
+
+居中悬浮的高斯模糊半透明确认窗，自动协同 `IqujiScaffold` 为底层视图施加景深模糊。
+
+<MobileExample id="confirm-dialog" language="zh" title="IqujiConfirmDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiConfirmDialog
+
+@Composable
+fun ConfirmModal(open: Boolean, onClose: () -> Unit) {
+    if (open) {
+        IqujiConfirmDialog(
+            title = "发布当前修改？",
+            message = "弹窗开启时底层自动模糊并呈现出轻阴影磨砂窗体。",
+            confirmLabel = "确认",
+            dismissLabel = "取消",
+            onConfirm = onClose,
+            onDismissRequest = onClose,
+        )
+    }
+}
+```
+
+</MobileExample>

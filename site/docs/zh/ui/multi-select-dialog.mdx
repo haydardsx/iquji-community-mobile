@@ -1,0 +1,37 @@
+---
+title: "多选弹窗 · IqujiMultiSelectDialog"
+description: "内嵌极简胶囊搜索栏的毛玻璃多选弹窗，过滤筛选期间不丢失隐藏选项的选择状态。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 多选弹窗 · IqujiMultiSelectDialog
+
+内嵌极简胶囊搜索栏的毛玻璃多选弹窗，过滤筛选期间不丢失隐藏选项的选择状态。
+
+<MobileExample id="multi-select-dialog" language="zh" title="IqujiMultiSelectDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun MultiSelectExample(open: Boolean, onClose: () -> Unit) {
+    var selected by remember { mutableStateOf(setOf("blur")) }
+    var query by remember { mutableStateOf("") }
+    if (open) {
+        IqujiMultiSelectDialog(
+            options = listOf(IqujiChoice("blur", "高斯模糊"), IqujiChoice("motion", "微动效")),
+            selected = selected,
+            onSelectionChange = { selected = it },
+            onDismissRequest = onClose,
+            title = "特性列表",
+            doneLabel = "完成",
+            emptyLabel = "无匹配项",
+            search = IqujiChoiceSearch(query, { query = it }, "筛选"),
+        )
+    }
+}
+```
+
+</MobileExample>

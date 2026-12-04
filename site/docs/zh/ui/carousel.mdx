@@ -1,0 +1,28 @@
+---
+title: "轮播容器 · IqujiCarousel"
+description: "基于 `HorizontalPager` 与动态伸展指示点的轻量水平轮播容器。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 轮播容器 · IqujiCarousel
+
+基于 `HorizontalPager` 与动态伸展指示点的轻量水平轮播容器。
+
+<MobileExample id="carousel" language="zh" title="IqujiCarousel">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun CarouselExample() {
+    IqujiCarousel(pageCount = 3, height = 160.dp) { page ->
+        IqujiCard(glass = true) {
+            IqujiText("Slide #${page + 1}")
+        }
+    }
+}
+```
+
+</MobileExample>

@@ -1,0 +1,28 @@
+---
+title: "IqujiAccordion"
+description: "Expandable panel with animated height reveal and rotating chevron indicator."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiAccordion
+
+Expandable panel with animated height reveal and rotating chevron indicator.
+
+<MobileExample id="accordion" language="en" title="IqujiAccordion">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiAccordion
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun AccordionExample() {
+    var expanded by remember { mutableStateOf(true) }
+    IqujiAccordion(title = "Details", expanded = expanded, onExpandedChange = { expanded = it }) {
+        IqujiText("Expanded content animates smoothly inside the caller layout.")
+    }
+}
+```
+
+</MobileExample>

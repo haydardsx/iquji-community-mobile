@@ -1,0 +1,36 @@
+---
+title: "IqujiTheme"
+description: "Material-free neutral monochrome tokens, text sizing presets, typography styles, spacing presets, G2 corner smoothing, and reduced motion."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiTheme (`theme`)
+
+Configured as both an independent foundation artifact (`com.iquji.mobile.community.component:theme:0.2.0`) and re-exported by `iquji-community-mobile-component`, `IqujiTheme` drives colors, text size/style presets, spacing density, corner smoothing, frosted glass settings, and reduced motion preferences at runtime with zero Material dependencies.
+
+<MobileExample id="theme" language="en" title="IqujiTheme">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.theme.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun ThemeDemo() {
+    var dark by remember { mutableStateOf(false) }
+    val config = ThemeConfig(
+        darkTheme = dark,
+        typography = TypographyConfig(sizePreset = TextSizePreset.Large, stylePreset = TypographyStylePreset.Editorial),
+        surfaceStyle = SurfaceStyle.Frosted,
+    )
+    IqujiTheme(darkTheme = dark, config = config) {
+        IqujiCard(glass = true) {
+            IqujiText("Minimalist Glass UI")
+            IqujiSwitchRow("Dark appearance", dark, { dark = it })
+        }
+    }
+}
+```
+
+</MobileExample>

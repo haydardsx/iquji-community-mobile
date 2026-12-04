@@ -1,0 +1,27 @@
+---
+title: "IqujiIconButton"
+description: "Compact circular icon action with optional glass layer and mandatory accessibility description."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiIconButton
+
+Compact circular icon action with optional glass layer and mandatory accessibility description.
+
+<MobileExample id="icon-button" language="en" title="IqujiIconButton">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiIconButton
+import com.iquji.mobile.community.component.ui.IqujiText
+
+@Composable
+fun IconActions(onAdd: () -> Unit) {
+    IqujiIconButton(label = "Add item", onClick = onAdd, glass = true) {
+        IqujiText("+")
+    }
+}
+```
+
+</MobileExample>

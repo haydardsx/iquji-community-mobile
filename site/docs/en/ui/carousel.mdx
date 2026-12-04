@@ -1,0 +1,28 @@
+---
+title: "IqujiCarousel"
+description: "Horizontal pager carousel with animated pill dot indicators."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiCarousel
+
+Horizontal pager carousel with animated pill dot indicators.
+
+<MobileExample id="carousel" language="en" title="IqujiCarousel">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun CarouselExample() {
+    IqujiCarousel(pageCount = 3, height = 160.dp) { page ->
+        IqujiCard(glass = true) {
+            IqujiText("Slide #${page + 1}")
+        }
+    }
+}
+```
+
+</MobileExample>

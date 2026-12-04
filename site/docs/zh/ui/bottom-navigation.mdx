@@ -1,0 +1,32 @@
+---
+title: "悬浮毛玻璃底栏 · IqujiBottomNavigation"
+description: "悬浮胶囊式半透明毛玻璃底栏，内置实时背景高斯模糊与弹性滑移选中指示胶囊。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 悬浮毛玻璃底栏 · IqujiBottomNavigation
+
+悬浮胶囊式半透明毛玻璃底栏，内置实时背景高斯模糊与弹性滑移选中指示胶囊。
+
+<MobileExample id="bottom-navigation" language="zh" title="IqujiBottomNavigation">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun BottomNavScreen() {
+    var selected by remember { mutableStateOf("inbox") }
+    val items = listOf(IqujiChoice("inbox", "收件箱"), IqujiChoice("saved", "已收藏"))
+    IqujiScaffold(
+        bottomBar = {
+            IqujiBottomNavigation(items, selected, { selected = it }) {
+                IqujiText(if (it.key == "inbox") "✉" else "★")
+            }
+        },
+    ) { /* 页面内容 */ }
+}
+```
+
+</MobileExample>

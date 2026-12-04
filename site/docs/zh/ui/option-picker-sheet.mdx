@@ -1,0 +1,30 @@
+---
+title: "底部滚轮选择器 · IqujiOptionPickerSheet"
+description: "结合底部毛玻璃抽屉与单列滚轮的单选面板组件。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 底部滚轮选择器 · IqujiOptionPickerSheet
+
+结合底部毛玻璃抽屉与单列滚轮的单选面板组件。
+
+<MobileExample id="option-picker-sheet" language="zh" title="IqujiOptionPickerSheet">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun OptionSheetExample(options: List<IqujiChoice>, onDismiss: () -> Unit) {
+    IqujiOptionPickerSheet(
+        title = "Channel",
+        options = options,
+        selectedKey = options.first().key,
+        onConfirm = { onDismiss() },
+        onDismissRequest = onDismiss,
+    )
+}
+```
+
+</MobileExample>

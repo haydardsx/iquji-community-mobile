@@ -1,0 +1,14 @@
+{
+  "name": "iquji-mobile-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rspress dev",
+    "build": "rspress build",
+    "preview": "rspress preview",
+    "check": "python3 check.py"
+  },
+  "devDependencies": {
+    "@rspress/core": "2.1.5"
+  }
+}

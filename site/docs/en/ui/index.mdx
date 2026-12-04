@@ -1,0 +1,119 @@
+---
+title: "Compose UI Components"
+description: "Minimalist, soft-shadowed, animated, glassmorphic Compose Multiplatform UI components for Android and iOS."
+---
+
+# Compose UI Components
+
+Modular glassmorphic Compose Multiplatform UI components built on standalone zero-Material foundation libraries (`shape`, `blur`, `glass`, `theme`, `core`). Every component has a dedicated documentation page with a **402 × 874** live mobile preview, an inline Day / Night mode toggle bar below the device frame, and collapsible Kotlin Compose code.
+
+## Installation
+
+Add `google()` and `mavenCentral()` to your Gradle configuration, then depend on the full UI suite or individual foundation modules (`shape`, `blur`, `glass`, `theme`, `core`):
+
+```kotlin
+kotlin.sourceSets.commonMain.dependencies {
+    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.2.0")
+    // Or pick standalone foundation artifacts directly:
+    // implementation("com.iquji.mobile.community.component:shape:0.2.0")
+    // implementation("com.iquji.mobile.community.component:blur:0.2.0")
+    // implementation("com.iquji.mobile.community.component:glass:0.2.0")
+    // implementation("com.iquji.mobile.community.component:theme:0.2.0")
+    // implementation("com.iquji.mobile.community.component:core:0.2.0")
+}
+```
+
+## All components
+
+### Modular Foundations & Theme
+
+- [Theme & Config · theme](/ui/theme)
+- [G2 Smooth Corners · shape](/ui/shape)
+- [Backdrop Depth Blur · blur](/ui/blur)
+- [Glass Surface & Shadows · glass](/ui/glass)
+- [Unstyled Primitives · core](/ui/core)
+- [Frosted Scaffold · IqujiScaffold](/ui/scaffold)
+- [Glass & Surface Card · IqujiCard](/ui/card)
+- [Hairline Divider · IqujiDivider](/ui/divider)
+- [Section Header · IqujiSectionHeader](/ui/section-header)
+
+### Actions
+
+- [Button · IqujiButton](/ui/button)
+- [Icon Button · IqujiIconButton](/ui/icon-button)
+- [Floating Action Button · IqujiFloatingActionButton](/ui/floating-action-button)
+- [Status Tag · IqujiTag](/ui/tag)
+- [Stepper · IqujiStepper](/ui/stepper)
+
+### Forms & Selection
+
+- [Text Field · IqujiTextField](/ui/text-field)
+- [Text Area · IqujiTextArea](/ui/text-area)
+- [Password Field · IqujiPasswordField](/ui/password-field)
+- [Search Field · IqujiSearchField](/ui/search-field)
+- [One-Time Code · IqujiOneTimeCodeField](/ui/one-time-code)
+- [Dropdown Field · IqujiDropdownField](/ui/dropdown-field)
+- [Date Picker Dialog · IqujiDatePickerDialog](/ui/date-picker)
+- [Time Picker Dialog · IqujiTimePickerDialog](/ui/time-picker)
+- [Wheel Picker · IqujiWheelPicker](/ui/wheel-picker)
+- [Checkbox Row · IqujiCheckboxRow](/ui/checkbox-row)
+- [Radio Group · IqujiRadioGroup](/ui/radio-group)
+- [Switch Row · IqujiSwitchRow](/ui/switch-row)
+- [Segmented Selector · IqujiSegmentedSelector](/ui/segmented-selector)
+- [Filter Chip · IqujiFilterChip](/ui/filter-chip)
+- [Slider · IqujiSlider](/ui/slider)
+- [Range Slider · IqujiRangeSlider](/ui/range-slider)
+- [Rating Bar · IqujiRatingBar](/ui/rating-bar)
+
+### Navigation
+
+- [App Top Bar · IqujiAppTopBar](/ui/app-top-bar)
+- [Bottom Navigation · IqujiBottomNavigation](/ui/bottom-navigation)
+- [Sticky Bottom Bar · IqujiStickyBottomBar](/ui/sticky-bottom-bar)
+- [Navigation Tabs · IqujiNavigationTabs](/ui/navigation-tabs)
+- [Breadcrumb · IqujiBreadcrumb](/ui/breadcrumb)
+- [Popup Menu · IqujiPopupMenu](/ui/popup-menu)
+- [Side Drawer · IqujiSideDrawer](/ui/side-drawer)
+- [Pagination · IqujiPagination](/ui/pagination)
+
+### Dialogs & Sheets
+
+- [Confirm Dialog · IqujiConfirmDialog](/ui/confirm-dialog)
+- [Input Dialog · IqujiInputDialog](/ui/input-dialog)
+- [Action Sheet · IqujiActionSheet](/ui/action-sheet)
+- [Modal Sheet · IqujiModalSheet](/ui/modal-sheet)
+- [Option Picker Sheet · IqujiOptionPickerSheet](/ui/option-picker-sheet)
+- [Multi-Select Dialog · IqujiMultiSelectDialog](/ui/multi-select-dialog)
+- [Search Dialog · IqujiSearchDialog](/ui/search-dialog)
+
+### Feedback
+
+- [Snackbar Host · IqujiSnackbarHost](/ui/snackbar)
+- [Count Badge · IqujiCountBadge](/ui/count-badge)
+- [Progress Indicator · IqujiProgressIndicator](/ui/progress-indicator)
+- [Progress Overlay · IqujiProgressOverlay](/ui/progress-overlay)
+- [Pull To Refresh · IqujiPullToRefresh](/ui/pull-to-refresh)
+- [Skeleton · IqujiSkeletonListItem](/ui/skeleton)
+- [Notice Bar · IqujiNoticeBar](/ui/notice-bar)
+- [Empty State · IqujiEmptyState](/ui/empty-state)
+- [Error State · IqujiErrorState](/ui/error-state)
+- [Status Banner · IqujiStatusBanner](/ui/status-banner)
+- [Tooltip · IqujiTooltip](/ui/tooltip)
+
+### Content & Data
+
+- [Avatar · IqujiAvatar](/ui/avatar)
+- [Avatar Group · IqujiAvatarGroup](/ui/avatar-group)
+- [Settings Group & Row · IqujiSettingsGroup](/ui/settings-group)
+- [List Item · IqujiListItem](/ui/list-item)
+- [Key Value Row · IqujiKeyValueRow](/ui/key-value-row)
+- [Swipe Action Row · IqujiSwipeActionRow](/ui/swipe-action-row)
+- [Form Steps · IqujiFormSteps](/ui/form-steps)
+- [Stat Card · IqujiStatCard](/ui/stat-card)
+- [Carousel · IqujiCarousel](/ui/carousel)
+- [Timeline · IqujiTimelineItems](/ui/timeline)
+- [Color Picker & Palette · IqujiColorPicker](/ui/color-picker)
+- [Accordion · IqujiAccordion](/ui/accordion)
+- [Data Table · IqujiDataTable](/ui/data-table)
+- [Log Viewer · IqujiLogViewer](/ui/log-viewer)
+- [Tour Prompt · IqujiTourPrompt](/ui/tour-prompt)

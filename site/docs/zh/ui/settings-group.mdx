@@ -1,0 +1,29 @@
+---
+title: "设置分组与行 · IqujiSettingsGroup & IqujiSettingsRow"
+description: "内嵌式圆角分组容器与 0.5dp 缩进细分割线，点击行附带柔和半透明高亮反馈。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 设置分组与行 · IqujiSettingsGroup & IqujiSettingsRow
+
+内嵌式圆角分组容器与 0.5dp 缩进细分割线，点击行附带柔和半透明高亮反馈。
+
+<MobileExample id="settings-group" language="zh" title="IqujiSettingsGroup">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SettingsPanel() {
+    var notify by remember { mutableStateOf(true) }
+    IqujiSettingsGroup {
+        IqujiSwitchRow("消息推送", notify, { notify = it })
+        IqujiDivider()
+        IqujiSettingsRow(headline = { IqujiText("界面语言") }, trailing = { IqujiText("简体中文") }, onClick = {})
+    }
+}
+```
+
+</MobileExample>

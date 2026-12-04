@@ -1,0 +1,31 @@
+---
+title: "IqujiPopupMenu"
+description: "Compact glassmorphic contextual popup menu anchored near its trigger control."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiPopupMenu
+
+Compact glassmorphic contextual popup menu anchored near its trigger control.
+
+<MobileExample id="popup-menu" language="en" title="IqujiPopupMenu">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun PopupMenuExample(expanded: Boolean, onDismiss: () -> Unit) {
+    IqujiPopupMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        items = listOf(
+            IqujiMenuItem("copy", "Copy config", selected = true) {},
+            IqujiMenuItem("del", "Delete", destructive = true) {},
+        ),
+    )
+}
+```
+
+</MobileExample>

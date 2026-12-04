@@ -1,0 +1,30 @@
+---
+title: "IqujiDataTable"
+description: "Clean muted header band and hairline-separated rows styled after IQuji Web tables."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiDataTable
+
+Clean muted header band and hairline-separated rows styled after IQuji Web tables.
+
+<MobileExample id="data-table" language="en" title="IqujiDataTable">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TableExample() {
+    val rows = listOf("IqujiButton" to "Ready", "IqujiCard" to "Ready")
+    IqujiDataTable(
+        columns = listOf(IqujiTableColumn("Component", 150.dp), IqujiTableColumn("Status", 120.dp)),
+        rows = rows,
+        key = { it.first },
+    ) { row, col -> IqujiText(if (col == 0) row.first else row.second) }
+}
+```
+
+</MobileExample>

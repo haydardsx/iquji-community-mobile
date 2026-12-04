@@ -1,0 +1,40 @@
+---
+title: "Shape（G2 平滑圆角形状库）"
+description: "独立模块提供的连续曲率 squircle 平滑圆角图形、平滑度预设与 ShapeTokens。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# Shape（`shape`）
+
+独立的 Compose 形状模块，提供连续 G2 曲率平滑圆角（`SmoothRoundedCornerShape`）、`CornerSmoothing` 平滑系数预设与全局 `ShapeTokens`，无 Material 依赖。
+
+Gradle 依赖坐标：`com.iquji.mobile.community.component:shape:0.2.0`
+
+<MobileExample id="shape" language="zh" title="SmoothRoundedCornerShape">
+
+```kotlin
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.shape.CornerSmoothing
+import com.iquji.mobile.community.component.shape.SmoothRoundedCornerShape
+
+@Composable
+fun SmoothShapeSample() {
+    val shape = SmoothRoundedCornerShape(22.dp, smoothing = CornerSmoothing.Continuous.factor)
+    Box(
+        modifier = Modifier
+            .size(120.dp)
+            .clip(shape)
+            .background(Color(0x14CF2634), shape),
+    )
+}
+```
+
+</MobileExample>

@@ -1,0 +1,29 @@
+---
+title: "章节标题栏 · IqujiSectionHeader"
+description: "统一的章节标题栏，支持副标题说明与右侧轻量化文本动作按钮。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 章节标题栏 · IqujiSectionHeader
+
+统一的章节标题栏，支持副标题说明与右侧轻量化文本动作按钮。
+
+<MobileExample id="section-header" language="zh" title="IqujiSectionHeader">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SectionHeaderExample() {
+    IqujiSectionHeader(
+        title = "Recent releases",
+        subtitle = "Automatically synced",
+        actionLabel = "View all",
+        onActionClick = {},
+    )
+}
+```
+
+</MobileExample>

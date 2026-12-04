@@ -1,0 +1,30 @@
+---
+title: "毛玻璃侧边抽屉 · IqujiSideDrawer"
+description: "联动全局景深模糊与点击蒙层关闭的全高侧边毛玻璃抽屉。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃侧边抽屉 · IqujiSideDrawer
+
+联动全局景深模糊与点击蒙层关闭的全高侧边毛玻璃抽屉。
+
+<MobileExample id="side-drawer" language="zh" title="IqujiSideDrawer">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SideDrawerExample(open: Boolean, onDismiss: () -> Unit) {
+    IqujiSideDrawer(
+        visible = open,
+        onDismissRequest = onDismiss,
+        header = { IqujiText("Workspace") },
+    ) {
+        IqujiListItem("Components", showChevron = true, onClick = onDismiss)
+    }
+}
+```
+
+</MobileExample>

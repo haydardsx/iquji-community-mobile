@@ -1,0 +1,25 @@
+---
+title: "步进器 · IqujiStepper"
+description: "一体化胶囊步进器，每次操作严格约束在上下限内，并伴随数字平滑切换动效。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 步进器 · IqujiStepper
+
+一体化胶囊步进器，每次操作严格约束在上下限内，并伴随数字平滑切换动效。
+
+<MobileExample id="stepper" language="zh" title="IqujiStepper">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiStepper
+
+@Composable
+fun QuantityStepper() {
+    var count by remember { mutableIntStateOf(2) }
+    IqujiStepper(value = count, onValueChange = { count = it }, minValue = 1, maxValue = 10)
+}
+```
+
+</MobileExample>

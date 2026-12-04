@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="noto-sans-sc.otf" as="fetch" crossorigin="anonymous">
+  <title>IQuji Community Mobile · Preview</title>
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("lang") === "zh") {
+      document.documentElement.lang = "zh-CN";
+      document.title = "IQuji Community Mobile · 组件预览";
+    }
+    let theme = params.get("theme");
+    if (theme !== "dark" && theme !== "light" && window.parent !== window) {
+      try {
+        if (window.parent.document.documentElement.classList.contains("rp-dark")) {
+          theme = "dark";
+        }
+      } catch (e) {}
+    }
+    if (theme === "dark" || theme === "light") {
+      document.documentElement.dataset.theme = theme;
+    }
+    window.__iqujiFontReady = fetch("noto-sans-sc.otf")
+      .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+      .then(function (buf) {
+        window.__iqujiFontBytes = buf ? new Uint8Array(buf) : null;
+      })
+      .catch(function () {
+        window.__iqujiFontBytes = null;
+      });
+    window.__iqujiSubscribeTheme = function (onDark) {
+      window.__iqujiUnsubscribeTheme();
+      window.__iqujiOnThemeMsg = function (e) {
+        if (e && e.data && e.data.type === "iquji-theme") {
+          onDark(!!e.data.dark);
+        }
+      };
+      window.addEventListener("message", window.__iqujiOnThemeMsg);
+    };
+    window.__iqujiUnsubscribeTheme = function () {
+      if (window.__iqujiOnThemeMsg) {
+        window.removeEventListener("message", window.__iqujiOnThemeMsg);
+        window.__iqujiOnThemeMsg = null;
+      }
+    };
+  </script>
+  <script src="showcase.js"></script>
+</body>
+</html>

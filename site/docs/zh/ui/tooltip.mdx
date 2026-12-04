@@ -1,0 +1,28 @@
+---
+title: "毛玻璃提示气泡 · IqujiTooltip"
+description: "非拦截式手势长按（380ms）或悬停提示气泡：短按正常穿透子按钮点击事件，弹出自动避让窗口边界并上下居中翻转。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃提示气泡 · IqujiTooltip
+
+非拦截式手势长按（380ms）或悬停提示气泡：短按正常穿透子按钮点击事件，弹出自动避让窗口边界并上下居中翻转。
+
+<MobileExample id="tooltip" language="zh" title="IqujiTooltip">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun TooltipExample(onClick: () -> Unit) {
+    IqujiTooltip("Long press without blocking clicks") {
+        IqujiButton(onClick = onClick, style = IqujiButtonStyle.Secondary) {
+            IqujiText("Tap or long press")
+        }
+    }
+}
+```
+
+</MobileExample>

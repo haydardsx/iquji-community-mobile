@@ -1,0 +1,35 @@
+---
+title: "搜索弹窗 · IqujiSearchDialog"
+description: "命令面板式毛玻璃快速搜索浮窗，由调用方持有搜索词以保持状态连续性。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 搜索弹窗 · IqujiSearchDialog
+
+命令面板式毛玻璃快速搜索浮窗，由调用方持有搜索词以保持状态连续性。
+
+<MobileExample id="search-dialog" language="zh" title="IqujiSearchDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SearchModalExample(open: Boolean, onClose: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    if (open) {
+        IqujiSearchDialog(
+            options = listOf(IqujiChoice("top", "顶部栏"), IqujiChoice("sheet", "底部抽屉")),
+            title = "快速搜索",
+            search = IqujiChoiceSearch(query, { query = it }, "搜索组件"),
+            emptyLabel = "无结果",
+            closeLabel = "关闭",
+            onSelect = { onClose() },
+            onDismissRequest = onClose,
+        )
+    }
+}
+```
+
+</MobileExample>

@@ -1,0 +1,25 @@
+---
+title: "IqujiSlider"
+description: "Slim rounded track with white floating thumb, subtle shadow, and interactive drag halo."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSlider
+
+Slim rounded track with white floating thumb, subtle shadow, and interactive drag halo.
+
+<MobileExample id="slider" language="en" title="IqujiSlider">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiSlider
+
+@Composable
+fun IntensitySlider() {
+    var value by remember { mutableFloatStateOf(6f) }
+    IqujiSlider(value = value, onValueChange = { value = it }, valueRange = 0f..10f, steps = 9)
+}
+```
+
+</MobileExample>

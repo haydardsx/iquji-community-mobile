@@ -1,0 +1,25 @@
+---
+title: "IqujiProgressIndicator"
+description: "Determinate rounded linear progress track with animated fill and indeterminate circular spinner."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiProgressIndicator
+
+Determinate rounded linear progress track with animated fill and indeterminate circular spinner.
+
+<MobileExample id="progress-indicator" language="en" title="IqujiProgressIndicator">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.IqujiProgressIndicator
+
+@Composable
+fun ProgressExample() {
+    IqujiProgressIndicator(progress = 0.68f, label = "Sync progress")
+    IqujiProgressIndicator(label = "Loading")
+}
+```
+
+</MobileExample>

@@ -1,0 +1,33 @@
+---
+title: "Glass (GlassSurface & SoftShadow)"
+description: "Translucent liquid glass surfaces, specular top highlights, hairline strokes, and soft multi-level shadows."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# Glass (`glass`)
+
+Independent frosted-glass rendering module combining live backdrop blur, translucent tint fallbacks, top specular highlight gradients, crisp hairline strokes, and soft elevation shadows (`GlassSurface`, `GlassStyle`, `GlassDefaults`, `Modifier.softShadow`).
+
+Gradle coordinate: `com.iquji.mobile.community.component:glass:0.2.0`
+
+<MobileExample id="glass" language="en" title="GlassSurface">
+
+```kotlin
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.core.CoreText
+import com.iquji.mobile.community.component.glass.GlassDefaults
+import com.iquji.mobile.community.component.glass.GlassSurface
+
+@Composable
+fun GlassSurfaceSample() {
+    GlassSurface(style = GlassDefaults.floatingBar()) {
+        CoreText("Translucent Glass Card", modifier = Modifier.padding(16.dp))
+    }
+}
+```
+
+</MobileExample>

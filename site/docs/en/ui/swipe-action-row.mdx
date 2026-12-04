@@ -1,0 +1,31 @@
+---
+title: "IqujiSwipeActionRow"
+description: "Swipe-to-reveal action row backed by :core horizontal damping and spring settle thresholds."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSwipeActionRow
+
+Swipe-to-reveal action row backed by :core horizontal damping and spring settle thresholds.
+
+<MobileExample id="swipe-action-row" language="en" title="IqujiSwipeActionRow">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun SwipeActionExample() {
+    IqujiSwipeActionRow(
+        actions = listOf(
+            IqujiSwipeAction("pin", "Pin") {},
+            IqujiSwipeAction("del", "Remove", destructive = true) {},
+        ),
+    ) {
+        IqujiListItem(title = "Swipe row item")
+    }
+}
+```
+
+</MobileExample>

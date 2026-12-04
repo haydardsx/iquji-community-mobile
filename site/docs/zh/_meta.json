@@ -1,0 +1,14 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "概览"
+  },
+  {
+    "type": "dir",
+    "name": "ui",
+    "label": "组件库",
+    "collapsible": true,
+    "collapsed": false
+  }
+]

@@ -1,0 +1,51 @@
+---
+title: "Blur (Backdrop & Depth Blur)"
+description: "Independent cross-platform backdrop capture, live Gaussian blur, and modal depth coordinator."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# Blur (`blur`)
+
+Independent Compose module that records offscreen backdrop content via `BackdropState`, applies bounded live Gaussian blur (`Modifier.backdropBlur`), and coordinates underlying page depth blur for active modals via `ModalBlurCoordinator`.
+
+Gradle coordinate: `com.iquji.mobile.community.component:blur:0.2.0`
+
+<MobileExample id="blur" language="en" title="BackdropBlur">
+
+```kotlin
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.blur.BackdropHost
+import com.iquji.mobile.community.component.blur.LocalBackdrop
+import com.iquji.mobile.community.component.blur.backdropBlur
+import com.iquji.mobile.community.component.blur.backdropSource
+import com.iquji.mobile.community.component.shape.SmoothRoundedCornerShape
+
+@Composable
+fun BackdropBlurSample(backgroundContent: @Composable () -> Unit, overlayContent: @Composable () -> Unit) {
+    BackdropHost {
+        val backdrop = LocalBackdrop.current
+        Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().backdropSource(backdrop!!)) {
+                backgroundContent()
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(24.dp)
+                    .backdropBlur(backdrop, blurRadius = 24.dp, shape = SmoothRoundedCornerShape(20.dp)),
+            ) {
+                overlayContent()
+            }
+        }
+    }
+}
+```
+
+</MobileExample>

@@ -1,0 +1,28 @@
+---
+title: "极细分割线 · IqujiDivider"
+description: "0.5dp 半透明细线分隔符，用于列表行或设置分组之间的轻微区隔。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 极细分割线 · IqujiDivider
+
+0.5dp 半透明细线分隔符，用于列表行或设置分组之间的轻微区隔。
+
+<MobileExample id="divider" language="zh" title="IqujiDivider">
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun DividerExample() {
+    IqujiSettingsGroup {
+        IqujiSettingsRow(headline = { IqujiText("账号信息") })
+        IqujiDivider()
+        IqujiSettingsRow(headline = { IqujiText("隐私设置") })
+    }
+}
+```
+
+</MobileExample>

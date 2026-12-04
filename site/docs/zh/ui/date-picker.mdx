@@ -1,0 +1,27 @@
+---
+title: "毛玻璃日期选择器 · IqujiDatePickerDialog"
+description: "将日历选择承载于半透明毛玻璃弹窗中，并协同宿主背景呈现景深模糊。"
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# 毛玻璃日期选择器 · IqujiDatePickerDialog
+
+将日历选择承载于半透明毛玻璃弹窗中，并协同宿主背景呈现景深模糊。
+
+<MobileExample id="date-picker" language="zh" title="IqujiDatePickerDialog">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiDatePickerDialog
+
+@Composable
+fun DateModal(open: Boolean, onClose: () -> Unit) {
+    var selected by remember { mutableStateOf<Long?>(null) }
+    if (open) {
+        IqujiDatePickerDialog(selected, { selected = it }, onClose, "确定", "取消", title = "选择日期")
+    }
+}
+```
+
+</MobileExample>

@@ -1,0 +1,30 @@
+---
+title: "IqujiRangeSlider"
+description: "Dual-thumb range slider backed by :core range clamping and step quantization."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiRangeSlider
+
+Dual-thumb range slider backed by :core range clamping and step quantization.
+
+<MobileExample id="range-slider" language="en" title="IqujiRangeSlider">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun RangeSliderExample() {
+    var range by remember { mutableStateOf(20f..75f) }
+    IqujiRangeSlider(
+        values = range,
+        onValuesChange = { range = it },
+        valueRange = 0f..100f,
+        minSpan = 10f,
+    )
+}
+```
+
+</MobileExample>

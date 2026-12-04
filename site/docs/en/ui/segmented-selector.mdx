@@ -1,0 +1,29 @@
+---
+title: "IqujiSegmentedSelector"
+description: "Translucent segmented track with a smoothly sliding elevated selection pill."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiSegmentedSelector
+
+Translucent segmented track with a smoothly sliding elevated selection pill.
+
+<MobileExample id="segmented-selector" language="en" title="IqujiSegmentedSelector">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.*
+
+@Composable
+fun RangeSelector() {
+    var selected by remember { mutableStateOf("week") }
+    IqujiSegmentedSelector(
+        choices = listOf(IqujiChoice("day", "Day"), IqujiChoice("week", "Week"), IqujiChoice("month", "Month")),
+        selected = selected,
+        onSelected = { selected = it },
+    )
+}
+```
+
+</MobileExample>

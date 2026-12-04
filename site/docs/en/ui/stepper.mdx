@@ -1,0 +1,25 @@
+---
+title: "IqujiStepper"
+description: "Unified capsule counter with animated numeric transitions bounded by min and max limits."
+---
+
+import MobileExample from "../../../src/MobileExample";
+
+# IqujiStepper
+
+Unified capsule counter with animated numeric transitions bounded by min and max limits.
+
+<MobileExample id="stepper" language="en" title="IqujiStepper">
+
+```kotlin
+import androidx.compose.runtime.*
+import com.iquji.mobile.community.component.ui.IqujiStepper
+
+@Composable
+fun QuantityStepper() {
+    var count by remember { mutableIntStateOf(2) }
+    IqujiStepper(value = count, onValueChange = { count = it }, minValue = 1, maxValue = 10)
+}
+```
+
+</MobileExample>
