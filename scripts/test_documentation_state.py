@@ -81,14 +81,40 @@ class DocumentationTests(unittest.TestCase):
         with patch("documentation_state.validate_tree") as tree:
             context = documentation_context(self.api, self.sha, Path("example"), self.bot)
         self.assertEqual(context, {"commit": self.sha, "base": self.base, "pull_request": 17})
-        tree.assert_called_once_with(Path("example"), self.base, self.sha, 1)
+        tree.assert_called_once_with(Path("example"), self.base, self.sha, 1, "docs")
         self.files = [{"filename": "modules/ui/core/build.gradle.kts", "status": "modified"}]
         with self.assertRaisesRegex(ValueError, "allowlist"):
             documentation_context(self.api, self.sha, Path("example"), self.bot)
 
+    def test_maintenance_without_documentation_does_not_deploy_pages(self):
+        self.files = [{"filename": ".github/scripts/gate.py", "status": "modified"}]
+        self.assertIsNone(documentation_context(self.api, self.sha, Path("example"), self.bot))
+
+    def test_mixed_maintenance_pages_merge_uses_its_full_ci_attestation(self):
+        self.files.append({"filename": "scripts/test_release.py", "status": "modified"})
+        self.pr["changed_files"] = 2
+        with self.assertRaises(ValueError):
+            documentation_context(self.api, self.sha, Path("example"), self.bot)
+        for status in self.statuses:
+            status["description"] = description({"number": "17", "base": self.base,
+                "source": "docs/update-guide", "target": "main", "lane": "maintenance"})
+        with patch("documentation_state.validate_tree") as tree:
+            self.assertIsNotNone(documentation_context(self.api, self.sha, Path("example"), self.bot))
+        tree.assert_called_once_with(Path("example"), self.base, self.sha, 1, "maintenance")
+
     def test_release_merge_never_enters_documentation_lane(self):
         self.pr["head"]["ref"] = "release/0.2.1"
         self.assertIsNone(documentation_context(self.api, self.sha, Path("example"), self.bot))
+
+    def test_renaming_site_source_into_maintenance_still_deploys_pages(self):
+        self.files = [{"filename": "scripts/example.py", "status": "renamed",
+                       "previous_filename": "site/example.py"}]
+        for status in self.statuses:
+            status["description"] = description({"number": "17", "base": self.base,
+                "source": "docs/update-guide", "target": "main", "lane": "maintenance"})
+        with patch("documentation_state.validate_tree") as tree:
+            self.assertIsNotNone(documentation_context(self.api, self.sha, Path("example"), self.bot))
+        tree.assert_called_once_with(Path("example"), self.base, self.sha, 1, "maintenance")
 
     def test_stale_sha_is_skipped_before_build_or_deployment(self):
         self.assertTrue(is_current(self.api, self.sha))

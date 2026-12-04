@@ -10,6 +10,8 @@ BRANCH = re.compile(rf"(?:{TYPES})/[a-z0-9]+(?:-[a-z0-9]+)*")
 RELEASE = re.compile(r"release/(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 SUBJECT = re.compile(rf"(?:{TYPES})\(mobile\)!?: [A-Za-z][^\n]*")
 IDENTITY = ("IQuji Community", "community@iqu.lol")
+GATE_COMMITTER = ("iquji-community-mobile-gates[bot]",
+                  "364698251+iquji-community-mobile-gates[bot]@users.noreply.github.com")
 
 
 def english(text):
@@ -23,13 +25,13 @@ def message(text):
         raise ValueError("Use an English Conventional Commit with the mobile scope, including the body")
 
 
-def route(source, target, *, same_repository=True, sealed=False, docs_only=False):
+def route(source, target, *, same_repository=True, sealed=False, docs_only=False, maintenance_only=False):
     if target == "main":
         if sealed:
             raise ValueError("Published release branches cannot be reused")
-        documentation = BRANCH.fullmatch(source) and docs_only
+        documentation = BRANCH.fullmatch(source) and (docs_only or maintenance_only)
         if not same_repository or not (RELEASE.fullmatch(source) or documentation):
-            raise ValueError("Main accepts a release/X.Y.Z branch or a verified documentation and Pages-only contribution")
+            raise ValueError("Main accepts a release/X.Y.Z branch or a verified non-publishing maintenance contribution")
     elif RELEASE.fullmatch(target):
         if sealed:
             raise ValueError("Published release branches are sealed")
@@ -49,7 +51,7 @@ def commits(base, head="HEAD"):
             text=True).split("\0", 4)
         author, email, committer, committer_email, body = fields
         if (author, email) != IDENTITY or (committer, committer_email) not in (
-                IDENTITY, ("GitHub", "noreply@github.com")):
+                IDENTITY, ("GitHub", "noreply@github.com"), GATE_COMMITTER):
             raise ValueError("Use the project author and committer identity for every commit")
         message(body)
 

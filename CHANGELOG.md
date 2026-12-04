@@ -27,4 +27,5 @@ No unreleased changes.
 - Verify candidate commits and their integration with the latest target branch through independent GitHub App checks. Require English Conventional Commits and retain published release branches.
 - Publish Maven Central artifacts only after a matching `release/X.Y.Z` merge into `main`; other main updates do not publish packages.
 - Publish demo downloads when demo or library runtime code, resources or relevant build configuration has changed since the latest successful demo release. The first public release includes demos. A library version bump alone does not publish new demos.
+- Allow verified tests, CI and repository maintenance to target `main` without publishing a package version or demo; retain full checks and policy review.
 - Deploy documentation changes independently through GitHub Pages at `community-mobile.iquji.com`.

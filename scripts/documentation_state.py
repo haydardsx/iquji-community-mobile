@@ -9,8 +9,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github/scripts"))
 from conventions import BRANCH
-from gate import git_docs_only, pull_files
-from gate_policy import CONTEXTS, SHA, docs_only, verified_statuses
+from gate import git_docs_only, git_maintenance_only, pull_files
+from gate_policy import CONTEXTS, SHA, documentation_path, standalone_lane, verified_statuses
 from github_api import GitHub
 
 
@@ -26,7 +26,7 @@ def validate_merge(pr, repository, sha):
                 and BRANCH.fullmatch(pr["head"]["ref"]))
 
 
-def attested_base(api, pr, bot_login):
+def attested_base(api, pr, bot_login, lane="docs"):
     statuses = list(api.pages(f"commits/{pr['head']['sha']}/statuses"))
     candidate = next((item for item in statuses if item["context"] == CONTEXTS[0]), {})
     match = re.fullmatch(rf"PR #{int(pr['number'])} base ([0-9a-f]{{40}}) route [0-9a-f]{{64}}",
@@ -35,13 +35,13 @@ def attested_base(api, pr, bot_login):
         raise ValueError("Missing documentation baseline attestation")
     base = match[1]
     state = {"number": str(pr["number"]), "base": base,
-             "source": pr["head"]["ref"], "target": "main", "lane": "docs"}
+             "source": pr["head"]["ref"], "target": "main", "lane": lane}
     verified_statuses(statuses, state, bot_login,
                       lambda run: api.repo("GET", f"actions/runs/{run}"), api.repository, base)
     return base
 
 
-def validate_tree(root, base, sha, commit_count):
+def validate_tree(root, base, sha, commit_count, lane="docs"):
     # rebase 后提交 SHA 变化；验证 main 上的连续提交数和实际文件差异。
     if not isinstance(commit_count, int) or commit_count < 1:
         raise ValueError("Invalid documentation commit count")
@@ -52,7 +52,7 @@ def validate_tree(root, base, sha, commit_count):
     previous = Path.cwd()
     os.chdir(root)
     try:
-        if not git_docs_only(base, sha):
+        if not (git_docs_only if lane == "docs" else git_maintenance_only)(base, sha):
             raise ValueError("The merged tree contains changes outside the documentation allowlist")
     finally:
         os.chdir(previous)
@@ -77,10 +77,15 @@ def documentation_context(api, sha, root, bot_login):
     if not matches:
         return None
     pr = matches[0]
-    if not docs_only(pull_files(api, pr)):
-        raise ValueError("The merged PR contains changes outside the documentation allowlist")
-    base = attested_base(api, pr, bot_login)
-    validate_tree(root, base, sha, pr["commits"])
+    files = pull_files(api, pr)
+    lane = standalone_lane(files)
+    if lane is None:
+        raise ValueError("The merged PR contains changes outside the maintenance allowlist")
+    if not any(documentation_path(path) for item in files
+               for path in (item["filename"], item.get("previous_filename", ""))):
+        return None
+    base = attested_base(api, pr, bot_login, lane)
+    validate_tree(root, base, sha, pr["commits"], lane)
     return {"commit": sha, "base": base, "pull_request": pr["number"]}
 
 
