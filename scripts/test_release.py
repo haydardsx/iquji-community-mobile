@@ -9,8 +9,8 @@ from zipfile import ZipFile
 import unittest
 from unittest.mock import patch
 from central_publish import next_action, publish as publish_central
-from release_state import validate_release, read_state, state_body, version_code, save_state
-from restore_release import restore
+from release_state import validate_release, read_state, recovery_run, recovery_snapshot, state_body, version_code, save_state
+from restore_release import restore, snapshot_state
 from tag_release import tag_release
 
 
@@ -111,6 +111,92 @@ class ReleaseTests(unittest.TestCase):
                 patch("restore_release.subprocess.check_output") as download:
             self.assertFalse(restore(self.repository, self.context, Path(directory) / "output"))
             download.assert_not_called()
+
+    def test_first_signing_snapshot_never_needs_draft_visibility(self):
+        with patch("release_state.pages", return_value=[]), \
+                patch.dict("os.environ", {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "1"}):
+            snapshot = recovery_snapshot(self.repository, self.context)
+            self.assertIsNone(snapshot["release"])
+            self.assertEqual(snapshot["run_id"], "100")
+            self.assertEqual(snapshot["run_attempt"], "1")
+            with tempfile.TemporaryDirectory() as directory, \
+                    patch("restore_release.pages", side_effect=AssertionError("must not list draft releases")), \
+                    patch("restore_release.github", side_effect=AssertionError("must not query releases")):
+                self.assertFalse(restore(self.repository, self.context, Path(directory), snapshot))
+
+    def test_partial_draft_snapshot_restores_with_actions_read_only(self):
+        files, _, state, archive = self.original_artifact()
+        release = {"tag_name": "v1.2.3", "draft": True, "body": state_body(state)}
+        with patch("release_state.pages", return_value=[release]):
+            snapshot = recovery_snapshot(self.repository, self.context)
+        with tempfile.TemporaryDirectory() as directory, \
+                patch("restore_release.pages", side_effect=AssertionError("read-only list hides drafts")), \
+                patch("restore_release.github", return_value={"expired": False, "workflow_run": {"id": 202}}) as api, \
+                patch("restore_release.subprocess.check_output", return_value=archive):
+            output = Path(directory) / "output"
+            self.assertTrue(restore(self.repository, self.context, output, snapshot))
+            self.assertEqual({path.name: path.read_bytes() for path in output.iterdir()}, files)
+            api.assert_called_once_with(f"repos/{self.repository}/actions/artifacts/101")
+
+    def test_recovery_snapshot_rejects_wrong_repository_tag_version_or_commit(self):
+        _, _, state, _ = self.original_artifact()
+        release = {"tag_name": "v1.2.3", "body": state_body(state)}
+        with patch("release_state.pages", return_value=[release]):
+            original = recovery_snapshot(self.repository, self.context)
+        changes = (
+            lambda value: value.update(repository="example/other"),
+            lambda value: value["context"].update(commit="b" * 40),
+            lambda value: value["release"].update(tag_name="v1.2.4"),
+            lambda value: value["release"]["state"].update(version="1.2.4"),
+            lambda value: value["release"]["state"].update(commit="b" * 40),
+        )
+        for change in changes:
+            snapshot = copy.deepcopy(original)
+            change(snapshot)
+            with self.subTest(snapshot=snapshot), self.assertRaisesRegex(ValueError, "snapshot"):
+                snapshot_state(snapshot, self.repository, self.context)
+
+    def test_workflow_recovery_requires_numeric_run_identity(self):
+        for value in ("", "0", "example"):
+            with self.subTest(value=value), patch.dict("os.environ", {
+                "GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": value,
+            }), self.assertRaisesRegex(ValueError, "valid workflow run"):
+                recovery_run()
+
+    def test_completed_metadata_only_snapshot_restores_public_assets(self):
+        context = {**self.context, "demo_required": False}
+        manifest = {**context, "files": {}}
+        state = {**context, "release_complete": True, "release_manifest": manifest,
+                 "central_phase": "published", "demo_complete": False}
+        release = {"tag_name": "v1.2.3", "body": state_body(state)}
+        with patch("release_state.pages", return_value=[release]):
+            snapshot = recovery_snapshot(self.repository, context)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            def download(*_args, **_kwargs):
+                (output / "release-manifest.json").write_text(json.dumps(manifest))
+                (output / "SHA256SUMS").write_text("")
+            with patch("restore_release.pages", side_effect=AssertionError("must not list releases")), \
+                    patch("restore_release.github", side_effect=AssertionError("must not query artifacts")), \
+                    patch("restore_release.subprocess.run", side_effect=download):
+                self.assertTrue(restore(self.repository, context, output, snapshot))
+
+    def test_individual_signing_rerun_requires_a_fresh_context_snapshot(self):
+        snapshot = {"repository": self.repository, "context": self.context, "release": None,
+                    "run_id": "100", "run_attempt": "1"}
+        for current in ({"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "2"},
+                        {"GITHUB_RUN_ID": "200", "GITHUB_RUN_ATTEMPT": "1"}):
+            with self.subTest(current=current), patch.dict("os.environ", current), \
+                    self.assertRaisesRegex(ValueError, "rerun all jobs"):
+                snapshot_state(snapshot, self.repository, self.context)
+
+    def test_snapshot_capture_rejects_a_foreign_reserved_version(self):
+        _, _, state, _ = self.original_artifact()
+        state["commit"] = "b" * 40
+        release = {"tag_name": "v1.2.3", "body": state_body(state)}
+        with patch("release_state.pages", return_value=[release]), \
+                self.assertRaisesRegex(ValueError, "another source"):
+            recovery_snapshot(self.repository, self.context)
 
     def test_partial_release_restores_original_signed_bytes(self):
         files, _, state, archive = self.original_artifact()
