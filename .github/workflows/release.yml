@@ -61,8 +61,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '26'
-      - name: Install Android build tools
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          cmdline-tools-version: '12266719'
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
       - name: Validate the exact release revision
         env:
           VERSION_CODE: ${{ needs.context.outputs.version_code }}
@@ -106,7 +110,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: sdkmanager 'build-tools;36.0.0'
+      - name: Set up Android signing tools
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          cmdline-tools-version: '12266719'
+          packages: 'build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: unsigned-release
@@ -221,7 +230,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          cmdline-tools-version: '12266719'
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
       - name: Verify public coordinates
         env:
           RELEASE_VERSION: ${{ needs.context.outputs.version }}
