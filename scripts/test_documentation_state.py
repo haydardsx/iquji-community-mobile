@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from documentation_state import attested_base, documentation_context, is_current, validate_merge, validate_tree
+from gate_policy import description
 
 
 class DocumentationTests(unittest.TestCase):
@@ -27,7 +28,8 @@ class DocumentationTests(unittest.TestCase):
         self.statuses = [{
             "context": context, "state": "success",
             "creator": {"login": self.bot, "type": "Bot"},
-            "description": f"PR #17 base {self.base}",
+            "description": description({"number": "17", "base": self.base,
+                                        "source": "docs/update-guide", "target": "main", "lane": "docs"}),
             "target_url": f"https://github.com/{self.repository}/actions/runs/99",
         } for context in ("mobile/candidate", "mobile/integration")]
         self.run = {"event": "workflow_dispatch", "head_branch": "main", "head_sha": self.base,
@@ -109,6 +111,14 @@ class DocumentationTests(unittest.TestCase):
         self.statuses = original
         self.run["head_sha"] = self.head
         with self.assertRaisesRegex(ValueError, "trusted policy changed"):
+            attested_base(self.api, self.pr, self.bot)
+
+    def test_release_target_attestation_cannot_be_reused_after_retargeting(self):
+        old = description({"number": "17", "base": self.base, "source": "docs/update-guide",
+                           "target": "release/0.2.1", "lane": "full"})
+        for status in self.statuses:
+            status["description"] = old
+        with self.assertRaisesRegex(ValueError, "missing, stale"):
             attested_base(self.api, self.pr, self.bot)
 
     def test_real_rebase_diff_rejects_code_and_an_unchecked_baseline(self):

@@ -10,7 +10,7 @@ from unittest.mock import patch
 import branch_lifecycle
 from conventions import route
 from gate import git_docs_only, pull_files, read_snapshot, sealed
-from gate_policy import docs_only, may_delete, policy_changed, snapshot, unchanged
+from gate_policy import description, docs_only, may_delete, policy_changed, snapshot, unchanged, verified_statuses
 
 REPO = "example/mobile"
 HEAD, BASE = "a" * 40, "b" * 40
@@ -77,6 +77,22 @@ class DocumentationPolicyTests(unittest.TestCase):
         self.assertFalse(policy_changed(["site/docs/en/button.mdx", "README.md"]))
         self.assertTrue(policy_changed(["site/src/PhoneStage.tsx"]))
         self.assertTrue(policy_changed([".github/workflows/documentation.yml"]))
+
+    def test_signed_status_cannot_follow_pr_into_another_route(self):
+        original = snapshot(pull(target="release/0.2.1"), REPO, files=files("README.md"))
+        statuses = [{"context": context, "state": "success", "description": description(original),
+                     "creator": {"login": "sample-gate[bot]", "type": "Bot"},
+                     "target_url": "https://github.com/example/mobile/actions/runs/99"}
+                    for context in ("mobile/candidate", "mobile/integration")]
+        run = {"event": "workflow_dispatch", "head_branch": "main", "head_sha": BASE,
+               "path": ".github/workflows/gate.yml", "conclusion": "success"}
+        verified_statuses(statuses, original, "sample-gate[bot]", lambda _: run, REPO, BASE)
+        for changed in (snapshot(pull(), REPO, files=files("README.md")),
+                        dict(original, source="docs/renamed-guide"),
+                        dict(original, target="release/0.2.2"), dict(original, lane="docs")):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                verified_statuses(statuses, changed, "sample-gate[bot]", lambda _: run, REPO, BASE)
+        self.assertLessEqual(len(description(dict(original, number="2147483647"))), 140)
 
     def test_api_file_list_must_be_complete_and_unique(self):
         class API:
