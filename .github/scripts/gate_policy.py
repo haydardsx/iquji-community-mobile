@@ -32,21 +32,70 @@ def documentation_path(path):
             (len(parts) > 1 and parts[0] == "site"))
 
 
-def docs_only(files):
+def paths_only(files, allowed):
     # 同时检查重命名前后的路径，不能把代码移入文档目录来绕过发行门禁。
     if not files:
         return False
     for item in files:
         if item.get("status") not in ("added", "modified", "removed", "renamed"):
             return False
-        if not documentation_path(item.get("filename")):
+        if not allowed(item.get("filename")):
             return False
         old = item.get("previous_filename")
         if item["status"] == "renamed" and not old:
             return False
-        if old is not None and not documentation_path(old):
+        if old is not None and not allowed(old):
             return False
     return True
+
+
+def docs_only(files):
+    return paths_only(files, documentation_path)
+
+
+REPOSITORY_FILES = frozenset({
+    ".editorconfig", ".gitattributes", ".gitignore", "AGENTS.md", "AGENTS.zh-CN.md",
+    "repositories.json",
+})
+TEST_SOURCE_SETS = frozenset({
+    "commonTest", "androidHostTest", "androidUnitTest", "androidInstrumentedTest",
+    "androidDeviceTest", "iosTest", "iosArm64Test", "iosSimulatorArm64Test", "test",
+})
+
+
+def maintenance_path(path):
+    if documentation_path(path):
+        return True
+    if (not isinstance(path, str) or not path or "\\" in path or
+            any(ord(char) < 32 or ord(char) == 127 for char in path)):
+        return False
+    parts = path.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return False
+    if path in REPOSITORY_FILES:
+        return True
+    if parts[0] in (".github", ".githooks") and len(parts) > 1:
+        return True
+    # 本目录仅存放验证与发行编排，不作为库或 demo 的运行时输入。
+    if len(parts) == 2 and parts[0] == "scripts" and PurePosixPath(path).suffix in (".py", ".sh"):
+        return True
+    for prefix in (("modules", "ui"), ("demo",)):
+        if tuple(parts[:len(prefix)]) == prefix and "src" in parts:
+            index = parts.index("src")
+            return index + 2 < len(parts) and parts[index + 1] in TEST_SOURCE_SETS
+    return False
+
+
+def maintenance_only(files):
+    return paths_only(files, maintenance_path)
+
+
+def standalone_lane(files):
+    if docs_only(files):
+        return "docs"
+    if maintenance_only(files):
+        return "maintenance"
+    return None
 
 
 def files_digest(files):
@@ -62,14 +111,15 @@ def snapshot(pr, repository, sealed=False, files=None):
     target = pr["base"]["ref"]
     same = pr["head"]["repo"]["full_name"] == repository
     # 来源路由与标题来自 API，不能使用工作流输入中的声明。
-    documentation = BRANCH.fullmatch(source) and target == "main" and docs_only(files)
-    route(source, target, same_repository=same, sealed=sealed, docs_only=documentation)
+    lane = standalone_lane(files) if BRANCH.fullmatch(source) and target == "main" else None
+    route(source, target, same_repository=same, sealed=sealed, docs_only=lane == "docs",
+          maintenance_only=lane == "maintenance")
     message(pr["title"])
     result = {
         "number": str(pr["number"]), "source": source, "target": target,
         "head": pr["head"]["sha"], "base": pr["base"]["sha"],
         "repository": repository, "title": pr["title"],
-        "lane": "docs" if documentation else "full",
+        "lane": lane or "full",
         "files_digest": files_digest(files) if files is not None else "",
         "policy": policy_changed(path for item in (files or [])
                                  for path in (item["filename"], item.get("previous_filename")) if path),
@@ -120,7 +170,7 @@ def verified_statuses(statuses, pr, bot_login, run_lookup, repository, trusted_s
 
 def may_delete(pr, repository, current_sha, files=None):
     target = pr["base"]["ref"]
-    documentation = target == "main" and docs_only(files)
+    documentation = target == "main" and maintenance_only(files)
     return bool(pr.get("merged") and (RELEASE.fullmatch(target) or documentation) and
                 BRANCH.fullmatch(pr["head"]["ref"]) and
                 pr["head"]["repo"]["full_name"] == repository and
@@ -128,7 +178,7 @@ def may_delete(pr, repository, current_sha, files=None):
 
 
 def policy_changed(paths):
-    return any(path.startswith(POLICY_PATHS) or path.startswith("gradle/") or
+    return any(path in REPOSITORY_FILES or path.startswith(POLICY_PATHS) or path.startswith("gradle/") or
                (path.startswith("site/") and not path.startswith("site/docs/")) or
                path.endswith((".gradle", ".gradle.kts")) or
                path in ("gradlew", "gradlew.bat", "gradle.properties", "site/build-showcase.sh",

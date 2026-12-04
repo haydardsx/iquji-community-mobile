@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # 工作目录是候选源码；检查入口来自受保护的主分支。
-candidate_root="$PWD"
-checks_root="${TRUSTED_CHECKS_ROOT:-$candidate_root}"
+candidate_root="$(pwd -P)"
+checks_root="$(cd "${TRUSTED_CHECKS_ROOT:-$candidate_root}" && pwd -P)"
 python3 -m unittest discover -s "$checks_root/scripts" -p 'test_*.py'
 python3 -m unittest discover -s "$checks_root/.github/scripts" -p 'test_*.py'
+# 候选维护脚本也必须通过自身测试；受信任的检查始终先执行。
+if [[ "$candidate_root" != "$checks_root" ]]; then
+  python3 -m unittest discover -s "$candidate_root/scripts" -p 'test_*.py'
+  python3 -m unittest discover -s "$candidate_root/.github/scripts" -p 'test_*.py'
+fi
+python3 -m compileall -q "$candidate_root/scripts" "$candidate_root/.github/scripts"
 python3 "$checks_root/.github/scripts/public_tree.py" HEAD
 ./gradlew --no-daemon --console=plain testAndroidHostTest iosSimulatorArm64Test \
   publishAllPublicationsToLocalVerificationRepository :demo:assembleDebug :demo:assembleRelease \

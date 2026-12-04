@@ -28,9 +28,9 @@ def merge(api, number):
     })
     if not result.get("merged"):
         raise ValueError("GitHub refused the protected pull request merge")
-    if before["lane"] == "docs":
+    if before["target"] == "main" and before["lane"] in ("docs", "maintenance"):
         if api.repo("GET", "git/ref/heads/main")["object"]["sha"] != result["sha"]:
-            raise ValueError("Main moved after the documentation merge; run cleanup from the new main")
+            raise ValueError("Main moved after the maintenance merge; run cleanup from the new main")
         cleanup_merged(api, number)
     elif before["target"] != "main":
         cleanup(api, number)

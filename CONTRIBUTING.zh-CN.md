@@ -6,13 +6,13 @@
 
 ## 分支与 PR
 
-每个产品版本先从受保护的 `main` 创建 `release/X.Y.Z`。再从该版本分支创建带类型的用途分支，例如 `feat/date-picker` 或 `fix/slider-focus`，向版本分支提交 PR。用途分支通过检查并合入后，版本分支再向 `main` 提交独立 PR，针对最新 main 基线重新验证。组件、demo、共享构建、依赖、许可与门禁改动采用此路径。
+每个产品版本先从受保护的 `main` 创建 `release/X.Y.Z`。再从该版本分支创建带类型的用途分支，例如 `feat/date-picker` 或 `fix/slider-focus`，向版本分支提交 PR。用途分支通过检查并合入后，版本分支再向 `main` 提交独立 PR，针对最新 main 基线重新验证。组件、demo 运行时、共享构建、运行时依赖与许可改动采用此路径。
 
-文档与 GitHub Pages 改动可以从 `main` 创建用途分支并直接向 `main` 提交 PR。此例外依据每个实际改动文件判断，不依赖分支名称。允许范围为根目录的双语 README、贡献指南、行为准则、安全指南和变更日志，`docs/` 下的 Markdown、`site/` 下的全部文件，以及 `.github/workflows/documentation.yml`。如果同时改动组件、demo、共享工具、许可或其他工作流，仍须向版本分支提交。站点构建与部署改动仍需策略审阅。此路径只更新站点，不发布 Maven 包或 demo 制品。
+文档与 GitHub Pages 改动可以从 `main` 创建用途分支并直接向 `main` 提交 PR。此例外依据每个实际改动文件判断，不依赖分支名称。允许范围为根目录的双语 README、贡献指南、行为准则、安全指南和变更日志，`docs/` 下的 Markdown、`site/` 下的全部文件，以及 `.github/workflows/documentation.yml`。测试、CI 与仓库配置按下述非发版维护通道执行完整检查；如果混入核心源码、demo 运行时、共享 Gradle 配置、运行时依赖或许可，仍须向版本分支提交。站点构建与部署改动仍需策略审阅。此路径只更新站点，不发布 Maven 包或 demo 制品。
 
 维护者通过 GitHub Actions 的 **Manage release branches** 工作流（`branch-lifecycle.yml`）创建版本分支和合并通过审查的 PR。创建时使用 `operation=create` 与 `release_branch`，合并时使用 `operation=merge` 与 `pull_request`。检查通过后不会自动合并；工作流会再次核对当前源提交与目标提交，再执行 rebase 合并。
 
-用途分支合入版本分支，或文档与 Pages 分支合入 `main` 后，如果没有新的提交，项目将删除该用途分支。已合入 `main` 的版本分支保留并停止接收改动。每个新版本都从 `main` 创建新的版本分支。
+用途分支合入版本分支，或独立维护分支合入 `main` 后，如果没有新的提交，项目将删除该用途分支。已合入 `main` 的版本分支保留并停止接收改动。每个新版本都从 `main` 创建新的版本分支。
 
 每个 PR 聚焦一个明确问题，描述最终行为、兼容性影响及实际完成的验证。视觉改动附上截图，行为变化同步更新英文与中文文档。
 
@@ -79,3 +79,9 @@ Demo 是否发布独立判断。首次发行包含签名 Android APK 与 iOS Sim
 ## 安全与许可
 
 漏洞按[安全政策](SECURITY.zh-CN.md)私下报告。贡献按项目的 [MPL-2.0 许可证](LICENSE)分发。新增依赖或随附资源时，在[第三方声明](THIRD_PARTY_NOTICES.zh-CN.md)中记录来源与许可，并提供对应的英文说明。
+
+## 非发版维护通道
+
+测试、CI 和仓库配置可从 `main` 创建用途分支，直接向 `main` 提 PR。允许范围为 `.github/**`、`.githooks/**`、`scripts/` 直属的验证与发行编排 `.py`/`.sh` 文件、`.editorconfig`、`.gitattributes`、`.gitignore`、双语 `AGENTS`、`repositories.json`，以及 `modules/ui/` 与 `demo/` 下已有命名的 Android、iOS、KMP 测试源集。实际 diff、重命名两端和每次提交都必须符合范围，不能靠分支名称放行。
+
+维护通道执行完整平台与制品验证；自动化和仓库策略修改还需维护者审阅。混合文档与维护修改执行完整检查。运行时代码、共享 Gradle 构建配置、运行时依赖版本目录与许可证仍须进入版本分支。维护合入不会发 Maven 或 demo 制品；包含文档或 Pages 改动时独立部署站点。

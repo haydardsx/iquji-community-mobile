@@ -6,4 +6,6 @@ This repository contains the public Community Mobile UI libraries, demo and docu
 
 Use English Conventional Commit messages with the `mobile` scope and the project identity `IQuji Community <community@iqu.lol>`. Public documentation defaults to English with a corresponding Simplified Chinese version. New implementation comments use precise Chinese; retain formal technical identifiers.
 
+Rebase merges performed by the dedicated repository App may use that App as the committer. The author must remain the project identity; other bot identities are not accepted.
+
 Preserve public Kotlin packages and Maven coordinates unless an API change is explicitly requested. Libraries live under `modules/ui/`. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and [the maintenance guide](docs/MAINTAINING.md) for branch routing and release checks. Never commit credentials, local machine information, logs, generated outputs or dependency caches. Use fictional examples and preserve legal attribution.

@@ -42,8 +42,7 @@ class DocumentationPolicyTests(unittest.TestCase):
 
     def test_branch_label_cannot_authorize_core_changes(self):
         blocked = ("modules/ui/core/build.gradle.kts", "demo/build.gradle.kts", "gradle/libs.versions.toml",
-                   ".github/workflows/release.yml", ".github/scripts/gate.py", "scripts/docs-ci.sh",
-                   "LICENSE", "THIRD_PARTY_NOTICES.md", "AGENTS.md", "docs/config.py",
+                   "LICENSE", "THIRD_PARTY_NOTICES.md", "docs/config.py",
                    "site/../gradle.properties", "/site/package.json", "site\\config.ts", "site/\nconfig.ts")
         for path in blocked:
             with self.subTest(path=path):
