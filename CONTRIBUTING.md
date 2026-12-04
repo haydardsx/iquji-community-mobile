@@ -6,11 +6,13 @@ Contributions to components, documentation, accessibility, and platform support 
 
 ## Branches and pull requests
 
-Start a typed branch, such as `feat/date-picker` or `fix/slider-focus`, from the target `release/X.Y.Z` branch. Open the pull request against that release branch. Documentation, build, and workflow changes follow the same route. Only a `release/X.Y.Z` pull request may target `main`.
+Each product version starts with a `release/X.Y.Z` branch created from protected `main`. Start a typed branch, such as `feat/date-picker` or `fix/slider-focus`, from that version branch and open your pull request against it. After contributions pass their checks and merge, the version branch opens a separate pull request into `main` and runs fresh checks against the current main baseline. Component, demo, shared build, dependency, license, and gate changes use this route.
+
+Documentation and GitHub Pages changes may instead start a typed branch from `main` and target `main` directly. This exception is based on every changed file, not the branch name. It covers the bilingual root README, contributing guide, code of conduct, security guide and changelog; Markdown under `docs/`; all files under `site/`; and `.github/workflows/documentation.yml`. A pull request mixing these with component, demo, shared tooling, license or other workflow changes must target a version branch. Site build and deployment changes still require policy review. This route updates the site without publishing Maven packages or demo artifacts.
 
 Maintainers create version branches and merge reviewed pull requests through the GitHub Actions **Manage release branches** workflow (`branch-lifecycle.yml`). Use `operation=create` with `release_branch`, or `operation=merge` with `pull_request`. Passing checks do not automatically merge a pull request. The workflow verifies the current source and target revisions and uses a rebase merge.
 
-After a pull request merges into its release branch, the project removes the source branch if it has not received additional commits. Released version branches are retained and closed to further changes. Each new version begins on a new branch created from `main`.
+After a purpose branch merges into its release branch, or a documentation and Pages branch merges into `main`, the project removes the source branch if it has not received additional commits. Version branches merged into `main` are retained and closed to further changes. Each new version begins on a new branch created from `main`.
 
 Keep each pull request focused. Describe the resulting behavior, explain any compatibility impact, and list the validation actually performed. Include screenshots for visual changes and update both documentation languages when behavior changes.
 
@@ -60,13 +62,17 @@ Check affected components in light and dark themes, at different text sizes, and
 
 ## Required checks
 
-GitHub checks the exact candidate commit and its merge result against the target branch. Both stages validate the contribution rules, public content, platform builds, tests, and documentation. Updates to either the candidate or target branch require fresh validation. Changes to the checks themselves require maintainer review.
+GitHub checks the exact candidate commit and its merge result against the target branch independently. Product changes run platform builds, tests, publication checks and documentation checks at both stages. A verified documentation and Pages contribution runs the Wasm showcase and site checks at both stages, without release credentials. File classification checks renames, file types and the complete contribution history; a temporary component change followed by a revert does not qualify for the standalone site route. Rebase documentation and Pages branches onto the current `main` before requesting checks.
+
+Updates to either the candidate or target branch require fresh validation. A successful purpose-branch check cannot replace the later version-branch checks against `main`. Changes to build, deployment or gate policy require maintainer review.
 
 The libraries and documentation must build using this repository and publicly available dependencies. Keep credentials in the appropriate protected GitHub environment, never in source or build output.
 
 ## Releases
 
-A reviewed version branch merges into `main` to start a release. The version branch name, Gradle version, Maven metadata, and demo version must agree. GitHub builds the merged revision, publishes signed libraries to Maven Central, attaches the Android APK and iOS Simulator framework to the GitHub release, and deploys the documentation to GitHub Pages.
+A reviewed version branch merges into `main` to start a release. The version branch name, Gradle version and Maven metadata must agree. GitHub builds the merged revision, publishes signed libraries to Maven Central and deploys the documentation to GitHub Pages.
+
+Demo publication is decided independently. The first release includes a signed Android APK and iOS Simulator framework. Later releases publish new demo artifacts only when the demo, libraries or runtime build inputs have changed since the latest successful demo release. A library-version-only change does not trigger a new demo download. When a demo is published, its version matches that library release. Standalone documentation and Pages merges do not start a package or demo release.
 
 Published tags and package versions are immutable. Retrying a release verifies existing outputs and resumes incomplete steps without replacing a published version. Release credentials are available only to protected release jobs.
 

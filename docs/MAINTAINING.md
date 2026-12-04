@@ -4,9 +4,13 @@
 
 ## Branches and checks
 
-Use **Manage release branches** on `main` to create `release/X.Y.Z`. Contributions use typed branches and target an open release branch. Select the `merge` operation with a PR number after both App checks succeed. A release PR is the only route into `main`; documentation and maintenance changes follow the same route. Published release branches remain sealed. Merged contribution branches are removed only when their current commit still matches the reviewed source.
+Use **Manage release branches** on protected `main` to create `release/X.Y.Z`. Product contributions start typed branches from that version branch and target it in their pull requests. After those contributions merge, open a separate release PR into `main`. Both the contribution PR and the release PR require fresh candidate and integration checks against their respective target baselines. Select the `merge` operation with a PR number after both App checks succeed.
 
-**Trusted mobile gates** builds the candidate and the merge with the current target independently. It uses the policy from protected `main`, and its App signs both results. Changes to build or gate policy require approval in the policy review environment. Changing a PR or its baseline requires a new run. **Validate mobile baseline** also supports a manual run on `main`.
+Documentation and GitHub Pages have a separate route: start a typed branch from `main` and target `main`. The complete change must stay within the bilingual root `README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY` and `CHANGELOG` Markdown files, Markdown under `docs/`, `site/**`, or `.github/workflows/documentation.yml`. The trusted policy checks both sides of renames, regular file types and every commit. Shared scripts, component and demo code, project versions, licenses, and other workflows still go through a version branch. Branch naming alone never authorizes the exception.
+
+Version branches merged into `main` remain sealed. Merged purpose branches, including standalone site branches, are removed only when their current commit still matches the reviewed source. The cleanup uses a Git SHA lease and never deletes version branches.
+
+**Trusted mobile gates** builds the candidate and the merge with the current target independently. It uses the policy from protected `main`, and its App signs both results. Product changes run the complete platform and publication checks. Standalone documentation and Pages changes run the Wasm showcase and documentation checks in isolated jobs without release credentials. Site build code, dependencies, deployment workflows and other build or gate policy changes require approval in the policy review environment. Changing a PR, its classified files or its baseline requires a new run. **Validate mobile baseline** also supports a manual run on `main`.
 
 ## GitHub configuration
 
@@ -37,7 +41,9 @@ The Central account must control the `com.iquji` namespace. PGP signing identity
 
 ## Releases and recovery
 
-The **Release** workflow runs after an approved `release/X.Y.Z` PR merges into `main`. It validates that exact merge, builds every platform, signs in a separate job, creates an immutable version tag, publishes to Central, verifies an independent consumer, publishes demo downloads, and deploys the documentation. A main push without a matching release merge does not publish.
+The **Release** workflow runs after an approved `release/X.Y.Z` PR merges into `main`. It validates that exact merge, builds every platform, signs in a separate job, creates an immutable version tag, publishes to Central and verifies an independent consumer. Demo publication is independent: publish on the first release, or when demo, module or runtime build inputs differ from the latest successful demo release. Compare the version catalog without its library-version-only change. Publish the Android APK and iOS Simulator framework only when that comparison requires new demo artifacts, then deploy the documentation.
+
+The standalone documentation workflow validates the exact merged documentation or Pages PR and deploys its site output. It does not publish Maven packages, create a version tag or publish demo artifacts. Release and standalone site deployments share a deployment lock and check the current main SHA immediately before deploying, so an older job cannot replace a newer site. A main push without a matching release merge cannot publish packages.
 
 Android `versionCode` is `major × 1,000,000 + minor × 1,000 + patch`; minor and patch must be below 1,000, and major at most 2,099. Version numbers increase on each release. The iOS download is an arm64 Simulator framework requiring an application host, not an installable app.
 

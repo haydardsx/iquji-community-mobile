@@ -4,9 +4,13 @@
 
 ## 分支与检查
 
-在 `main` 上运行 **Manage release branches** 创建 `release/X.Y.Z`。贡献使用带类型的用途分支，目标为未封版的版本分支。两项 App 检查成功后，选择 `merge` 操作并填写 PR 编号。只有版本 PR 可以进入 `main`，文档与维护修改也遵循此路径。已发行版本分支永久保留并封版。用途分支合入后，只有当前提交仍等于已审源提交时才删除。
+在受保护的 `main` 上运行 **Manage release branches** 创建 `release/X.Y.Z`。产品贡献从该版本分支创建带类型的用途分支，并向版本分支提交 PR。贡献合入后，版本分支再向 `main` 提交独立 PR。用途 PR 和版本 PR 都必须针对各自目标基线重新执行候选检查与集成检查。两项 App 检查成功后，选择 `merge` 操作并填写 PR 编号。
 
-**Trusted mobile gates** 分别构建候选提交和它与当前目标基线的合并结果。检查策略取自受保护的 `main`，结果由仓库专用 App 签发。构建或门禁策略变更需要在策略审阅环境中获得维护者批准。PR 或基线变化后重新验证。**Validate mobile baseline** 也支持在 `main` 手动运行。
+文档与 GitHub Pages 使用独立路径：从 `main` 创建用途分支并向 `main` 提交 PR。全部改动必须限定在根目录的双语 `README`、`CONTRIBUTING`、`CODE_OF_CONDUCT`、`SECURITY`、`CHANGELOG` Markdown 文件，`docs/` 下的 Markdown、`site/**`，或 `.github/workflows/documentation.yml`。可信策略核对重命名前后的路径、普通文件类型以及每个提交。共享脚本、组件和 demo 代码、项目版本、许可与其他工作流仍须经过版本分支。分支名称本身不能授权此例外。
+
+已合入 `main` 的版本分支永久保留并封版。已合入的用途分支，包括独立站点分支，只有当前提交仍等于已审源提交时才删除。清理使用 Git SHA 租约，绝不删除版本分支。
+
+**Trusted mobile gates** 分别构建候选提交和它与当前目标基线的合并结果。检查策略取自受保护的 `main`，结果由仓库专用 App 签发。产品改动执行完整平台与制品检查；独立文档与 Pages 改动在不提供发行凭据的隔离作业中执行 Wasm showcase 和文档检查。站点构建代码、依赖、部署工作流及其他构建或门禁策略变更，需要在策略审阅环境中获得维护者批准。PR、分类文件清单或基线变化后重新验证。**Validate mobile baseline** 也支持在 `main` 手动运行。
 
 ## GitHub 配置
 
@@ -37,7 +41,9 @@ Central 账号必须拥有 `com.iquji` 命名空间权限。PGP 签名身份使�
 
 ## 发行与恢复
 
-获准的 `release/X.Y.Z` PR 合入 `main` 后，**Release** 工作流核对精确合并修订，构建全部平台，在独立作业签名，创建不可改指标签，发布 Central 并验证独立消费工程，最后发布 demo 下载和文档站。没有匹配版本合并记录的 main 推送不会发包。
+获准的 `release/X.Y.Z` PR 合入 `main` 后，**Release** 工作流核对精确合并修订，构建全部平台，在独立作业签名，创建不可改指标签，发布 Central 并验证独立消费工程。Demo 是否发布独立判断：首次发行，或 demo、模块和运行构建输入相对最近一次成功 demo 发行发生变化时才发布。比较版本目录时忽略仅库版本号的变化。只有比较结果要求新 demo 时才发布 Android APK 与 iOS Simulator framework，之后部署文档站。
+
+独立文档工作流核对已合入的文档或 Pages PR 的精确修订，再部署站点输出；不发布 Maven 包、不创建版本标签，也不发布 demo 制品。版本发行和独立站点部署共用部署锁，并在部署前立即核对当前 main SHA，避免旧任务覆盖新站点。没有匹配版本合并记录的 main 推送不能发包。
 
 Android `versionCode` 为 `major × 1,000,000 + minor × 1,000 + patch`；minor、patch 必须小于 1,000，major 最大为 2,099。每次发行递增版本。iOS 下载项是需要宿主应用的 arm64 Simulator framework，并非可安装 App。
 
