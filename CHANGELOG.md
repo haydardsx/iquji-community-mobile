@@ -2,8 +2,8 @@
 
 [简体中文](CHANGELOG.zh-CN.md)
 
-## Unreleased
+## 0.2.1
 
-- Compose Multiplatform UI components and six modular UI libraries.
+- Initial public release of Compose Multiplatform UI components and six modular UI libraries.
 - Android demo and iOS Simulator framework.
 - English and Simplified Chinese documentation with interactive previews.
