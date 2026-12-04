@@ -6,7 +6,7 @@
 
 在受保护的 `main` 上运行 **Manage release branches** 创建 `release/X.Y.Z`。产品贡献从该版本分支创建带类型的用途分支，并向版本分支提交 PR。贡献合入后，版本分支再向 `main` 提交独立 PR。用途 PR 和版本 PR 都必须针对各自目标基线重新执行候选检查与集成检查。两项 App 检查成功后，选择 `merge` 操作并填写 PR 编号。
 
-文档与 GitHub Pages 使用独立路径：从 `main` 创建用途分支并向 `main` 提交 PR。全部改动必须限定在根目录的双语 `README`、`CONTRIBUTING`、`CODE_OF_CONDUCT`、`SECURITY`、`CHANGELOG` Markdown 文件，`docs/` 下的 Markdown、`site/**`，或 `.github/workflows/documentation.yml`。可信策略核对重命名前后的路径、普通文件类型以及每个提交。共享脚本、组件和 demo 代码、项目版本、许可与其他工作流仍须经过版本分支。分支名称本身不能授权此例外。
+文档与 GitHub Pages 使用独立路径：从 `main` 创建用途分支并向 `main` 提交 PR。全部改动必须限定在根目录的双语 `README`、`CONTRIBUTING`、`CODE_OF_CONDUCT`、`SECURITY`、`CHANGELOG` Markdown 文件，`docs/` 下的 Markdown、`site/**`，或 `.github/workflows/documentation.yml`。可信策略核对重命名前后的路径、普通文件类型以及每个提交。测试、CI 与仓库配置还可使用下述独立维护通道；组件和 demo 运行时代码、共享 Gradle 配置、运行时依赖目录、项目版本与许可仍须经过版本分支。分支名称本身不能授权此例外。
 
 已合入 `main` 的版本分支永久保留并封版。已合入的用途分支，包括独立站点分支，只有当前提交仍等于已审源提交时才删除。清理使用 Git SHA 租约，绝不删除版本分支。
 
@@ -52,3 +52,9 @@ Android `versionCode` 为 `major × 1,000,000 + minor × 1,000 + patch`；minor�
 若签名作业需要重新执行，选择 **Re-run all jobs** 以刷新恢复快照。可信前置作业读取草稿发行状态，并将快照绑定到当前工作流运行及重试次数；签名作业保持仓库只读权限，拒绝旧次数的快照。Central 或 demo 作业失败时，可单独恢复失败作业，无需重跑已成功的签名。
 
 Central 上传中断时可能无法判断是否成功。先在 Portal 核对以版本和提交命名的部署，再将部署 UUID 补入草稿状态，不能盲目重传。Central 校验失败时先检查报告；已发布版本不能替换。重跑旧版本不会覆盖最新文档站。
+
+## 独立维护判定
+
+测试、CI 与仓库配置也可直接 PR 到 `main`：仅允许 `.github/**`、`.githooks/**`、`scripts/` 直属的验证与发行编排 `.py`/`.sh` 文件、`gate_policy.py` 明确列出的根级仓库设置，以及 `modules/ui/`、`demo/` 下已有命名的测试源集。维护通道执行两次完整检查，自动化与仓库策略还需审阅。核心源码、demo 运行时、共享 Gradle 配置、运行时版本目录及许可证不在例外范围内。
+
+所有独立维护合入均不创建制品版本，也不发布 demo；纯测试或 CI 修改不部署 Pages。包含文档或站点改动时，只执行独立站点部署。每次变更仍须基于最新 `main`，同时检查重命名、文件类型及完整提交历史。

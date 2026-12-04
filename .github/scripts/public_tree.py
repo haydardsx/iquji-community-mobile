@@ -8,6 +8,7 @@ import struct
 import sys
 import subprocess
 from zipfile import BadZipFile, ZipFile
+from conventions import GATE_COMMITTER
 
 PROJECT = b"community@iqu.lol"
 GITHUB = b"noreply@github.com"
@@ -211,7 +212,8 @@ def check_history(*revisions):
         author, email, committer, committer_email, _ = metadata.split(b"\0", 4)
         if (author, email) != (b"IQuji Community", PROJECT):
             raise ValueError(f"unexpected author in {commit[:12]}")
-        if (committer, committer_email) not in ((author, email), (b"GitHub", GITHUB)):
+        if (committer, committer_email) not in ((author, email), (b"GitHub", GITHUB),
+                                               tuple(value.encode() for value in GATE_COMMITTER)):
             raise ValueError(f"unexpected committer in {commit[:12]}")
         for record in git("ls-tree", "-rz", commit).split(b"\0"):
             if not record:

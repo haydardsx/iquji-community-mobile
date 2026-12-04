@@ -7,7 +7,7 @@ import subprocess
 import tomllib
 
 from conventions import RELEASE, commits
-from gate_policy import CONTEXTS, SHA, description, docs_only, policy_changed, snapshot, unchanged
+from gate_policy import CONTEXTS, SHA, description, docs_only, maintenance_only, policy_changed, snapshot, unchanged
 from github_api import GitHub
 
 
@@ -68,8 +68,8 @@ def prepare(api, number):
     output("lane", state["lane"])
 
 
-def git_docs_only(base, head):
-    """核对文档提交的实际 Git 路径和文件类型，不接受隐藏代码提交。"""
+def git_paths_only(base, head, allowed):
+    """核对独立维护提交的实际 Git 路径和文件类型，不接受隐藏代码提交。"""
     def git(*args):
         return subprocess.check_output(["git", *args])
     if subprocess.run(["git", "merge-base", "--is-ancestor", base, head], capture_output=True).returncode:
@@ -91,16 +91,24 @@ def git_docs_only(base, head):
         return files
 
     combined = changed(base, head)
-    if combined is None or not docs_only(combined):
+    if combined is None or not allowed(combined):
         return False
     for line in git("rev-list", "--parents", f"{base}..{head}").decode().splitlines():
         revisions = line.split()
         if len(revisions) != 2:
             return False
         files = changed(revisions[1], revisions[0])
-        if files is None or (files and not docs_only(files)):
+        if files is None or (files and not allowed(files)):
             return False
     return True
+
+
+def git_docs_only(base, head):
+    return git_paths_only(base, head, docs_only)
+
+
+def git_maintenance_only(base, head):
+    return git_paths_only(base, head, maintenance_only)
 
 
 def checkout(state, mode, destination):
@@ -131,7 +139,9 @@ def checkout(state, mode, destination):
             raise ValueError("Changed policy files require a new gate run with maintainer approval")
         if state["lane"] == "docs" and not git_docs_only(state["base"], state["head"]):
             raise ValueError("The documentation lane requires only regular documentation files on the current baseline")
-        if state["target"] == "main" and state["lane"] != "docs":
+        if state["lane"] == "maintenance" and not git_maintenance_only(state["base"], state["head"]):
+            raise ValueError("Maintenance changes must stay within the reviewed non-publishing paths")
+        if state["target"] == "main" and state["lane"] == "full":
             version = tomllib.loads(Path("gradle/libs.versions.toml").read_text())["versions"]["mobile"]
             if version != state["source"].removeprefix("release/"):
                 raise ValueError("Release branch and project version must match")
