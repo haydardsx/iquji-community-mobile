@@ -85,7 +85,10 @@ def unchanged(expected, current):
 
 
 def description(pr):
-    return f"PR #{pr['number']} base {pr['base']}"
+    # 相同基线 SHA 也可能属于不同目标分支；路由变化必须重新验证对应通道。
+    route = json.dumps([pr["source"], pr["target"], pr["lane"]], separators=(",", ":"))
+    digest = hashlib.sha256(route.encode()).hexdigest()
+    return f"PR #{pr['number']} base {pr['base']} route {digest}"
 
 
 def verified_statuses(statuses, pr, bot_login, run_lookup, repository, trusted_sha=None):
