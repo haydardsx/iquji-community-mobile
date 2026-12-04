@@ -38,6 +38,16 @@ def configuration(app_id, reviewer_id):
         "allow_auto_merge": False, "delete_branch_on_merge": False,
         "has_wiki": False, "has_issues": True,
     }}]
+    # 仅 API 调度入口需要此事件；其他工作流继续遵守 GitHub 默认策略。
+    requests.append({"method": "POST", "path": "actions/policies", "body": {
+        "name": "Trusted pull request gate dispatcher", "enforcement": "active",
+        "conditions": {"workflow_path": {
+            "include": [".github/workflows/gate-request.yml"], "exclude": [],
+        }},
+        "rules": [{"type": "restrict_action_events", "parameters": {
+            "allowed_events": ["pull_request_target", "push"],
+        }}],
+    }})
     for rule in (
         ruleset("Mobile protected branches", refs, protected),
         ruleset("Mobile controlled updates", refs, [{"type": "update"}], [app]),
@@ -69,10 +79,21 @@ def configuration(app_id, reviewer_id):
 def apply(api, requests):
     # 按名称更新同一规则，重复配置不会留下冲突的旧规则。
     existing = {rule["name"]: rule["id"] for rule in api.pages("rulesets")}
+    existing_policies = {}
+    for page in range(1, 101):
+        policies = api.repo("GET", f"actions/policies?has_parents=false&per_page=100&page={page}")["policies"]
+        existing_policies.update({policy["name"]: policy["id"] for policy in policies
+                                  if policy["source_type"] == "Repository"})
+        if len(policies) < 100:
+            break
+    else:
+        raise ValueError("Actions policy pagination limit exceeded")
     for request in requests:
         method, path, body = request["method"], request["path"], request["body"]
         if path == "rulesets" and body["name"] in existing:
             method, path = "PUT", f"rulesets/{existing[body['name']]}"
+        if path == "actions/policies" and body["name"] in existing_policies:
+            method, path = "PUT", f"actions/policies/{existing_policies[body['name']]}"
         if path.endswith("/deployment-branch-policies"):
             policies = api.repo("GET", path)["branch_policies"]
             if any(policy["name"] == "main" and policy.get("type") == "branch" for policy in policies):

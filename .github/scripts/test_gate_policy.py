@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from conventions import commits, message, route
-from configure_github import configuration
+from configure_github import apply, configuration
 from gate_policy import description, may_delete, policy_changed, snapshot, unchanged, verified_statuses
 
 REPO = "example/mobile"
@@ -34,6 +34,65 @@ def run(_):
 
 
 class GatePolicyTests(unittest.TestCase):
+    def test_event_policy_allows_only_the_trusted_dispatcher(self):
+        policies = [item for item in configuration(1234, 5678) if item["path"] == "actions/policies"]
+        self.assertEqual(len(policies), 1)
+        policy = policies[0]["body"]
+        self.assertEqual(policy["enforcement"], "active")
+        self.assertEqual(policy["conditions"], {"workflow_path": {
+            "include": [".github/workflows/gate-request.yml"], "exclude": [],
+        }})
+        self.assertEqual(policy["rules"], [{"type": "restrict_action_events", "parameters": {
+            "allowed_events": ["pull_request_target", "push"],
+        }}])
+
+    def test_event_policy_reapply_updates_without_duplicates(self):
+        request = next(item for item in configuration(1234, 5678) if item["path"] == "actions/policies")
+        class API:
+            def __init__(self):
+                self.policies = []
+                self.writes = []
+            def pages(self, path):
+                return []
+            def repo(self, method, path, body=None):
+                if method == "GET":
+                    return {"total_count": len(self.policies), "policies": self.policies}
+                self.writes.append((method, path))
+                self.policies = [dict(body, id=91, source_type="Repository")]
+        api = API()
+        apply(api, [request])
+        apply(api, [request])
+        self.assertEqual(api.writes, [("POST", "actions/policies"), ("PUT", "actions/policies/91")])
+        self.assertEqual(len(api.policies), 1)
+
+    def test_event_policy_lookup_paginates_and_ignores_inherited_policies(self):
+        request = next(item for item in configuration(1234, 5678) if item["path"] == "actions/policies")
+        class API:
+            def __init__(self, local):
+                self.reads, self.writes = [], []
+                self.local = local
+            def pages(self, path):
+                return []
+            def repo(self, method, path, body=None):
+                if method == "GET":
+                    self.reads.append(path)
+                    if len(self.reads) == 1:
+                        policies = [{"name": f"Unrelated policy {number}", "id": number,
+                                     "source_type": "Repository"} for number in range(99)]
+                        policies.append(dict(request["body"], id=101, source_type="Organization"))
+                    else:
+                        policies = [dict(request["body"], id=202, source_type="Repository")] if self.local else []
+                    return {"total_count": 100 + int(self.local), "policies": policies}
+                self.writes.append((method, path, body))
+        for local in (True, False):
+            with self.subTest(local=local):
+                api = API(local)
+                apply(api, [request])
+                self.assertEqual(api.reads, [f"actions/policies?has_parents=false&per_page=100&page={page}"
+                                             for page in (1, 2)])
+                method, path = ("PUT", "actions/policies/202") if local else ("POST", "actions/policies")
+                self.assertEqual(api.writes, [(method, path, request["body"])])
+
     def test_english_commit_body_is_required(self):
         message("fix(mobile): correct the border\n\nPreserve the current API.")
         for value in ("fix(mobile): 修复边框", "fix(mobile): fix border\n\n修复边框", "fix: update", "fix(web): update"):
