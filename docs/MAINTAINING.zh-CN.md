@@ -18,7 +18,9 @@
 python3 .github/scripts/configure_github.py --app-id APP_ID --reviewer-id REVIEWER_USER_ID
 ```
 
-默认仅预览。获授权的管理员可添加 `--apply` 配置规则与环境。管理令牌仅用于初始化配置，日常分支操作使用仓库 App。关闭仓库的全局自动删除分支设置。
+默认仅预览。获授权的管理员可添加 `--apply` 配置规则、Actions 策略与环境。管理令牌仅用于初始化配置，日常分支操作使用仓库 App。关闭仓库的全局自动删除分支设置。
+
+GitHub 默认阻止公开仓的 `pull_request_target`，只有适用的 Actions 事件策略明确允许后才能运行。配置会添加 **Trusted pull request gate dispatcher**，仅匹配 `.github/workflows/gate-request.yml`，允许 `pull_request_target` 和 `push`。此入口只读取 PR 元数据并调度 `main` 上的可信工作流，不检出或执行候选代码；其他工作流继续遵守 GitHub 的默认事件策略。重复配置按名称更新本仓策略，不修改继承或无关策略。参见 [GitHub 事件策略说明](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)。
 
 以下环境仅允许 `main` 分支进入：
 

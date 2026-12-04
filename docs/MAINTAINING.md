@@ -18,7 +18,9 @@ Generate the configuration preview with:
 python3 .github/scripts/configure_github.py --app-id APP_ID --reviewer-id REVIEWER_USER_ID
 ```
 
-The command is a dry run. Authorized administrators can add `--apply` to configure rules and environments. Use a GitHub administrative token only for setup. Routine branch operations use the repository App. Keep the repository's automatic branch deletion disabled.
+The command is a dry run. Authorized administrators can add `--apply` to configure rules, Actions policies and environments. Use a GitHub administrative token only for setup. Routine branch operations use the repository App. Keep the repository's automatic branch deletion disabled.
+
+GitHub blocks `pull_request_target` in public repositories unless an applicable Actions event policy explicitly permits it. The configuration adds **Trusted pull request gate dispatcher**, scoped only to `.github/workflows/gate-request.yml`, allowing `pull_request_target` and `push`. This entry point only reads pull request metadata and dispatches the trusted workflow on `main`; it never checks out or executes candidate code. Other workflows retain GitHub's default event policy. Reapplying the configuration updates the named repository policy without changing inherited or unrelated policies. See [GitHub's event policy guidance](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
 
 Configure the following protected environments; only the `main` branch may enter them:
 
