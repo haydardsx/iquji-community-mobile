@@ -16,7 +16,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   context:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
     outputs:
       eligible: ${{ steps.context.outputs.eligible }}
       version: ${{ steps.context.outputs.version }}
@@ -37,13 +41,15 @@ jobs:
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
           git merge-base --is-ancestor "$RELEASE_SHA" origin/main
           git worktree add --detach .release-source "$RELEASE_SHA"
-          python3 scripts/release_state.py --sha "$RELEASE_SHA" --root .release-source > release-context.json
+          python3 scripts/release_state.py --sha "$RELEASE_SHA" --root .release-source --recovery-file release-recovery.json > release-context.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.context.outputs.eligible == 'true'
         with:
           name: release-context
           overwrite: true
-          path: release-context.json
+          path: |
+            release-context.json
+            release-recovery.json
           if-no-files-found: error
   build:
     needs: context
@@ -128,7 +134,7 @@ jobs:
         id: restore
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/restore_release.py restore release-context.json signed
+        run: python3 scripts/restore_release.py restore release-context.json signed --release-snapshot release-recovery.json
       - name: Sign validated artifacts
         if: steps.restore.outputs.restored != 'true'
         env:

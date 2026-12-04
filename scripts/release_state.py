@@ -230,6 +230,30 @@ def ensure_release(repository, context):
     return release, state
 
 
+def recovery_run():
+    values = {field: os.environ.get("GITHUB_" + field.upper()) for field in ("run_id", "run_attempt")}
+    if os.environ.get("GITHUB_ACTIONS") == "true" or any(value is not None for value in values.values()):
+        if not all(isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value) for value in values.values()):
+            raise ValueError("Release recovery requires a valid workflow run and attempt")
+    return values
+
+
+def recovery_snapshot(repository, context):
+    # 只有可信前置作业可读取草稿；快照仅承载恢复所需的公开发行状态。
+    matches = [release for release in pages(f"repos/{repository}/releases")
+               if release["tag_name"] == "v" + context["version"]]
+    if len(matches) > 1:
+        raise ValueError("Duplicate release tag")
+    release = None
+    if matches:
+        existing = matches[0]
+        state = read_state(existing.get("body") or "")
+        if not context_matches(state, context):
+            raise ValueError("Version already belongs to another source commit")
+        release = {"tag_name": existing["tag_name"], "state": state}
+    return {"repository": repository, "context": context, "release": release, **recovery_run()}
+
+
 def save_state(repository, release, state, complete=False):
     github(f"repos/{repository}/releases/{release['id']}", "PATCH",
            {"body": state_body(state), "draft": bool(release.get("draft", True)) and not complete})
@@ -239,8 +263,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sha", required=True)
     parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--recovery-file", type=Path)
     args = parser.parse_args()
     context = release_context(os.environ["GITHUB_REPOSITORY"], args.sha, args.root)
+    if args.recovery_file and context:
+        snapshot = recovery_snapshot(os.environ["GITHUB_REPOSITORY"], context)
+        args.recovery_file.write_text(json.dumps(snapshot, indent=2) + "\n")
     if path := os.environ.get("GITHUB_OUTPUT"):
         with open(path, "a") as output:
             output.write(f"eligible={'true' if context else 'false'}\n")
