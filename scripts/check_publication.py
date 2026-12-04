@@ -1,5 +1,6 @@
 """检查移动库的运行日志与 Maven 发布文件。"""
 import argparse
+import hashlib
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 import re
@@ -14,6 +15,9 @@ SDK_LOG = re.compile(r"\b(?:print(?:ln)?|printStackTrace|NSLog|Log\.[vdiewtf]|Lo
 STATIC_MESSAGE = re.compile(r'\s*"[^"$\\\n]*"\s*[})]')
 UI_GROUP = "com.iquji.mobile.community.component"
 UI_MODULES = {"iquji-community-mobile-component", "shape", "blur", "glass", "theme", "core"}
+PROJECT_LICENSE_PREFIX = "META-INF/licenses/iquji-community-mobile/"
+# Mozilla 官方 MPL-2.0 正文摘要（仅规范行尾空白），阻止陈旧许可证混入正式制品。
+PROJECT_LICENSE_SHA256 = "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
 
 
 def check_namespaces(root):
@@ -92,8 +96,15 @@ def check_artifacts(directory):
             check_archive(archive, path.name)
             check_packaged_namespace(archive, path.name, group)
             names = set(archive.namelist())
-            if not any(n.endswith("/COPYING") and str(PurePosixPath(n).with_name("LICENSE")) in names for n in names):
+            project_licenses = [name for name in names
+                                if name.startswith(PROJECT_LICENSE_PREFIX) and name.endswith("/LICENSE")]
+            if not project_licenses:
                 raise ValueError(f"{path.name}: missing project license")
+            if any(hashlib.sha256(archive.read(name)).hexdigest() != PROJECT_LICENSE_SHA256
+                   for name in project_licenses):
+                raise ValueError(f"{path.name}: project license must contain the complete MPL-2.0 text")
+            if any(name.startswith(PROJECT_LICENSE_PREFIX) and name.endswith("/COPYING") for name in names):
+                raise ValueError(f"{path.name}: obsolete project license companion")
             if path.name.endswith("-javadoc.jar"):
                 if not any(name.endswith((".md", ".mdx")) and "/" not in name and "zh/" + name in names for name in names):
                     raise ValueError(f"{path.name}: missing bilingual component documentation")

@@ -28,8 +28,9 @@ def publication_files(repository, version, signed=True):
             raise ValueError("Maven directory differs from coordinate")
         if value("url") != SOURCE or value("scm/p:url") != SOURCE:
             raise ValueError("POM must refer to the public source repository")
-        if value("licenses/p:license/p:name") != "LGPL-3.0-or-later":
-            raise ValueError("Missing project license")
+        if (value("licenses/p:license/p:name") != "MPL-2.0" or
+                value("licenses/p:license/p:url") != "https://www.mozilla.org/MPL/2.0/"):
+            raise ValueError("Project POM must declare MPL-2.0 and its official URL")
         if value("developers/p:developer/p:email") != "community@iqu.lol":
             raise ValueError("Unexpected package contact")
         stem = f"{artifact}-{version}"

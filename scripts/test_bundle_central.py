@@ -21,7 +21,7 @@ def fixture(repository):
             pom = f'''<project xmlns="http://maven.apache.org/POM/4.0.0">
 <modelVersion>4.0.0</modelVersion><groupId>{GROUP}</groupId><artifactId>{artifact}</artifactId>
 <version>{VERSION}</version><url>{SOURCE}</url><scm><url>{SOURCE}</url></scm>
-<licenses><license><name>LGPL-3.0-or-later</name></license></licenses>
+<licenses><license><name>MPL-2.0</name><url>https://www.mozilla.org/MPL/2.0/</url></license></licenses>
 <developers><developer><email>community@iqu.lol</email></developer></developers></project>'''
             (directory / (stem + ".pom")).write_text(pom)
             binary = ".aar" if suffix == "-android" else ".klib" if suffix.startswith("-ios") else ".jar"
@@ -71,6 +71,17 @@ class CentralBundleTests(unittest.TestCase):
         pom.write_text(pom.read_text().replace(SOURCE, "https://example.org/unrelated"))
         with self.assertRaisesRegex(ValueError, "public source"):
             publication_files(self.repository, VERSION)
+
+    def test_project_license_metadata_must_match_mpl(self):
+        pom = next(self.repository.glob("**/*.pom"))
+        original = pom.read_text()
+        for old, replacement in (("MPL-2.0", "Apache-2.0"),
+                                 ("https://www.mozilla.org/MPL/2.0/", "https://example.org/license")):
+            with self.subTest(field=old):
+                pom.write_text(original.replace(old, replacement))
+                with self.assertRaisesRegex(ValueError, "declare MPL-2.0"):
+                    publication_files(self.repository, VERSION)
+        pom.write_text(original)
 
     def test_archive_checksums_match_every_publication_and_signature(self):
         target = Path(self.temporary.name) / "bundle.zip"
