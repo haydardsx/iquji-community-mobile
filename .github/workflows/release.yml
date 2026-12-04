@@ -78,7 +78,7 @@ jobs:
           cp demo/build/outputs/apk/release/demo-release-unsigned.apk build/staging/
           cp -R demo/shared/build/bin/iosSimulatorArm64/releaseFramework/IqujiUiDemo.framework build/staging/
           xcrun strip -S build/staging/IqujiUiDemo.framework/IqujiUiDemo
-          cp LICENSE COPYING build/staging/
+          cp LICENSE build/staging/
           python3 .github/scripts/public_tree.py --directory build/staging
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

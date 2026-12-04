@@ -72,4 +72,4 @@ Published tags and package versions are immutable. Retrying a release verifies e
 
 ## Security and licensing
 
-Report vulnerabilities privately using [SECURITY.md](SECURITY.md). Contributions are distributed under the project's [LGPL-3.0-or-later license](LICENSE). Include the provenance and license of any new dependency or bundled resource in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), with a matching Chinese explanation.
+Report vulnerabilities privately using [SECURITY.md](SECURITY.md). Contributions are distributed under the project's [MPL-2.0 license](LICENSE). Include the provenance and license of any new dependency or bundled resource in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), with a matching Chinese explanation.

@@ -65,7 +65,7 @@ def sign(staging, output, context):
                 info.compress_type = ZIP_DEFLATED
                 package.writestr(info, path.read_bytes())
         package.writestr(ZipInfo("README.txt", (1980, 1, 1, 0, 0, 0)), "iOS Simulator arm64 framework, iOS 16+. Add it to an iOS host project and present MainViewControllerKt.MainViewController(). This archive is not an installable iOS app.\n")
-        for license_name in ("LICENSE", "COPYING"):
+        for license_name in ("LICENSE",):
             package.writestr(ZipInfo(license_name, (1980, 1, 1, 0, 0, 0)), (staging / license_name).read_bytes())
     manifest = {**context, "files": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                    for path in sorted(output.iterdir()) if path.name != "central.zip"}}

@@ -39,7 +39,7 @@ subprojects {
             isPreserveFileTimestamps = false
             isReproducibleFileOrder = true
             into(licenseDirectory) {
-                from(rootProject.file("COPYING"), rootProject.file("LICENSE"))
+                from(rootProject.file("LICENSE"))
             }
         }
         extensions.configure<PublishingExtension> {
@@ -81,8 +81,8 @@ subprojects {
                     }
                     licenses {
                         license {
-                            name.set("LGPL-3.0-or-later")
-                            url.set("https://www.gnu.org/licenses/lgpl-3.0.html")
+                            name.set("MPL-2.0")
+                            url.set("https://www.mozilla.org/MPL/2.0/")
                         }
                     }
                 }

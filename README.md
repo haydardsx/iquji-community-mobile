@@ -85,4 +85,4 @@ Read [Contributing](CONTRIBUTING.md) for pull requests, required checks, and the
 
 ## License
 
-IQuji Community Mobile is licensed under [LGPL-3.0-or-later](LICENSE), with the accompanying [GPL-3.0 text](COPYING). Review the [third-party notices](THIRD_PARTY_NOTICES.md) for bundled tools and fonts. Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
+IQuji Community Mobile source files are licensed under [MPL-2.0](LICENSE), except for third-party materials with their own notices. Review the [third-party notices](THIRD_PARTY_NOTICES.md) for bundled tools and fonts. Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
