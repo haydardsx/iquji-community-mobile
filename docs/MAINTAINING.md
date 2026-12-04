@@ -49,4 +49,6 @@ Android `versionCode` is `major × 1,000,000 + minor × 1,000 + patch`; minor an
 
 Rerun failed jobs to resume. A manual **Release** run accepts a previously merged main SHA. Recovery reuses the original signed artifact and records its manifest in the draft release. Existing tags, Maven coordinates, and release assets are never overwritten. Original signed build artifacts are retained for 90 days; retain an archival copy until publication is complete. Completed releases can recover demo assets from GitHub Releases.
 
+If the signing job must run again, select **Re-run all jobs** to refresh the recovery snapshot. The trusted context job reads draft release state and binds the snapshot to the workflow run and attempt. The signing job keeps read-only repository access and rejects a snapshot from an earlier attempt. Failed Central or demo jobs can resume without rerunning successful signing.
+
 An interrupted Central upload can have an unknown outcome. Inspect the deployment named for the version and commit in Central Portal before retrying; reconcile its deployment UUID in the draft state rather than uploading again. A failed Central validation requires diagnosing the report. A version already published to Central cannot be replaced. An older release retry does not replace the latest documentation site.

@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 import stat
 import subprocess
 from zipfile import ZipFile
-from release_state import context_matches, ensure_release, github, pages, read_state, save_state
+from release_state import context_matches, ensure_release, github, pages, read_state, recovery_run, save_state
 
 
 def validate_manifest(directory, context, expected):
@@ -20,13 +20,36 @@ def validate_manifest(directory, context, expected):
             raise ValueError("Restored release checksum differs")
 
 
-def restore(repository, context, output):
-    matches = [release for release in pages(f"repos/{repository}/releases")
-               if release["tag_name"] == "v" + context["version"]]
-    if not matches:
-        return False
-    release = matches[0]
-    state = read_state(release.get("body") or "")
+def snapshot_state(snapshot, repository, context):
+    if (not isinstance(snapshot, dict) or snapshot.get("repository") != repository
+            or snapshot.get("context") != context or "release" not in snapshot):
+        raise ValueError("Release recovery snapshot has a different context")
+    for field, current in recovery_run().items():
+        if current is not None and snapshot.get(field) != current:
+            raise ValueError("Release recovery snapshot is stale; rerun all jobs to refresh the context")
+    release = snapshot["release"]
+    if release is None:
+        return None
+    if (not isinstance(release, dict) or release.get("tag_name") != "v" + context["version"]
+            or not isinstance(release.get("state"), dict)
+            or not context_matches(release["state"], context)):
+        raise ValueError("Release recovery snapshot has a different version or source commit")
+    return release["state"]
+
+
+def restore(repository, context, output, release_snapshot=None):
+    if release_snapshot is not None:
+        state = snapshot_state(release_snapshot, repository, context)
+        if state is None:
+            return False
+    else:
+        matches = [release for release in pages(f"repos/{repository}/releases")
+                   if release["tag_name"] == "v" + context["version"]]
+        if not matches:
+            return False
+        if len(matches) > 1:
+            raise ValueError("Duplicate release tag")
+        state = read_state(matches[0].get("body") or "")
     if not context_matches(state, context):
         raise ValueError("Existing version belongs to another commit")
     complete = state.get("release_complete") or state.get("demo_complete")
@@ -78,12 +101,18 @@ if __name__ == "__main__":
     parser.add_argument("context", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--artifact-id")
+    parser.add_argument("--release-snapshot", type=Path)
     args = parser.parse_args()
     context = json.loads(args.context.read_text())
     if args.operation == "record":
         record(os.environ["GITHUB_REPOSITORY"], context, args.directory, args.artifact_id)
     else:
-        restored = restore(os.environ["GITHUB_REPOSITORY"], context, args.directory)
+        snapshot = None
+        if args.release_snapshot:
+            snapshot = json.loads(args.release_snapshot.read_text())
+            if not isinstance(snapshot, dict):
+                raise ValueError("Expected a release recovery snapshot object")
+        restored = restore(os.environ["GITHUB_REPOSITORY"], context, args.directory, snapshot)
         if file := os.environ.get("GITHUB_OUTPUT"):
             with open(file, "a") as output:
                 output.write(f"restored={'true' if restored else 'false'}\n")
