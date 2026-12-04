@@ -14,6 +14,8 @@ local.properties
 /.build/
 /.swiftpm/
 /site/docs/public/showcase/
+/site/docs/en/changelog.md
+/site/docs/zh/changelog.md
 **/.env
 **/.env.*
 **/*.keystore

@@ -46,6 +46,92 @@ def version_code(version):
     return major * 1_000_000 + minor * 1_000 + patch
 
 
+def context_matches(state, context):
+    # 旧发行没有独立 demo 决策，按原先必发 demo 的行为兼容。
+    return all(state.get(key, True if key == "demo_required" else None) == value
+               for key, value in context.items())
+
+
+def changelog_section(root, filename, version):
+    content = (root / filename).read_text()
+    heading = re.search(r"^## \[?" + re.escape(version) + r"\]?(?:[ \t]+-.*)?[ \t]*$", content, re.M)
+    if not heading:
+        raise ValueError(f"{filename} must describe release {version}")
+    following = content[heading.end():]
+    section = re.split(r"^## ", following, maxsplit=1, flags=re.M)[0].strip()
+    if not section:
+        raise ValueError(f"{filename} has empty release notes")
+    return section
+
+
+def demo_runtime_path(path):
+    parts = Path(path).parts
+    if path.startswith(("demo/", "modules/")):
+        if "src" in parts and parts.index("src") + 1 < len(parts):
+            source_index = parts.index("src") + 1
+            source_set = parts[source_index].lower()
+            if source_set.startswith("test") or source_set.endswith("test"):
+                return False
+            if {"resources", "res", "assets"}.intersection(parts[source_index + 1:]):
+                return True
+        if "docs" in parts:
+            return False
+        return Path(path).suffix not in (".md", ".mdx")
+    if Path(path).suffix in (".md", ".mdx"):
+        return False
+    return (path in {"build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
+                     "LICENSE", "scripts/sign_release.py"}
+            or path.startswith(("buildSrc/", "build-logic/", "gradle/", "licenses/")))
+
+
+def demo_changed(root, baseline, sha):
+    paths = subprocess.check_output(["git", "-C", str(root), "diff", "--no-renames", "--name-only", "-z", baseline, sha],
+                                    text=True).split("\0")
+    for path in paths:
+        if not demo_runtime_path(path):
+            continue
+        if path == "gradle/libs.versions.toml":
+            catalogs = []
+            for commit in (baseline, sha):
+                result = subprocess.run(["git", "-C", str(root), "show", f"{commit}:{path}"],
+                                        text=True, capture_output=True)
+                if result.returncode:
+                    return True
+                catalog = tomllib.loads(result.stdout)
+                catalog.get("versions", {}).pop("mobile", None)
+                catalogs.append(catalog)
+            if catalogs[0] == catalogs[1]:
+                continue
+        return True
+    return False
+
+
+def demo_baseline(releases, root, sha):
+    candidates = []
+    for release in releases:
+        if release.get("draft") or release.get("prerelease"):
+            continue
+        try:
+            state = read_state(release.get("body") or "")
+        except (ValueError, KeyError):
+            continue
+        if not isinstance(state, dict):
+            continue
+        commit = state.get("commit", "")
+        if (not state.get("demo_complete") or not state.get("demo_required", True)
+                or state.get("central_phase") != "published"
+                or release.get("tag_name") != "v" + state.get("version", "")
+                or not re.fullmatch(r"[0-9a-f]{40}", commit) or commit == sha):
+            continue
+        if subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, sha],
+                          capture_output=True).returncode:
+            continue
+        distance = int(subprocess.check_output(["git", "-C", str(root), "rev-list", "--count", f"{commit}..{sha}"],
+                                               text=True))
+        candidates.append((distance, commit))
+    return min(candidates)[1] if candidates else None
+
+
 def release_context(repository, sha, root):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("Expected an exact main commit")
@@ -62,25 +148,66 @@ def release_context(repository, sha, root):
     if not matches:
         return None
     # rebase 合并时旧版本分支 SHA 不等于 main SHA，必须以合并事实为准。
-    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "origin/main"], capture_output=True).returncode:
+    if subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", sha, "origin/main"], capture_output=True).returncode:
         raise ValueError("Release commit is not reachable from main")
     number = matches[0]["number"]
-    return {"version": version, "commit": sha, "pull_request": number, "version_code": version_code(version)}
+    context = {"version": version, "commit": sha, "pull_request": number, "version_code": version_code(version)}
+    releases = list(pages(f"repos/{repository}/releases"))
+    current = [release for release in releases if release["tag_name"] == "v" + version]
+    if len(current) > 1:
+        raise ValueError("Duplicate release tag")
+    if current:
+        state = read_state(current[0].get("body") or "")
+        if not context_matches(state, context):
+            raise ValueError("Version already belongs to another source commit")
+        # 重试复用首次决定，后续发行不会改变该版本的 demo 基线或说明。
+        return {**context, **{key: state[key] for key in (
+            "demo_required", "demo_baseline", "demo_release_tag", "release_notes_en", "release_notes_zh") if key in state}}
+    baseline = demo_baseline(releases, root, sha)
+    demo_tag = None
+    for release in releases if baseline else []:
+        try:
+            state = read_state(release.get("body") or "")
+        except ValueError:
+            continue
+        if (state.get("commit") == baseline and state.get("demo_complete")
+                and release.get("tag_name") == "v" + state.get("version", "")):
+            demo_tag = release["tag_name"]
+            break
+    return {**context, "demo_required": version == "0.2.1" or baseline is None or demo_changed(root, baseline, sha),
+            "demo_baseline": baseline, "demo_release_tag": demo_tag,
+            "release_notes_en": changelog_section(root, "CHANGELOG.md", version),
+            "release_notes_zh": changelog_section(root, "CHANGELOG.zh-CN.md", version)}
 
 
 def read_state(body):
-    if PREFIX not in body:
+    body = body.rstrip()
+    if PREFIX not in body or not body.endswith(SUFFIX):
         raise ValueError("Existing release has no recoverable state")
-    return json.loads(body.split(PREFIX, 1)[1].split(SUFFIX, 1)[0])
+    # 发行说明可能包含状态格式示例；只有末尾的完整状态块具有权威性。
+    state = json.loads(body.rsplit(PREFIX, 1)[1][:-len(SUFFIX)])
+    if not isinstance(state, dict):
+        raise ValueError("Existing release has invalid recoverable state")
+    return state
 
 
 def state_body(state):
     version = state["version"]
+    notes = ""
+    if state.get("release_notes_en") and state.get("release_notes_zh"):
+        notes = f"## English\n\n{state['release_notes_en']}\n\n## 简体中文\n\n{state['release_notes_zh']}\n\n"
+    downloads = ("Downloads include an Android demo APK and an iOS Simulator arm64 framework.\n\n"
+                 if state.get("demo_required", True) else
+                 "This release updates the libraries without new demo downloads. Use the most recent release with demo assets.\n\n"
+                 "本次发行更新组件库，不新增 demo 下载；请使用最近一次包含 demo 附件的发行。\n\n")
+    if not state.get("demo_required", True) and state.get("demo_release_tag"):
+        downloads += (f"[Demo downloads / demo 下载]"
+                      f"(https://github.com/haydardsx/iquji-community-mobile/releases/tag/{state['demo_release_tag']})\n\n")
     return (f"IQuji Community Mobile {version}\n\n"
             f"Source commit: `{state['commit']}`.\n\n"
             f"[English release notes](https://github.com/haydardsx/iquji-community-mobile/blob/v{version}/CHANGELOG.md) · "
             f"[简体中文](https://github.com/haydardsx/iquji-community-mobile/blob/v{version}/CHANGELOG.zh-CN.md)\n\n"
-            "Downloads include an Android demo APK and an iOS Simulator arm64 framework.\n\n"
+            + notes + downloads
             + PREFIX + json.dumps(state, sort_keys=True) + SUFFIX)
 
 
@@ -92,7 +219,7 @@ def ensure_release(repository, context):
     if matches:
         release = matches[0]
         state = read_state(release.get("body") or "")
-        if any(state.get(key) != value for key, value in context.items()):
+        if not context_matches(state, context):
             raise ValueError("Version already belongs to another source commit")
         return release, state
     state = {**context, "central_phase": "ready", "demo_complete": False}
@@ -117,6 +244,8 @@ if __name__ == "__main__":
     if path := os.environ.get("GITHUB_OUTPUT"):
         with open(path, "a") as output:
             output.write(f"eligible={'true' if context else 'false'}\n")
-            for key, value in (context or {}).items():
-                output.write(f"{key}={value}\n")
+            for key in ("version", "commit", "version_code", "demo_required"):
+                if context and key in context:
+                    value = context[key]
+                    output.write(f"{key}={str(value).lower() if isinstance(value, bool) else value}\n")
     print(json.dumps(context or {"eligible": False}))

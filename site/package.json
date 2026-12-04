@@ -4,7 +4,9 @@
   "license": "MPL-2.0",
   "type": "module",
   "scripts": {
+    "predev": "python3 changelog.py",
     "dev": "rspress dev",
+    "prebuild": "python3 changelog.py",
     "build": "rspress build",
     "preview": "rspress preview",
     "check": "python3 check.py"
