@@ -29,12 +29,13 @@ def validate_merge(pr, repository, sha):
 def attested_base(api, pr, bot_login):
     statuses = list(api.pages(f"commits/{pr['head']['sha']}/statuses"))
     candidate = next((item for item in statuses if item["context"] == CONTEXTS[0]), {})
-    match = re.fullmatch(rf"PR #{int(pr['number'])} base ([0-9a-f]{{40}})",
+    match = re.fullmatch(rf"PR #{int(pr['number'])} base ([0-9a-f]{{40}}) route [0-9a-f]{{64}}",
                          candidate.get("description", ""))
     if not match:
         raise ValueError("Missing documentation baseline attestation")
     base = match[1]
-    state = {"number": str(pr["number"]), "base": base}
+    state = {"number": str(pr["number"]), "base": base,
+             "source": pr["head"]["ref"], "target": "main", "lane": "docs"}
     verified_statuses(statuses, state, bot_login,
                       lambda run: api.repo("GET", f"actions/runs/{run}"), api.repository, base)
     return base
