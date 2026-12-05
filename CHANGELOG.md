@@ -8,7 +8,7 @@ All notable changes are recorded here. Versions follow [Semantic Versioning](htt
 
 No unreleased changes.
 
-## [0.2.1]
+## [0.2.1] - 2026-12-05
 
 ### Added
 
