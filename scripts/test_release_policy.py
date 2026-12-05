@@ -160,6 +160,14 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "another source"):
             self.context(self.base, [{**release, "body": state_body(state)}])
 
+    def test_untagged_retry_keeps_original_decision_and_notes(self):
+        context = self.context(self.base)
+        context.update(demo_required=False, demo_baseline="b" * 40, release_notes_en="Original release notes")
+        state = {**context, "central_phase": "deployed", "demo_complete": False}
+        release = {"tag_name": "untagged-example", "name": "v1.2.3", "draft": True, "body": state_body(state)}
+        with patch("release_state.demo_changed", side_effect=AssertionError("must not recompute")):
+            self.assertEqual(self.context(self.base, [release]), context)
+
     def test_exact_version_notes_exclude_unreleased_and_other_versions(self):
         self.write("CHANGELOG.md", "## [Unreleased]\n\nPending\n\n## [1.2.3] - 2026-01-01\n\n### Fixed\n\n- Fix example.\n\n## [1.2.2]\n\nOlder\n")
         notes = changelog_section(self.root, "CHANGELOG.md", "1.2.3")

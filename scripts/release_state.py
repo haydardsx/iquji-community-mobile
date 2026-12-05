@@ -156,9 +156,7 @@ def release_context(repository, sha, root):
     number = matches[0]["number"]
     context = {"version": version, "commit": sha, "pull_request": number, "version_code": version_code(version)}
     releases = list(pages(f"repos/{repository}/releases"))
-    current = [release for release in releases if release["tag_name"] == "v" + version]
-    if len(current) > 1:
-        raise ValueError("Duplicate release tag")
+    current = matching_releases(releases, version)
     if current:
         state = read_state(current[0].get("body") or "")
         if not context_matches(state, context):
@@ -214,16 +212,47 @@ def state_body(state):
             + PREFIX + json.dumps(state, sort_keys=True) + SUFFIX)
 
 
+def matching_releases(releases, version):
+    tag = "v" + version
+    matches = []
+    for release in releases:
+        observed_tag = release.get("tag_name", "")
+        if observed_tag == tag:
+            matches.append(release)
+            continue
+        named = release.get("name") == tag
+        untagged = release.get("draft") and observed_tag.startswith("untagged-")
+        if named and not untagged:
+            raise ValueError("Release name is already bound to another tag")
+        if not untagged:
+            continue
+        try:
+            state = read_state(release.get("body") or "")
+        except ValueError:
+            if named:
+                raise
+            continue
+        reserved = state.get("version") == version
+        if named or reserved:
+            if not (named and reserved):
+                raise ValueError("Untagged release name and reserved version differ")
+            matches.append(release)
+    if len(matches) > 1:
+        raise ValueError("Duplicate release reservations; reconcile the original state before retrying")
+    return matches
+
+
 def ensure_release(repository, context):
     tag = "v" + context["version"]
-    matches = [release for release in pages(f"repos/{repository}/releases") if release["tag_name"] == tag]
-    if len(matches) > 1:
-        raise ValueError("Duplicate release tag")
+    matches = matching_releases(pages(f"repos/{repository}/releases"), context["version"])
     if matches:
         release = matches[0]
         state = read_state(release.get("body") or "")
         if not context_matches(state, context):
             raise ValueError("Version already belongs to another source commit")
+        if release["tag_name"] != tag:
+            # 名称、版本与完整上下文均匹配后，只修复原草稿，不创建新发行或重传 Central。
+            release = save_state(repository, release, state)
         return release, state
     state = {**context, "central_phase": "ready", "demo_complete": False}
     release = github(f"repos/{repository}/releases", "POST", {
@@ -243,23 +272,30 @@ def recovery_run():
 
 def recovery_snapshot(repository, context):
     # 只有可信前置作业可读取草稿；快照仅承载恢复所需的公开发行状态。
-    matches = [release for release in pages(f"repos/{repository}/releases")
-               if release["tag_name"] == "v" + context["version"]]
-    if len(matches) > 1:
-        raise ValueError("Duplicate release tag")
+    matches = matching_releases(pages(f"repos/{repository}/releases"), context["version"])
     release = None
     if matches:
         existing = matches[0]
         state = read_state(existing.get("body") or "")
         if not context_matches(state, context):
             raise ValueError("Version already belongs to another source commit")
-        release = {"tag_name": existing["tag_name"], "state": state}
+        # 快照保存由已核验上下文确定的稳定标签；签名恢复不需要修改草稿。
+        release = {"tag_name": "v" + context["version"], "state": state}
     return {"repository": repository, "context": context, "release": release, **recovery_run()}
 
 
 def save_state(repository, release, state, complete=False):
-    github(f"repos/{repository}/releases/{release['id']}", "PATCH",
-           {"body": state_body(state), "draft": bool(release.get("draft", True)) and not complete})
+    tag = "v" + state["version"]
+    draft = bool(release.get("draft", True)) and not complete
+    updated = github(f"repos/{repository}/releases/{release['id']}", "PATCH", {
+        "tag_name": tag, "target_commitish": state["commit"], "name": tag,
+        "body": state_body(state), "draft": draft,
+    })
+    if (updated.get("id") != release["id"] or updated.get("tag_name") != tag
+            or updated.get("name") != tag or updated.get("draft") != draft
+            or read_state(updated.get("body") or "") != state):
+        raise ValueError("GitHub did not preserve the exact release identity and state")
+    return updated
 
 
 if __name__ == "__main__":

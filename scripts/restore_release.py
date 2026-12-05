@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 import stat
 import subprocess
 from zipfile import ZipFile
-from release_state import context_matches, ensure_release, github, pages, read_state, recovery_run, save_state
+from release_state import context_matches, ensure_release, github, matching_releases, pages, read_state, recovery_run, save_state
 
 
 def validate_manifest(directory, context, expected):
@@ -43,12 +43,9 @@ def restore(repository, context, output, release_snapshot=None):
         if state is None:
             return False
     else:
-        matches = [release for release in pages(f"repos/{repository}/releases")
-                   if release["tag_name"] == "v" + context["version"]]
+        matches = matching_releases(pages(f"repos/{repository}/releases"), context["version"])
         if not matches:
             return False
-        if len(matches) > 1:
-            raise ValueError("Duplicate release tag")
         state = read_state(matches[0].get("body") or "")
     if not context_matches(state, context):
         raise ValueError("Existing version belongs to another commit")
