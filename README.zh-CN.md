@@ -68,7 +68,70 @@ demo 或运行时依赖发生变化时才发布新的 demo 下载。其他库版
 ./gradlew :demo:shared:linkDebugFrameworkIosSimulatorArm64
 ```
 
-iOS 侧将 `IqujiUiDemo.framework` 加入模拟器宿主应用的 framework 搜索路径并链接，再从 Swift 展示 `MainViewControllerKt.MainViewController()`。该静态 framework 需要 Compose Multiplatform iOS 应用对应的资源与链接配置，参见 [Compose Multiplatform iOS 接入指南](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-swiftui-integration.html)。
+### 运行 iOS Simulator demo
+
+使用 Apple silicon Mac 上的 arm64 iOS 模拟器，宿主 target 最低设为 iOS 16。下载项是模拟器静态 framework，不能在实体 iPhone 上运行。
+
+1. 从同一个发行下载 framework 压缩包和 `SHA256SUMS`，核对压缩包校验和后解压。
+2. 将 `IqujiUiDemo.framework` 加入宿主 target 的 **Frameworks, Libraries, and Embedded Content**，选择 **Do Not Embed**，并将它的父目录加入 **Framework Search Paths**。
+3. 在宿主 target 的 `Info.plist` 中配置以下条目。若使用自动生成的 plist，则在 **Target → Info → Custom iOS Target Properties** 中添加同名配置。`CADisableMinimumFrameDurationOnPhone` 必须是值为 `YES` 的 Boolean；Compose 会在视图控制器启动时检查它。场景配置须与下方 Swift 类名保持一致。
+
+```xml
+<key>CADisableMinimumFrameDurationOnPhone</key>
+<true/>
+<key>UIApplicationSceneManifest</key>
+<dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+        <key>UIWindowSceneSessionRoleApplication</key>
+        <array>
+            <dict>
+                <key>UISceneConfigurationName</key>
+                <string>Demo</string>
+                <key>UISceneDelegateClassName</key>
+                <string>$(PRODUCT_MODULE_NAME).DemoScene</string>
+            </dict>
+        </array>
+    </dict>
+</dict>
+```
+
+如果宿主模板使用 storyboard，请清空 **Main Interface**，并从场景配置中移除 **Storyboard Name**（`UISceneStoryboardFile`）。将应用场景清单替换为上面的配置，避免 UIKit 另行创建 storyboard 窗口。
+
+以下是完整的最小 UIKit 应用与场景委托。应用只能保留一个 `@main` 入口；使用完整示例时，替换宿主模板原有的应用与场景委托。
+
+```swift
+import UIKit
+import IqujiUiDemo
+
+@main
+final class DemoHost: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Demo", sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = DemoScene.self
+        return configuration
+    }
+}
+
+final class DemoScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let hostWindow = UIWindow(windowScene: windowScene)
+        hostWindow.rootViewController = MainViewControllerKt.MainViewController()
+        hostWindow.makeKeyAndVisible()
+        window = hostWindow
+    }
+}
+```
+
+选择 arm64 iOS 模拟器并运行宿主，即可打开组件目录。已有 UIKit 或 SwiftUI 应用可以在自己的生命周期中展示 `MainViewControllerKt.MainViewController()`，同样需要上述必需的 plist 配置。其他宿主接入方式见 [Compose Multiplatform iOS 接入指南](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-swiftui-integration.html)。
 
 ## 开发
 
