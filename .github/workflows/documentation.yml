@@ -71,7 +71,7 @@ jobs:
           DOCS_BASE_SHA: ${{ needs.context.outputs.base }}
         run: bash "$TRUSTED_CHECKS_ROOT/scripts/docs-ci.sh"
       - name: Package verified Pages output
-        run: tar --dereference --hard-dereference -cvf "$RUNNER_TEMP/artifact.tar" -C source/site/dist .
+        run: python3 .trusted/scripts/package_pages.py source/site/dist "$RUNNER_TEMP/artifact.tar"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: github-pages
