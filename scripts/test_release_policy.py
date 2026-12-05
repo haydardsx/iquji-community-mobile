@@ -112,6 +112,16 @@ class ReleasePolicyTests(unittest.TestCase):
         sha = self.commit()
         self.assertTrue(self.context(sha, [self.release(self.base)], "0.2.1")["demo_required"])
 
+    def test_prepublic_versions_are_rejected_before_release_recovery(self):
+        for version in ("0.0.1", "0.1.999", "0.2.0"):
+            with self.subTest(version=version):
+                self.write("gradle/libs.versions.toml", f'[versions]\nmobile = "{version}"\n')
+                with patch("release_state.pages") as lists, patch("release_state.github") as api:
+                    with self.assertRaisesRegex(ValueError, "first public release 0.2.1"):
+                        release_context(self.repository, self.base, self.root)
+                lists.assert_not_called()
+                api.assert_not_called()
+
     def test_version_only_release_publishes_library_without_demo(self):
         self.write("gradle/libs.versions.toml", '[versions]\nmobile = "1.2.3"\nkotlin = "2.0.0"\n# formatting\n')
         sha = self.commit()
