@@ -68,7 +68,70 @@ Build the Android demo or iOS Simulator framework from the repository root:
 ./gradlew :demo:shared:linkDebugFrameworkIosSimulatorArm64
 ```
 
-For iOS, add `IqujiUiDemo.framework` to a simulator host application's framework search path, link it, then present `MainViewControllerKt.MainViewController()` from Swift. The static framework requires the resources and linker settings of a Compose Multiplatform iOS application. See the [Compose Multiplatform iOS integration guide](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-swiftui-integration.html).
+### Run the iOS Simulator demo
+
+Use an arm64 iOS Simulator on an Apple silicon Mac, with an iOS 16 or later host target. The download is a static framework for the simulator; it cannot run on a physical iPhone.
+
+1. Download the framework archive and `SHA256SUMS` from the same release, verify the archive checksum, and extract it.
+2. Add `IqujiUiDemo.framework` to the host target's **Frameworks, Libraries, and Embedded Content** and select **Do Not Embed**. Add its parent directory to **Framework Search Paths**.
+3. Set the following entries in the host target's `Info.plist`. With a generated plist, add the same values in **Target → Info → Custom iOS Target Properties**. `CADisableMinimumFrameDurationOnPhone` must be a Boolean set to `YES`: Compose checks this setting when its view controller starts. Keep the scene configuration synchronized with the Swift classes below.
+
+```xml
+<key>CADisableMinimumFrameDurationOnPhone</key>
+<true/>
+<key>UIApplicationSceneManifest</key>
+<dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+        <key>UIWindowSceneSessionRoleApplication</key>
+        <array>
+            <dict>
+                <key>UISceneConfigurationName</key>
+                <string>Demo</string>
+                <key>UISceneDelegateClassName</key>
+                <string>$(PRODUCT_MODULE_NAME).DemoScene</string>
+            </dict>
+        </array>
+    </dict>
+</dict>
+```
+
+If the host template uses a storyboard, clear **Main Interface** and remove its **Storyboard Name** (`UISceneStoryboardFile`) from the scene configuration. Replace the application scene manifest with the one above so UIKit does not create a competing storyboard window.
+
+Use this minimal UIKit application and scene delegate. Keep only one `@main` application entry point; replace the host template's existing app and scene delegates when using this complete example.
+
+```swift
+import UIKit
+import IqujiUiDemo
+
+@main
+final class DemoHost: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Demo", sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = DemoScene.self
+        return configuration
+    }
+}
+
+final class DemoScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let hostWindow = UIWindow(windowScene: windowScene)
+        hostWindow.rootViewController = MainViewControllerKt.MainViewController()
+        hostWindow.makeKeyAndVisible()
+        window = hostWindow
+    }
+}
+```
+
+Select an arm64 iOS Simulator and run the host to open the component catalogue. An existing UIKit or SwiftUI application can present `MainViewControllerKt.MainViewController()` using its own lifecycle, with the same required plist setting. See the [Compose Multiplatform iOS integration guide](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-swiftui-integration.html) for other host patterns.
 
 ## Development
 
