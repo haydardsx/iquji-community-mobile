@@ -59,7 +59,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_published_release_never_returns_to_draft(self):
         state = {**self.context, "central_phase": "published", "demo_complete": True}
-        with patch("release_state.github") as api:
+        with patch("release_state.github", side_effect=lambda route, method, data: {"id": 17, **data}) as api:
             save_state(self.repository, {"id": 17, "draft": False}, state)
         self.assertFalse(api.call_args.args[2]["draft"])
 
