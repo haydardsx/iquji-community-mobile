@@ -1,5 +1,5 @@
 [versions]
-mobile = "0.2.0"
+mobile = "0.2.1"
 ios-minSdk = "16.0"
 agp = "9.5.3"
 kotlin = "2.4.21"

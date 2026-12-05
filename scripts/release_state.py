@@ -138,6 +138,9 @@ def release_context(repository, sha, root):
     version = tomllib.loads((root / "gradle/libs.versions.toml").read_text())["versions"]["mobile"]
     if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", version):
         raise ValueError("Expected a stable release version")
+    # 公开发行的最小版本为 0.2.1，恢复入口遵守相同边界。
+    if tuple(map(int, version.split("."))) < (0, 2, 1):
+        raise ValueError("Versions before the first public release 0.2.1 cannot be published")
     matches = []
     for summary in pages(f"repos/{repository}/commits/{sha}/pulls"):
         pr = github(f"repos/{repository}/pulls/{summary['number']}")
