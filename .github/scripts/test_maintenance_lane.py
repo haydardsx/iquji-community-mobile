@@ -11,7 +11,7 @@ class MaintenancePolicyTests(unittest.TestCase):
     def test_tests_ci_and_repository_configuration_run_full_maintenance_checks(self):
         paths = (".github/workflows/release.yml", ".github/scripts/gate.py", ".githooks/commit-msg",
                  "scripts/ci.sh", "scripts/test_release.py", ".editorconfig", ".gitignore", "AGENTS.md",
-                 "repositories.json", "modules/ui/core/src/commonTest/kotlin/ExampleTest.kt",
+                 "modules/ui/core/src/commonTest/kotlin/ExampleTest.kt",
                  "demo/shared/src/iosSimulatorArm64Test/kotlin/ExampleTest.kt")
         for path in paths:
             with self.subTest(path=path):
@@ -22,6 +22,17 @@ class MaintenancePolicyTests(unittest.TestCase):
                 self.assertTrue(may_delete(dict(pull(), merged=True), REPO, HEAD, files(path)))
         self.assertEqual(standalone_lane(files("README.md")), "docs")
         self.assertEqual(standalone_lane(files("README.md", "scripts/test_release.py")), "maintenance")
+
+    def test_retired_manifest_can_only_be_removed(self):
+        old = "repositories.json"
+        removed = {"filename": old, "status": "removed"}
+        state = snapshot(pull("ci/maintenance"), REPO, files=[removed, *files("CONTRIBUTING.md")])
+        self.assertEqual(state["lane"], "maintenance")
+        self.assertTrue(state["policy"])
+        for change in (dict(removed, status="added"), dict(removed, status="modified"),
+                       dict(removed, status="renamed", previous_filename="README.md"),
+                       dict(removed, status="renamed", previous_filename=old, filename="README.md")):
+            self.assertFalse(maintenance_only([change]))
 
     def test_runtime_dependencies_and_licenses_still_require_version_branch(self):
         for path in ("modules/ui/core/src/commonMain/kotlin/Example.kt", "demo/src/main/AndroidManifest.xml",

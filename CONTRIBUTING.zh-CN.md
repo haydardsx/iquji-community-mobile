@@ -38,6 +38,8 @@ git config --local core.hooksPath .githooks
 
 开发工具链使用 JDK 25 和 Node.js 26。按照 `gradle/libs.versions.toml` 安装 Android SDK。iOS 编译与模拟器测试需要 macOS、Xcode 和匹配的 iOS SDK。
 
+提交前运行 `bash scripts/preflight.sh`，检查暂存文件中的空白符问题和不适合公开的内容。合并门禁仍会检查完整历史。
+
 在仓库根目录执行：
 
 ```sh
@@ -82,6 +84,6 @@ Demo 是否发布独立判断。首次发行包含签名 Android APK 与 iOS Sim
 
 ## 非发版维护通道
 
-测试、CI 和仓库配置可从 `main` 创建用途分支，直接向 `main` 提 PR。允许范围为 `.github/**`、`.githooks/**`、`scripts/` 直属的验证与发行编排 `.py`/`.sh` 文件、`.editorconfig`、`.gitattributes`、`.gitignore`、双语 `AGENTS`、`repositories.json`，以及 `modules/ui/` 与 `demo/` 下已有命名的 Android、iOS、KMP 测试源集。实际 diff、重命名两端和每次提交都必须符合范围，不能靠分支名称放行。
+测试、CI 和仓库配置可从 `main` 创建用途分支，直接向 `main` 提 PR。允许范围为 `.github/**`、`.githooks/**`、`scripts/` 直属的验证与发行编排 `.py`/`.sh` 文件、`.editorconfig`、`.gitattributes`、`.gitignore`、双语 `AGENTS`，以及 `modules/ui/` 与 `demo/` 下已有命名的 Android、iOS、KMP 测试源集。实际 diff、重命名两端和每次提交都必须符合范围，不能靠分支名称放行。
 
 维护通道执行完整平台与制品验证；自动化和仓库策略修改还需维护者审阅。混合文档与维护修改执行完整检查。运行时代码、共享 Gradle 构建配置、运行时依赖版本目录与许可证仍须进入版本分支。维护合入不会发 Maven 或 demo 制品；包含文档或 Pages 改动时独立部署站点。
