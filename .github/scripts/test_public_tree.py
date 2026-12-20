@@ -1,7 +1,9 @@
 """验证公开树扫描器的二进制误报与文件系统边界。"""
 from io import BytesIO
 from pathlib import Path
+import os
 import stat
+import subprocess
 import struct
 import tempfile
 import unittest
@@ -11,6 +13,35 @@ import public_tree
 
 
 class PublicTree(unittest.TestCase):
+    def test_staged_scan_uses_the_index_and_history_keeps_removed_blobs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            old = Path.cwd()
+            os.chdir(temporary)
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=IQuji Community",
+                                "-c", "user.email=community@iqu.lol", *args], check=True)
+            try:
+                git("init", "-q")
+                git("commit", "--allow-empty", "-qm", "test(mobile): initialize sample")
+                sample = Path("sample.txt")
+                sample.write_bytes(b"person" + b"@private.invalid")
+                git("add", ".")
+                sample.write_bytes(b"example")
+                with self.assertRaisesRegex(ValueError, "contact"):
+                    public_tree.check_staged()
+                git("commit", "-qm", "test(mobile): add sample")
+                git("add", ".")
+                public_tree.check_staged()
+                git("commit", "-qm", "test(mobile): update sample")
+                with self.assertRaisesRegex(ValueError, "contact"):
+                    public_tree.check_history("HEAD")
+                Path("linked").symlink_to(sample)
+                git("add", ".")
+                with self.assertRaisesRegex(ValueError, "symbolic link"):
+                    public_tree.check_staged()
+            finally:
+                os.chdir(old)
+
     def test_native_kotlin_symbols_do_not_hide_contacts(self):
         symbol = b"!<arch>\nmeasure" + b"@androidx.compose.ui.layout.MeasureScope(kotlin.collections.List)"
         public_tree.inspect(symbol, "Demo")

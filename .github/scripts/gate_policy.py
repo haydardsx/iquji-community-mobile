@@ -55,8 +55,8 @@ def docs_only(files):
 
 REPOSITORY_FILES = frozenset({
     ".editorconfig", ".gitattributes", ".gitignore", "AGENTS.md", "AGENTS.zh-CN.md",
-    "repositories.json",
 })
+RETIRED_MANIFEST = "repositories.json"
 TEST_SOURCE_SETS = frozenset({
     "commonTest", "androidHostTest", "androidUnitTest", "androidInstrumentedTest",
     "androidDeviceTest", "iosTest", "iosArm64Test", "iosSimulatorArm64Test", "test",
@@ -87,7 +87,15 @@ def maintenance_path(path):
 
 
 def maintenance_only(files):
-    return paths_only(files, maintenance_path)
+    # 部署流程会在合并后复核同一差异。只允许清除旧清单，不能恢复、修改或改名。
+    if not files:
+        return False
+    return all(
+        (item.get("filename") == RETIRED_MANIFEST and item.get("status") == "removed"
+         and "previous_filename" not in item)
+        or paths_only([item], maintenance_path)
+        for item in files
+    )
 
 
 def standalone_lane(files):
@@ -178,7 +186,8 @@ def may_delete(pr, repository, current_sha, files=None):
 
 
 def policy_changed(paths):
-    return any(path in REPOSITORY_FILES or path.startswith(POLICY_PATHS) or path.startswith("gradle/") or
+    return any(path in REPOSITORY_FILES or path == RETIRED_MANIFEST or
+               path.startswith(POLICY_PATHS) or path.startswith("gradle/") or
                (path.startswith("site/") and not path.startswith("site/docs/")) or
                path.endswith((".gradle", ".gradle.kts")) or
                path in ("gradlew", "gradlew.bat", "gradle.properties", "site/build-showcase.sh",

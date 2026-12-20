@@ -202,9 +202,7 @@ def check_refs():
             raise ValueError("Git references must refer to commits")
 
 
-def check_history(*revisions):
-    seen = set()
-    count = 0
+def history_files(*revisions):
     for commit in git("rev-list", *revisions).decode().splitlines():
         raw_commit = git("cat-file", "commit", commit)
         inspect(raw_commit, "commit")
@@ -215,25 +213,60 @@ def check_history(*revisions):
         if (committer, committer_email) not in ((author, email), (b"GitHub", GITHUB),
                                                tuple(value.encode() for value in GATE_COMMITTER)):
             raise ValueError(f"unexpected committer in {commit[:12]}")
-        for record in git("ls-tree", "-rz", commit).split(b"\0"):
-            if not record:
-                continue
-            header, path = record.split(b"\t", 1)
-            mode, kind, blob = header.split()
-            if kind != b"blob" or mode not in (b"100644", b"100755"):
-                raise ValueError("unexpected submodule or symbolic link")
-            name = path.decode()
+        yield from tree_files(commit)
+
+
+def tree_files(tree, changed=None):
+    for record in git("ls-tree", "-rz", tree).split(b"\0"):
+        if not record:
+            continue
+        header, path = record.split(b"\t", 1)
+        if changed is not None and path not in changed:
+            continue
+        mode, kind, blob = header.split()
+        if kind != b"blob" or mode not in (b"100644", b"100755"):
+            raise ValueError("unexpected submodule or symbolic link")
+        yield blob, path.decode()
+
+
+def check_files(files):
+    seen = set()
+    # 对象按需逐个读取，不把完整历史装入内存，也不为每个文件启动 Git。
+    with subprocess.Popen(["git", "--no-replace-objects", "cat-file", "--batch"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+        for blob, name in files:
             inspect_name(name)
             key = (blob, PurePosixPath(name).suffix)
             if key in seen:
                 continue
-            seen.add(key)
+            process.stdin.write(blob + b"\n")
+            process.stdin.flush()
+            header = process.stdout.readline().split()
+            if len(header) != 3 or header[:2] != [blob, b"blob"] or not header[2].isdigit():
+                raise ValueError("unexpected Git object")
+            size = int(header[2])
+            data = process.stdout.read(size)
+            if len(data) != size or process.stdout.read(1) != b"\n":
+                raise ValueError("truncated Git object")
             try:
-                inspect(git("cat-file", "blob", blob), name)
+                inspect(data, name)
             except ValueError as error:
                 raise ValueError(f"{blob[:12].decode()}: {error}") from None
-            count += 1
-    print(f"Checked {count} public Git file versions.")
+            seen.add(key)
+        process.stdin.close()
+        if process.wait():
+            raise ValueError("Git object scan failed")
+    print(f"Checked {len(seen)} public Git file versions.")
+
+
+def check_history(*revisions):
+    check_files(history_files(*revisions))
+
+
+def check_staged():
+    tree = git("write-tree").strip()
+    changed = set(git("diff", "--name-only", "--no-renames", "-z", "HEAD", tree).split(b"\0"))
+    check_files(tree_files(tree, changed))
 
 
 def check_directory(directory):
@@ -265,10 +298,13 @@ if __name__ == "__main__":
     parser.add_argument("revision", nargs="?")
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--all-refs", action="store_true")
+    parser.add_argument("--staged", action="store_true")
     args = parser.parse_args()
-    if not (args.revision or args.directory or args.all_refs):
+    if not (args.revision or args.directory or args.all_refs or args.staged):
         parser.error("specify a Git revision or a release directory")
     try:
+        if args.staged:
+            check_staged()
         if args.all_refs:
             check_refs()
             check_history("--all", "HEAD")
