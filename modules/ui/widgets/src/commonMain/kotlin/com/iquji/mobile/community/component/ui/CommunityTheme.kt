@@ -1,7 +1,6 @@
 package com.iquji.mobile.community.component.ui
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -43,6 +42,7 @@ import com.iquji.mobile.community.component.theme.TextSizePreset
 import com.iquji.mobile.community.component.theme.ThemeColorDefaults
 import com.iquji.mobile.community.component.theme.ThemeColors
 import com.iquji.mobile.community.component.theme.ThemeConfig
+import com.iquji.mobile.community.component.theme.ThemeStyleTokens
 import com.iquji.mobile.community.component.theme.ThemeTypography
 import com.iquji.mobile.community.component.theme.TypographyConfig
 import com.iquji.mobile.community.component.theme.TypographyStylePreset
@@ -81,6 +81,11 @@ internal typealias IqujiMotionSpecs = MotionDefaults
 
 /** 统一访问组件库当前颜色、排版、平滑形状、间距与全局主题配置。 */
 public object IqujiThemeTokens {
+    public val style: ThemeStyleTokens
+        @Composable
+        @ReadOnlyComposable
+        get() = ThemeTokens.style
+
     public val colors: IqujiColors
         @Composable
         @ReadOnlyComposable
@@ -127,7 +132,7 @@ public fun rememberIqujiSnackbarState(): IqujiSnackbarState = rememberNoticeHost
 @Composable
 public fun Modifier.iqujiSoftShadow(
     level: IqujiShadowLevel,
-    shape: Shape = RoundedCornerShape(IqujiThemeTokens.radii.panel),
+    shape: Shape = IqujiThemeTokens.shapes.panel,
 ): Modifier = softShadow(level, shape)
 
 /**
@@ -197,7 +202,7 @@ public fun IqujiGlassSurface(
 }
 
 /**
- * 提供极简中性色与半透明毛玻璃主题配置，彻底脱离 Material 主题依赖。
+ * 根据配置提供当前子树的预设、颜色、尺寸、材质与交互令牌。
  */
 @Composable
 public fun IqujiTheme(

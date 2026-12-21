@@ -35,15 +35,15 @@ public object MotionDefaults {
 
     @Composable
     public fun <T> gentleSpring(): FiniteAnimationSpec<T> =
-        ThemeMotionSpecs.gentleSpring(reducedMotion = IqujiThemeTokens.config.reducedMotion)
+        if (IqujiThemeTokens.config.reducedMotion) controlTween() else ThemeMotionSpecs.gentleSpring()
 
     @Composable
     public fun <T> controlTween(): FiniteAnimationSpec<T> =
-        ThemeMotionSpecs.controlTween(reducedMotion = IqujiThemeTokens.config.reducedMotion)
+        ThemeMotionSpecs.controlTween(durationMillis = IqujiThemeTokens.style.controlDurationMillis)
 
     @Composable
     public fun <T> overlayTween(): FiniteAnimationSpec<T> =
-        ThemeMotionSpecs.overlayTween(reducedMotion = IqujiThemeTokens.config.reducedMotion)
+        ThemeMotionSpecs.overlayTween(durationMillis = IqujiThemeTokens.style.overlayDurationMillis)
 }
 
 /** 无水波纹按压微缩修饰符；遵循 `reducedMotion` 设置并在禁用态保持静止。 */
@@ -54,8 +54,9 @@ public fun Modifier.pressScale(
     targetScale: Float = 0.97f,
 ): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
+    val amount = (1f - IqujiThemeTokens.style.pressScale) / 0.03f
     val scale by animateFloatAsState(
-        targetValue = if (enabled && pressed) targetScale else 1f,
+        targetValue = if (enabled && pressed) 1f - (1f - targetScale) * amount else 1f,
         animationSpec = MotionDefaults.snappySpring(),
         label = "pressScale",
     )
@@ -75,7 +76,7 @@ public fun Modifier.coreClickable(
 ): Modifier =
     clickable(
         interactionSource = interactionSource,
-        indication = null,
+        indication = ControlIndication,
         enabled = enabled,
         onClickLabel = onClickLabel,
         role = role,

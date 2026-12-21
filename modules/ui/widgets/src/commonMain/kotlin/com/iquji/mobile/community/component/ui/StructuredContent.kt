@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.MotionDefaults
 import com.iquji.mobile.community.component.core.coreClickable
 import com.iquji.mobile.community.component.glass.softShadow
+import com.iquji.mobile.community.component.glass.surfaceFinish
 
 /** 分步导航条排布方向。 */
 public enum class IqujiFormStepOrientation { Horizontal, Vertical }
@@ -211,7 +212,7 @@ private fun VerticalFormSteps(
                         onClick = { onStepSelected(step.key) },
                     )
                     .padding(vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             ) {
                 Column(
                     modifier = Modifier.fillMaxHeight(),
@@ -355,7 +356,8 @@ public fun <T> IqujiDataTable(
             .softShadow(IqujiShadowLevel.Subtle, shape)
             .clip(shape)
             .background(tokens.surface, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape),
+            .surfaceFinish()
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape),
     ) {
         val resolvedWidth = maxOf(totalWidth, maxWidth)
         Column(
@@ -374,7 +376,7 @@ public fun <T> IqujiDataTable(
                                 heading()
                                 collectionItemInfo = CollectionItemInfo(0, 1, index, 1)
                             }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                         style = IqujiThemeTokens.typography.labelLarge,
                         color = tokens.muted,
                     )
@@ -392,7 +394,7 @@ public fun <T> IqujiDataTable(
                                         .semantics {
                                             collectionItemInfo = CollectionItemInfo(rowIndex + 1, 1, index, 1)
                                         }
-                                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                                        .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.medium),
                                 ) {
                                     cell(rows[rowIndex], index)
                                 }
@@ -440,7 +442,7 @@ public fun LazyListScope.IqujiTimelineItems(entries: List<IqujiTimelineEntry>) {
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 12.dp, bottom = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

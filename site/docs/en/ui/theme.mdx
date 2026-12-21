@@ -1,34 +1,49 @@
 ---
 title: "IqujiTheme"
-description: "Material-free neutral monochrome tokens, text sizing presets, typography styles, spacing presets, G2 corner smoothing, and reduced motion."
+description: "Light and dark semantic tokens for 16 styles, text sizing presets, typography styles, spacing presets, G2 corner smoothing, and reduced motion."
 ---
 
 import MobileExample from "../../../src/MobileExample";
 
 # IqujiTheme (`theme`)
 
-Configured as both an independent foundation artifact (`com.iquji.mobile.community.component:theme:0.2.1`) and re-exported by `iquji-community-mobile-component`, `IqujiTheme` drives colors, text size/style presets, spacing density, corner smoothing, frosted glass settings, and reduced motion preferences at runtime with zero Material dependencies.
+[The full suite](/ui) includes `com.iquji.mobile.community.component:theme:0.3.1`. Use `theme` alone for tokens. The widget example below uses the full suite.
+
+List [all styles](/styles) with `IqujiThemePreset.entries`. Persist the `id` and restore it with `IqujiThemePreset.fromId`. In Appearance, Auto clears an individual override.
+
+- Use `SurfaceStyle.Minimal` for preset materials or select `Solid`, `Frosted` or `Glass`. Pass `GlassConfig(enabled = false)` to reduce transparency.
+- Use `SpacingPreset.Compact`, `Standard` or `Relaxed` for density. Set `cornerRadius` to a control radius of 0–24 dp.
+- Set `shadowIntensity` from 0 to 10 for controls, cards and overlays. Use 0 to disable shadows or `null` to follow the preset. Flat elements stay flat.
+- A null `cornerRadius` or `accentColor` follows the preset. Use the imports below with **Copy Kotlin config**.
 
 <MobileExample id="theme" language="en" title="IqujiTheme">
 
 ```kotlin
-import androidx.compose.runtime.*
-import com.iquji.mobile.community.component.theme.*
-import com.iquji.mobile.community.component.ui.*
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
+import com.iquji.mobile.community.component.theme.SpacingPreset
+import com.iquji.mobile.community.component.theme.SurfaceStyle
+import com.iquji.mobile.community.component.theme.ThemeConfig
+import com.iquji.mobile.community.component.ui.IqujiCard
+import com.iquji.mobile.community.component.ui.IqujiText
+import com.iquji.mobile.community.component.ui.IqujiTheme
 
 @Composable
 fun ThemeDemo() {
-    var dark by remember { mutableStateOf(false) }
     val config = ThemeConfig(
-        darkTheme = dark,
-        typography = TypographyConfig(sizePreset = TextSizePreset.Large, stylePreset = TypographyStylePreset.Editorial),
+        darkTheme = isSystemInDarkTheme(),
+        preset = IqujiThemePreset.Linear,
         surfaceStyle = SurfaceStyle.Frosted,
+        spacingPreset = SpacingPreset.Standard,
+        cornerRadius = 8.dp,
+        shadowIntensity = 5,
+        accentColor = Color(0xFF5155BB),
     )
-    IqujiTheme(darkTheme = dark, config = config) {
-        IqujiCard(glass = true) {
-            IqujiText("Minimalist Glass UI")
-            IqujiSwitchRow("Dark appearance", dark, { dark = it })
-        }
+    IqujiTheme(darkTheme = config.darkTheme, config = config) {
+        IqujiCard { IqujiText("Linear") }
     }
 }
 ```

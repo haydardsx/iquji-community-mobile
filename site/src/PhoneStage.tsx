@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDark } from '@rspress/core/runtime';
+import { setPreferences, usePreferences } from './theme/presets';
 import { usePreviewSlot } from './PhonePreviewPool';
 
 type PhoneStageProps = {
@@ -18,31 +20,34 @@ export default function PhoneStage({
   eager = true,
 }: PhoneStageProps) {
   const zh = language === 'zh';
-  const stageRef = useRef<HTMLDivElement>(null);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const pool = usePreviewSlot(componentId, eager ? null : stageRef.current);
+  const pool = usePreviewSlot(componentId, eager ? null : element);
   const active = eager || pool.active;
-  const [dark, setDark] = useState(false);
+  const dark = useDark();
+  const preferences = usePreferences();
   const [reloadNonce, setReloadNonce] = useState(0);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    setDark(document.documentElement.classList.contains('rp-dark'));
-  }, []);
-
-  useEffect(() => {
-    iframeRef.current?.contentWindow?.postMessage({ type: 'iquji-theme', dark }, '*');
-  }, [dark]);
-
   const themeParam = dark ? 'dark' : 'light';
   const frameSrc = `/showcase/index.html?lang=${language}&component=${encodeURIComponent(componentId)}&r=${reloadNonce}`;
+  const pushThemeToFrame = useCallback(() => {
+    iframeRef.current?.contentWindow?.postMessage({ type: 'iquji-theme', dark, ...preferences }, location.origin);
+  }, [dark, preferences]);
 
-  const pushThemeToFrame = () => {
-    iframeRef.current?.contentWindow?.postMessage({ type: 'iquji-theme', dark }, '*');
-  };
+  useEffect(() => {
+    const receive = (event: MessageEvent) => {
+      if (!event.source || event.source !== iframeRef.current?.contentWindow || event.origin !== location.origin) return;
+      if (event.data?.type === 'iquji-ready') pushThemeToFrame();
+      if (event.data?.type === 'iquji-mode' && typeof event.data.dark === 'boolean') {
+        setPreferences({ mode: event.data.dark ? 'dark' : 'light' });
+      }
+    };
+    window.addEventListener('message', receive);
+    pushThemeToFrame();
+    return () => window.removeEventListener('message', receive);
+  }, [pushThemeToFrame, active, reloadNonce]);
 
   return (
-    <div className="phone-stage" ref={stageRef}>
+    <div className="phone-stage" ref={setElement}>
       {showHeader && (
         <div className="phone-stage__bar">
           <div className="phone-stage__meta">
@@ -130,7 +135,7 @@ export default function PhoneStage({
             className="phone-mode-bar__btn"
             aria-pressed={!dark}
             onClick={() => {
-              setDark(false);
+              setPreferences({ mode: 'light' });
               if (!eager) pool.activate();
             }}
           >
@@ -145,7 +150,7 @@ export default function PhoneStage({
             className="phone-mode-bar__btn"
             aria-pressed={dark}
             onClick={() => {
-              setDark(true);
+              setPreferences({ mode: 'dark' });
               if (!eager) pool.activate();
             }}
           >

@@ -26,8 +26,8 @@ export default function HomeShowcase({ language }: { language: 'en' | 'zh' }) {
           </h1>
           <p>
             {zh
-              ? '面向 Android 10+ 与 iOS 16+ 的极简毛玻璃 Compose Multiplatform UI 组件库，以及零 Material 的平滑圆角、模糊、毛玻璃、主题与交互原语基础模块。'
-              : 'Minimalist glassmorphic Compose Multiplatform UI components and zero-Material foundation modules (shape, blur, glass, theme, core) for Android 10+ and iOS 16+.'}
+              ? '为 Android 和 iOS 构建 Compose 界面。试用表单、导航和弹窗，切换 16 种风格，查看可复用的 Kotlin 示例。'
+              : 'Build Compose interfaces for Android and iOS. Try forms, navigation and dialogs in 16 styles, then take the Kotlin examples into your project.'}
           </p>
           <div className="community-home__actions">
             <a

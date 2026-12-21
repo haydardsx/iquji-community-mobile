@@ -47,6 +47,8 @@ import com.iquji.mobile.community.component.core.pressScale
 import com.iquji.mobile.community.component.core.resolveSwipeRevealTarget
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.iquji.mobile.community.component.glass.surfaceFinish
+import com.iquji.mobile.community.component.theme.contrastingContentColor
 
 /**
  * 极简标准列表条目（ListItem）：
@@ -80,12 +82,13 @@ public fun IqujiListItem(
             .fillMaxWidth()
             .clip(shape)
             .background(tokens.surface, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape)
+            .surfaceFinish()
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape)
             .then(clickableModifier)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .heightIn(min = maxOf(48.dp, 56.dp * IqujiThemeTokens.config.spacingPreset.factor))
+            .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     ) {
         leading?.let { Box(contentAlignment = Alignment.Center) { it() } }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -137,9 +140,9 @@ public fun IqujiKeyValueRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .padding(vertical = IqujiThemeTokens.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     ) {
         IqujiText(
             text = label,
@@ -218,7 +221,7 @@ public fun IqujiSwipeActionRow(
             ) {
                 actions.forEach { action ->
                     val bg = if (action.destructive) tokens.critical else tokens.ink
-                    val fg = tokens.accentContrast
+                    val fg = contrastingContentColor(bg)
                     Box(
                         modifier = Modifier
                             .width(actionWidth)

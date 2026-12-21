@@ -24,3 +24,7 @@ local.properties
 **/*.mobileprovision
 **/output/playwright/
 **/.playwright-cli/
+/site/docs/*/guide.md
+/site/docs/*/styles.md
+/site/docs/*/reference.md
+/site/docs/public/design.json

@@ -4,6 +4,8 @@
 
 面向 Android 和 iOS 的 Compose Multiplatform UI 组件库，提供毛玻璃表面、平滑圆角、可配置主题，以及可独立使用的基础模块。
 
+[组件使用规范](UI.md#组件使用规范)涵盖组件选择、设计令牌、16 种风格和无障碍验收。
+
 ## 功能
 
 - 基于 Compose 的表单、导航、弹窗、状态反馈和数据展示组件。
@@ -38,7 +40,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 kotlin.sourceSets.commonMain.dependencies {
-    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.2.1")
+    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.3.1")
 }
 ```
 
@@ -53,7 +55,7 @@ kotlin.sourceSets.commonMain.dependencies {
 | `theme` | 配色、字体、间距和动态效果偏好 | `modules/ui/theme` |
 | `core` | 无样式的交互与布局原语 | `modules/ui/core` |
 
-例如，使用 `implementation("com.iquji.mobile.community.component:shape:0.2.1")` 单独依赖圆角模块。API 示例和主题配置见[组件指南](https://community-mobile.iquji.com/zh/ui/)。
+例如，使用 `implementation("com.iquji.mobile.community.component:shape:0.3.1")` 单独依赖圆角模块。API 示例和主题配置见[组件指南](https://community-mobile.iquji.com/zh/ui/)。
 
 ## 体验 demo
 
