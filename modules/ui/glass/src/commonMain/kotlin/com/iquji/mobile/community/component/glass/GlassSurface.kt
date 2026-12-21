@@ -120,6 +120,7 @@ public fun GlassSurface(
     val colors = IqujiThemeTokens.colors
     val config = IqujiThemeTokens.config
     val shapes = IqujiThemeTokens.shapes
+    val finish = Modifier.surfaceFinish()
 
     val resolvedShape = style.shape ?: shapes.panel
     val backdrop = LocalBackdrop.current
@@ -131,7 +132,7 @@ public fun GlassSurface(
     }
     val effectiveTint = resolvedGlassTint(baseTint, isDark = colors.isDark, blurActive = blurEnabled)
     val resolvedHairlineWidth =
-        if (style.hairlineWidth != Dp.Unspecified) style.hairlineWidth else config.glass.hairlineWidth
+        if (style.hairlineWidth != Dp.Unspecified) style.hairlineWidth else IqujiThemeTokens.style.strokeWidth
     val resolvedHairlineColor = when {
         style.hairlineColor != Color.Unspecified -> style.hairlineColor
         style.elevated -> colors.hairlineStrong
@@ -144,7 +145,7 @@ public fun GlassSurface(
         modifier = modifier
             .softShadow(style.shadowLevel, resolvedShape)
             .clip(resolvedShape)
-            .then(if (blurEnabled) Modifier else Modifier.background(effectiveTint, resolvedShape))
+            .then(if (blurEnabled) Modifier else Modifier.background(effectiveTint, resolvedShape).then(finish))
             .drawBehind {
                 // 高光层必须绘制在容器背景而非前景内容之后，避免浅色主题下泛白遮盖顶栏文字。
                 if (!blurEnabled && resolvedHighlight.alpha > 0f && size.height > 0f) {
@@ -171,6 +172,7 @@ public fun GlassSurface(
                         shape = resolvedShape,
                     )
                     .background(effectiveTint, resolvedShape)
+                    .then(finish)
                     .drawBehind {
                         if (resolvedHighlight.alpha > 0f && size.height > 0f) {
                             drawRect(

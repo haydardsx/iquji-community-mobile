@@ -4,6 +4,8 @@
 
 Compose Multiplatform UI components for Android and iOS, with glass surfaces, smooth corners, adaptable themes, and independent foundation modules.
 
+[Component guidelines](UI.md) cover component choice, design tokens, all 16 styles and accessibility checks.
+
 ## Features
 
 - Forms, navigation, dialogs, feedback, and data display components built with Compose.

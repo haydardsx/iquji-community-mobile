@@ -1,5 +1,5 @@
 export const COMPONENT_CATEGORIES = [
-  { id: 'layout', labelEn: 'Theme & Layout', labelZh: '主题与布局' },
+  { id: 'layout', labelEn: 'Layout', labelZh: '布局' },
   { id: 'actions', labelEn: 'Actions', labelZh: '操作与数量' },
   { id: 'forms', labelEn: 'Forms & Selection', labelZh: '表单与选择' },
   { id: 'navigation', labelEn: 'Navigation', labelZh: '导航与分页' },
@@ -27,8 +27,8 @@ export const MOBILE_MODULES: readonly MobileModuleItem[] = [
     icon: '◈',
     titleEn: 'Compose UI',
     titleZh: 'Compose UI 组件库',
-    descEn: 'Minimalist glassmorphic Compose Multiplatform controls with backdrop blur and spring motion.',
-    descZh: '面向 Android 与 iOS 的极简毛玻璃 Compose 组件库，内置高斯模糊与流畅微动效。',
+    descEn: 'Compose controls for Android and iOS with 16 built-in styles.',
+    descZh: '面向 Android 与 iOS 的 Compose 控件，内置 16 种风格。',
   },
   {
     slug: 'ui/theme',

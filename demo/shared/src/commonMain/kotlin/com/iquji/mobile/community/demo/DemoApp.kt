@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
 import com.iquji.mobile.community.component.theme.IqujiThemeTokens
 import com.iquji.mobile.community.component.ui.IqujiAppTopBar
 import com.iquji.mobile.community.component.ui.IqujiBottomNavigation
@@ -111,7 +112,9 @@ public fun DemoApp() {
             },
         ) { innerPadding: PaddingValues ->
             Box(Modifier.fillMaxSize()) {
-                AmbientCanvasBackdrop(tokens.accent, tokens.isDark)
+                if (IqujiThemeTokens.style.frosted || appearance.preset == IqujiThemePreset.Aurora) {
+                    AmbientCanvasBackdrop(IqujiThemeTokens.style.light, IqujiThemeTokens.style.shade, tokens.isDark)
+                }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -146,7 +149,7 @@ public fun DemoApp() {
 }
 
 @Composable
-private fun AmbientCanvasBackdrop(accent: Color, isDark: Boolean) {
+private fun AmbientCanvasBackdrop(accent: Color, shade: Color, isDark: Boolean) {
     Canvas(Modifier.fillMaxSize()) {
         drawRect(
             brush = Brush.radialGradient(
@@ -161,7 +164,7 @@ private fun AmbientCanvasBackdrop(accent: Color, isDark: Boolean) {
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0xFF4263EB).copy(alpha = if (isDark) 0.10f else 0.05f),
+                    shade.copy(alpha = if (isDark) 0.10f else 0.05f),
                     Color.Transparent,
                 ),
                 center = Offset(size.width * 0.12f, size.height * 0.78f),

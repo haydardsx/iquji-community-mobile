@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.coreClickable
 import com.iquji.mobile.community.component.core.pressScale
 import com.iquji.mobile.community.component.glass.softShadow
+import com.iquji.mobile.community.component.glass.surfaceFinish
 
 /**
  * 极简分组设置容器，使用纯净半透明表面、细描边与柔和轻阴影组织条目。
@@ -33,7 +34,7 @@ import com.iquji.mobile.community.component.glass.softShadow
 public fun IqujiSettingsGroup(
     modifier: Modifier = Modifier,
     title: String? = null,
-    glass: Boolean = IqujiThemeTokens.config.surfaceStyle == IqujiSurfaceStyle.Frosted,
+    glass: Boolean = IqujiThemeTokens.style.frosted,
     shape: Shape = IqujiThemeTokens.shapes.panel,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -68,7 +69,8 @@ public fun IqujiSettingsGroup(
                     .softShadow(IqujiShadowLevel.Raised, shape)
                     .clip(shape)
                     .background(tokens.surface, shape)
-                    .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape)
+                    .surfaceFinish()
+                    .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape)
                     .padding(vertical = 4.dp),
                 content = content,
             )

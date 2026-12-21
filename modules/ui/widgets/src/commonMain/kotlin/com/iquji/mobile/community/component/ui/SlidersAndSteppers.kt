@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -134,8 +133,8 @@ public fun IqujiSlider(
                     .size(20.dp)
                     .softShadow(IqujiShadowLevel.Raised, CircleShape)
                     .clip(CircleShape)
-                    .background(if (enabled) Color.White else tokens.surfaceSubtle, CircleShape)
-                    .border(0.75.dp, tokens.hairlineStrong, CircleShape),
+                    .background(if (enabled) tokens.surfaceElevated else tokens.surfaceSubtle, CircleShape)
+                    .border(IqujiThemeTokens.style.strokeWidth, tokens.hairlineStrong, CircleShape),
             )
         }
     }
@@ -164,7 +163,7 @@ public fun IqujiStepper(
         modifier = modifier
             .clip(shape)
             .background(if (enabled) tokens.controlFill else tokens.disabledFill, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairlineStrong, shape)
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairlineStrong, shape)
             .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -370,8 +369,8 @@ private fun RangeSliderThumb(
             .size(20.dp)
             .softShadow(IqujiShadowLevel.Raised, CircleShape)
             .clip(CircleShape)
-            .background(if (enabled) Color.White else tokens.surfaceSubtle, CircleShape)
-            .border(0.75.dp, tokens.hairlineStrong, CircleShape),
+            .background(if (enabled) tokens.surfaceElevated else tokens.surfaceSubtle, CircleShape)
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairlineStrong, CircleShape),
     )
 }
 

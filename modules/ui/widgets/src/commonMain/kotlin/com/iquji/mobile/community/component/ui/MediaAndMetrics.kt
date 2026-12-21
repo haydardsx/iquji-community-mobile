@@ -126,7 +126,7 @@ public fun IqujiStatCard(
     delta: String? = null,
     tone: IqujiStatusTone = IqujiStatusTone.Neutral,
     sparkline: List<Float> = emptyList(),
-    glass: Boolean = IqujiThemeTokens.config.surfaceStyle == IqujiSurfaceStyle.Frosted,
+    glass: Boolean = IqujiThemeTokens.style.frosted,
     shape: Shape = IqujiThemeTokens.shapes.panel,
 ) {
     val tokens = IqujiThemeTokens.colors

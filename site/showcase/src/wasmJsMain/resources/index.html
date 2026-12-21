@@ -23,17 +23,60 @@
       document.documentElement.lang = "zh-CN";
       document.title = "IQuji Community Mobile · 组件预览";
     }
-    let theme = params.get("theme");
-    if (theme !== "dark" && theme !== "light" && window.parent !== window) {
-      try {
-        if (window.parent.document.documentElement.classList.contains("rp-dark")) {
-          theme = "dark";
-        }
-      } catch (e) {}
+    const root = document.documentElement;
+    const host = window.parent;
+    const embedded = host !== window;
+    root.dataset.theme = params.get("theme") === "dark" ? "dark" : "light";
+    root.dataset.preset = params.get("preset") || "iquji";
+    // 在字体与 Wasm 就绪前也接收偏好，避免首次渲染时错过切换。
+    function receiveTheme(event) {
+      if (!embedded || event.source !== host || event.origin !== location.origin) return;
+      const data = event.data;
+      if (data?.type !== "iquji-theme" || typeof data.dark !== "boolean" || typeof data.preset !== "string") return;
+      root.dataset.theme = data.dark ? "dark" : "light";
+      root.dataset.preset = data.preset;
+      window.__iqujiOnTheme?.(data.dark, data.preset);
     }
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
+    window.addEventListener("message", receiveTheme);
+    if (embedded) host.postMessage({ type: "iquji-ready" }, location.origin);
+    window.__iqujiSubscribeTheme = function (callback) {
+      window.__iqujiOnTheme = callback;
+      callback(root.dataset.theme === "dark", root.dataset.preset);
+    };
+    window.__iqujiUnsubscribeTheme = function () {
+      delete window.__iqujiOnTheme;
+    };
+    window.__iqujiMode = function (dark) {
+      root.dataset.theme = dark ? "dark" : "light";
+      if (embedded) host.postMessage({ type: "iquji-mode", dark }, location.origin);
+    };
+    // Compose 把语义树放在画布旁的开放式 Shadow DOM。为键盘入口和动态标题补全可访问名称与层级。
+    const previewRoots = new WeakSet();
+    function connectPreview() {
+      for (const element of document.body.querySelectorAll("div")) {
+        const tree = element.shadowRoot;
+        if (!tree || previewRoots.has(tree)) continue;
+        previewRoots.add(tree);
+        const update = () => {
+          for (const canvas of tree.querySelectorAll('canvas[role="generic"]')) {
+            canvas.setAttribute("role", "group");
+            canvas.setAttribute("aria-label", document.title);
+            canvas.addEventListener("focus", () => {
+              if (canvas.matches(":focus-visible")) canvas.style.outline = "2px solid Highlight";
+            });
+            canvas.addEventListener("blur", () => { canvas.style.outline = ""; });
+          }
+          for (const heading of tree.querySelectorAll('[role="heading"]:not([aria-level])')) {
+            heading.setAttribute("aria-level", "1");
+          }
+        };
+        new MutationObserver(update).observe(tree, {
+          childList: true, subtree: true, attributes: true, attributeFilter: ["role"],
+        });
+        update();
+      }
     }
+    new MutationObserver(connectPreview).observe(document.body, { childList: true, subtree: true });
     window.__iqujiFontReady = fetch("noto-sans-sc.otf")
       .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
       .then(function (buf) {
@@ -42,21 +85,6 @@
       .catch(function () {
         window.__iqujiFontBytes = null;
       });
-    window.__iqujiSubscribeTheme = function (onDark) {
-      window.__iqujiUnsubscribeTheme();
-      window.__iqujiOnThemeMsg = function (e) {
-        if (e && e.data && e.data.type === "iquji-theme") {
-          onDark(!!e.data.dark);
-        }
-      };
-      window.addEventListener("message", window.__iqujiOnThemeMsg);
-    };
-    window.__iqujiUnsubscribeTheme = function () {
-      if (window.__iqujiOnThemeMsg) {
-        window.removeEventListener("message", window.__iqujiOnThemeMsg);
-        window.__iqujiOnThemeMsg = null;
-      }
-    };
   </script>
   <script src="showcase.js"></script>
 </body>

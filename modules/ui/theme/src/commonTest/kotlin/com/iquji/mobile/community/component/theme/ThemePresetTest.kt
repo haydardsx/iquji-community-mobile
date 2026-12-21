@@ -1,0 +1,106 @@
+package com.iquji.mobile.community.component.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class ThemePresetTest {
+    @Test
+    fun idsAreStableAndUnknownSettingsRecover() {
+        val ids = listOf(
+            "iquji", "linear", "glassmorphism", "liquid-glass", "aurora", "claymorphism", "neumorphism",
+            "cyberpunk", "pixel", "y2k", "hand-drawn", "dark-luxury", "bento", "neo-brutalism", "swiss", "editorial",
+        )
+        assertEquals(ids, IqujiThemePreset.entries.map { it.id })
+        for (id in ids) assertEquals(id, IqujiThemePreset.fromId(id).id)
+        for (invalid in listOf(null, "future", "", "constructor")) {
+            assertEquals(IqujiThemePreset.Iquji, IqujiThemePreset.fromId(invalid))
+        }
+        assertEquals(IqujiThemePreset.Iquji, ThemeConfig().preset)
+    }
+
+    @Test
+    fun primaryActionAndReadableAccentsHaveSeparateRoles() {
+        for (dark in listOf(false, true)) {
+            val colors = ThemeColorDefaults.forPreset(IqujiThemePreset.Iquji, dark)
+            assertEquals(Color(0xFF8C1C21), colors.actionPrimary)
+            assertEquals(Color.White, colors.actionContent)
+            val custom = ThemeColorDefaults.forPreset(IqujiThemePreset.Linear, dark, accentColor = Color.Yellow)
+            assertEquals(Color.Yellow, custom.actionPrimary)
+            assertEquals(Color.Black, custom.actionContent)
+            assertTrue(contrast(custom.accent, custom.canvas) >= 4.5f)
+            assertTrue(contrast(custom.actionContent, custom.actionPressed) >= 4.5f)
+        }
+    }
+
+    @Test
+    fun everyPresetKeepsTextAndEssentialBoundariesReadable() {
+        val failures = mutableListOf<String>()
+        for (preset in IqujiThemePreset.entries) {
+            for (dark in listOf(false, true)) {
+                val c = ThemeColorDefaults.forPreset(preset, dark)
+                assertEquals(dark, c.isDark)
+                fun check(name: String, fg: Color, bg: Color, ratio: Float = 4.5f) {
+                    val actual = contrast(fg, bg)
+                    if (actual < ratio) failures += "${preset.id} dark=$dark $name $actual"
+                }
+                for ((i, surface) in listOf(
+                    c.canvas, c.surface, c.surfaceElevated, c.controlFill, c.surfaceMuted,
+                    c.glassSurface.compositeOver(c.canvas), c.glassOverlay.compositeOver(c.surface),
+                ).withIndex()) {
+                    check("ink $i", c.ink, surface)
+                    check("muted $i", c.muted, surface)
+                    check("subtle $i", c.subtle, surface)
+                    check("accent $i", c.accent, surface)
+                    check("border $i", c.hairlineStrong, surface, 3f)
+                }
+                check("selection", c.accent, c.accentSoft.compositeOver(c.surface))
+                check("action", c.actionContent, c.actionPrimary)
+                check("pressed", c.actionContent, c.actionPressed)
+                check("accent fill", c.accentContrast, c.accent)
+                check("disabled", c.disabledInk, c.disabledFill, 3f)
+                for (tone in listOf(c.info, c.critical, c.positive, c.warning)) {
+                    check("status", tone, tone.copy(alpha = if (dark) 0.14f else 0.08f).compositeOver(c.surface))
+                    check("solid tag", contrastingContentColor(tone), tone)
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+    }
+
+    @Test
+    fun layoutRespectsExplicitPreferencesAndAccessibility() {
+        val actions = mutableSetOf<Color>()
+        for (preset in IqujiThemePreset.entries) {
+            actions += ThemeColorDefaults.forPreset(preset, false).actionPrimary
+            val config = ThemeConfig(
+                preset = preset,
+                typography = TypographyConfig(fontFamily = FontFamily.SansSerif),
+                reducedMotion = true,
+            )
+            val style = config.styleTokens()
+            assertEquals(1, style.controlDurationMillis)
+            assertEquals(1, style.overlayDurationMillis)
+            assertEquals(1f, style.pressScale)
+            assertTrue(style.focusWidth >= 2.dp)
+            assertEquals(FontFamily.SansSerif, config.presetTypography().titleSmall.fontFamily)
+            val compact = config.copy(spacingPreset = SpacingPreset.Compact)
+            assertTrue(compact.presetSpacing(style).large < config.presetSpacing(style).large)
+            assertTrue(config.presetShapes(style).radii.panel >= 0.dp)
+        }
+        assertEquals(16, actions.size)
+        assertTrue(ThemeConfig(preset = IqujiThemePreset.LiquidGlass).styleTokens().frosted)
+        assertEquals(0.dp, ThemeConfig(preset = IqujiThemePreset.Swiss).styleTokens().radii.control)
+    }
+
+    private fun contrast(fg: Color, bg: Color): Float {
+        val foreground = fg.compositeOver(bg).luminance()
+        val background = bg.luminance()
+        return (maxOf(foreground, background) + 0.05f) / (minOf(foreground, background) + 0.05f)
+    }
+}

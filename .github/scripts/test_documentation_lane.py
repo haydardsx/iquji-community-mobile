@@ -29,7 +29,7 @@ def pull(source="docs/update-guide", target="main"):
 
 class DocumentationPolicyTests(unittest.TestCase):
     def test_allowed_content_uses_independent_lane_on_main(self):
-        allowed = files("README.md", "CHANGELOG.zh-CN.md", "docs/MAINTAINING.md",
+        allowed = files("UI.md", "README.md", "CHANGELOG.zh-CN.md", "docs/MAINTAINING.md",
                         "site/docs/en/index.mdx", "site/src/PhoneStage.tsx", "site/package-lock.json",
                         "site/docs/public/CNAME", ".github/workflows/documentation.yml")
         for source in ("docs/update-guide", "feat/site-search", "fix/site-navigation", "ci/pages-deployment"):

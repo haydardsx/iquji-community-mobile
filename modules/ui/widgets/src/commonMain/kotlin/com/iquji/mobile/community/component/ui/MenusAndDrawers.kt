@@ -288,7 +288,7 @@ public fun IqujiBreadcrumb(
                         .background(if (isLast) tokens.controlTint else Color.Transparent, itemShape)
                         .then(
                             if (isLast) {
-                                Modifier.border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, itemShape)
+                                Modifier.border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, itemShape)
                             } else {
                                 Modifier
                             },

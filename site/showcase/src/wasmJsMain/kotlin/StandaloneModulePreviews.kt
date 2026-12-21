@@ -42,7 +42,6 @@ import com.iquji.mobile.community.component.shape.SmoothRoundedCornerShape
 import com.iquji.mobile.community.component.theme.IqujiThemeTokens
 import com.iquji.mobile.community.component.theme.SurfaceStyle
 import com.iquji.mobile.community.component.theme.TextSizePreset
-import com.iquji.mobile.community.component.theme.ThemeColorDefaults
 import com.iquji.mobile.community.component.theme.ThemeConfig
 import com.iquji.mobile.community.component.theme.TypographyConfig
 import com.iquji.mobile.community.component.theme.TypographyStylePreset
@@ -276,7 +275,7 @@ internal fun ThemeConfigPreview(
 
     val config = ThemeConfig(
         darkTheme = dark,
-        accentColor = if (dark) ThemeColorDefaults.BrandRedDark else ThemeColorDefaults.BrandRedLight,
+        preset = LocalShowcasePreset.current,
         typography = TypographyConfig(
             fontFamily = fontFamily,
             sizePreset = when (textSizeKey) {

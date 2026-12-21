@@ -7,6 +7,7 @@ import tomllib
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 from changelog import page_content
+from guides import generated
 
 SITE = Path(__file__).resolve().parent
 DIST = SITE / "dist"
@@ -114,6 +115,10 @@ def main():
     assert any(showcase.glob("*.wasm")), "missing Compose Wasm bundle"
     expected_components = catalog_component_ids()
     assert len(expected_components) >= 40, f"unexpected component count: {len(expected_components)}"
+    for source, content in generated(SITE.parent):
+        assert source.read_text() == content, f"stale generated source: {source.name}"
+        if source.name == "design.json":
+            assert (DIST / source.name).read_text() == content, "stale design.json"
     pages = read_pages()
     for locale in ("", "/zh"):
         lang = "zh" if locale else "en"
@@ -123,6 +128,12 @@ def main():
         assert released and all(version in "".join(changelog.text) for version in released), "missing release notes"
         home = assert_page_meta(normalized(locale or "/"), pages, indexed)
         assert any(f"/showcase/index.html?lang={lang}&component=hero" in f for f in home.frames), locale
+
+        for slug in ("guide", "styles", "reference", "examples"):
+            assert_page_meta(f"{locale}/{slug}", pages, indexed)
+        for slug in ("form", "library", "preferences"):
+            page = assert_page_meta(f"{locale}/examples/{slug}", pages, indexed)
+            assert any(f"/showcase/index.html?lang={lang}&component=example-{slug}" in f for f in page.frames), slug
 
         for slug, coord in modules.items():
             route = normalized(f"{locale}/{slug}")

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -79,8 +78,8 @@ public object IqujiFieldDefaults {
             containerColor = tokens.controlFill,
             focusedContainerColor = tokens.surface,
             disabledContainerColor = tokens.disabledFill,
-            borderColor = tokens.hairline,
-            focusedBorderColor = tokens.ink.copy(alpha = 0.42f),
+            borderColor = tokens.hairlineStrong,
+            focusedBorderColor = tokens.accent,
             errorBorderColor = tokens.critical,
             labelColor = tokens.muted,
             textColor = tokens.ink,
@@ -165,7 +164,7 @@ public fun IqujiFieldShell(
                         .heightIn(min = 46.dp)
                         .clip(shape)
                         .background(fill, shape)
-                        .border(if (focused || isError) 1.dp else IqujiThemeTokens.config.glass.hairlineWidth, border, shape)
+                        .border(if (focused || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, border, shape)
                         .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -297,7 +296,7 @@ public fun IqujiPasswordField(
                 style = IqujiThemeTokens.typography.labelMedium,
                 color = if (enabled) tokens.accent else tokens.disabledInk,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(IqujiThemeTokens.shapes.small)
                     .clickable(enabled = enabled, role = Role.Button) { visible = !visible }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             )
@@ -327,7 +326,7 @@ public fun IqujiDropdownField(
         label = "dropdownChevron",
     )
     val borderColor by animateColorAsState(
-        targetValue = if (expanded) tokens.ink.copy(alpha = 0.42f) else tokens.hairlineStrong,
+        targetValue = if (expanded) tokens.accent else tokens.hairlineStrong,
         animationSpec = MotionDefaults.controlTween(),
         label = "dropdownBorder",
     )
@@ -344,7 +343,7 @@ public fun IqujiDropdownField(
                     .heightIn(min = 46.dp)
                     .clip(shape)
                     .background(if (enabled) tokens.controlFill else tokens.disabledFill, shape)
-                    .border(IqujiThemeTokens.config.glass.hairlineWidth, borderColor, shape)
+                    .border(if (expanded) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, borderColor, shape)
                     .coreClickable(
                         interactionSource = interactions,
                         enabled = enabled,
@@ -526,7 +525,7 @@ public fun IqujiTextArea(
                         .heightIn(min = (24 * minLines + 22).dp)
                         .clip(shape)
                         .background(fillColor, shape)
-                        .border(if (focused || isError) 1.dp else IqujiThemeTokens.config.glass.hairlineWidth, borderColor, shape)
+                        .border(if (focused || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, borderColor, shape)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
                     if (effectiveValue.isEmpty() && placeholder.isNotEmpty()) {

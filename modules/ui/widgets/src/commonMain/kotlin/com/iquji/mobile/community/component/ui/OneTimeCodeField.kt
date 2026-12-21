@@ -72,8 +72,7 @@ public fun IqujiOneTimeCodeField(
                     val targetBorder = when {
                         isError -> tokens.critical
                         isCurrent -> tokens.accent
-                        char != null -> tokens.hairlineStrong
-                        else -> tokens.hairline
+                        else -> tokens.hairlineStrong
                     }
                     val targetFill = when {
                         !enabled -> tokens.disabledFill
@@ -89,7 +88,7 @@ public fun IqujiOneTimeCodeField(
                             .height(52.dp)
                             .clip(cellShape)
                             .background(fill, cellShape)
-                            .border(if (isCurrent || isError) 1.25.dp else 0.75.dp, border, cellShape),
+                            .border(if (isCurrent || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, border, cellShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (char != null) {

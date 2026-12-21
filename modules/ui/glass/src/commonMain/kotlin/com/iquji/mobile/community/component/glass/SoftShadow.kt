@@ -4,7 +4,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -71,13 +75,36 @@ public fun Modifier.softShadow(
 ): Modifier {
     if (level == ShadowLevel.None) return this
     val spec = ShadowDefaults.spec(level)
-    val isDark = IqujiThemeTokens.colors.isDark
+    val colors = IqujiThemeTokens.colors
+    val isDark = colors.isDark
+    val style = IqujiThemeTokens.style
     val (spotAlpha, ambientAlpha) = resolvedShadowAlpha(isDark, level)
-    return shadow(
-        elevation = spec.elevation,
+    val elevated = if (style.elevationScale == 0f) this else shadow(
+        elevation = spec.elevation * style.elevationScale,
         shape = shape,
         clip = false,
         ambientColor = Color.Black.copy(alpha = ambientAlpha),
         spotColor = Color.Black.copy(alpha = spotAlpha),
     )
+    if (style.shadowOffset == 0.dp) return elevated
+    val hard = style.preset == IqujiThemePreset.Pixel || style.preset == IqujiThemePreset.NeoBrutalism
+    val scale = if (level == ShadowLevel.Subtle) 0.65f else 1f
+    return elevated.drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val shift = style.shadowOffset.toPx() * scale
+        val highlight = style.light.copy(alpha = if (isDark) 0.08f else 0.8f)
+        val shade = if (isDark) Color.Black.copy(alpha = 0.5f) else style.shade.copy(alpha = 0.22f)
+        onDrawBehind {
+            if (hard) {
+                translate(shift, shift) { drawOutline(outline, colors.ink) }
+            } else {
+                // 叠加数层低透明度轮廓，低端设备也能保留双向受光层次。
+                for (i in 1..4) {
+                    val amount = shift * (i / 4f)
+                    translate(-amount, -amount) { drawOutline(outline, highlight, alpha = 0.25f) }
+                    translate(amount, amount) { drawOutline(outline, shade, alpha = 0.25f) }
+                }
+            }
+        }
+    }
 }

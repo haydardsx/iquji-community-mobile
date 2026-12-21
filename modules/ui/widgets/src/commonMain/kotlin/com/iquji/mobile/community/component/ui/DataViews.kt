@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -112,7 +111,7 @@ public fun IqujiLogViewer(
             .fillMaxWidth()
             .clip(shape)
             .background(tokens.surfaceSubtle, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape)
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape)
             .padding(14.dp),
     ) {
         if (matches.isEmpty()) {
@@ -129,8 +128,8 @@ public fun IqujiLogViewer(
                             entry.level?.let { lvl ->
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(tokens.controlPressed, RoundedCornerShape(6.dp))
+                                        .clip(IqujiThemeTokens.shapes.small)
+                                        .background(tokens.controlPressed, IqujiThemeTokens.shapes.small)
                                         .padding(horizontal = 6.dp, vertical = 2.dp),
                                 ) {
                                     IqujiText(
@@ -175,7 +174,7 @@ public fun IqujiStatusBanner(
                 .fillMaxWidth()
                 .clip(shape)
                 .background(colors.container, shape)
-                .border(IqujiThemeTokens.config.glass.hairlineWidth, colors.border, shape)
+                .border(IqujiThemeTokens.style.strokeWidth, colors.border, shape)
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .padding(IqujiThemeTokens.spacing.large),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -224,7 +223,7 @@ public fun IqujiEmptyState(
             .fillMaxWidth()
             .clip(shape)
             .background(tokens.surfaceSubtle.copy(alpha = 0.65f), shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape)
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape)
             .padding(horizontal = 24.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

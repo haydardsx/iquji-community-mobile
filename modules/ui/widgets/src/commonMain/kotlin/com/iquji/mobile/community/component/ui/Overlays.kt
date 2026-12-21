@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +39,7 @@ import com.iquji.mobile.community.component.core.coreClickable
 import com.iquji.mobile.community.component.glass.GlassDefaults
 import com.iquji.mobile.community.component.glass.GlassSurface
 import com.iquji.mobile.community.component.glass.softShadow
+import com.iquji.mobile.community.component.theme.contrastingContentColor
 
 /** 底部操作列表单项描述。 */
 public data class IqujiActionItem(
@@ -116,12 +116,16 @@ public fun IqujiConfirmDialog(
             IqujiButton(onDismissRequest, style = IqujiButtonStyle.Secondary) {
                 IqujiText(dismissLabel)
             }
-            IqujiButton(onClick = onConfirm, style = IqujiButtonStyle.Primary) {
-                IqujiText(
-                    text = confirmLabel,
-                    color = if (destructive) tokens.accentContrast else Color.Unspecified,
+            val primary = IqujiButtonDefaults.colors()
+            val confirmColors = if (destructive) {
+                val danger = tokens.critical
+                primary.copy(
+                    containerColor = danger,
+                    pressedContainerColor = danger,
+                    contentColor = contrastingContentColor(danger),
                 )
-            }
+            } else primary
+            IqujiButton(onClick = onConfirm, colors = confirmColors) { IqujiText(confirmLabel) }
         }
     }
 }

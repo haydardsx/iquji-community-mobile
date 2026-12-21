@@ -52,6 +52,7 @@ public data class ThemeConfig(
     val surfaceStyle: SurfaceStyle = SurfaceStyle.Minimal,
     val glass: GlassConfig = GlassConfig(),
     val reducedMotion: Boolean = false,
+    val preset: IqujiThemePreset = IqujiThemePreset.Iquji,
 )
 
 /** 当前子树默认文本/图标前景色上下文（无 Material 依赖）。 */
@@ -60,14 +61,20 @@ public val LocalContentColor = compositionLocalOf { Color.Unspecified }
 /** 当前子树继承文字样式上下文（无 Material 依赖）。 */
 public val LocalTextStyle = compositionLocalOf(structuralEqualityPolicy()) { TextStyle.Default }
 
-public val LocalThemeColors = staticCompositionLocalOf { ThemeColorDefaults.light() }
+public val LocalThemeColors = staticCompositionLocalOf { ThemeColorDefaults.forPreset(IqujiThemePreset.Iquji, false) }
 public val LocalThemeTypography = staticCompositionLocalOf { ThemeTypographyDefaults.build() }
 public val LocalThemeShapes = staticCompositionLocalOf { ShapeDefaults.tokens() }
 public val LocalThemeSpacing = staticCompositionLocalOf { SpacingTokens() }
+public val LocalThemeStyle = staticCompositionLocalOf { ThemeConfig().styleTokens() }
 public val LocalThemeConfig = staticCompositionLocalOf { ThemeConfig() }
 
 /** 统一读取当前生效的色彩、排版、平滑形状、间距与全局外观配置。 */
 public object IqujiThemeTokens {
+    public val style: ThemeStyleTokens
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalThemeStyle.current
+
     public val colors: ThemeColors
         @Composable
         @ReadOnlyComposable
@@ -112,26 +119,24 @@ public fun IqujiTheme(
     val resolvedConfig = remember(darkTheme, config) {
         if (config.darkTheme == darkTheme) config else config.copy(darkTheme = darkTheme)
     }
-    val resolvedColors = remember(resolvedConfig, colors) {
-        colors ?: resolvedConfig.accentColor?.let { accent ->
-            ThemeColorDefaults.derive(accent = accent, isDark = resolvedConfig.darkTheme)
-        } ?: if (resolvedConfig.darkTheme) ThemeColorDefaults.dark() else ThemeColorDefaults.light()
+    val preset = resolvedConfig.preset
+    val resolvedColors = remember(preset, darkTheme, resolvedConfig.accentColor, colors) {
+        colors ?: ThemeColorDefaults.forPreset(preset, darkTheme, resolvedConfig.accentColor)
     }
-    val resolvedTypography = remember(resolvedConfig.typography) {
-        ThemeTypographyDefaults.build(resolvedConfig.typography)
+    val style = remember(resolvedConfig) { resolvedConfig.styleTokens() }
+    val resolvedTypography = remember(preset, resolvedConfig.typography) {
+        resolvedConfig.presetTypography()
     }
-    val resolvedShapes = remember(resolvedConfig.cornerSmoothing, resolvedConfig.cornerScale) {
-        ShapeDefaults.tokens(
-            smoothing = resolvedConfig.cornerSmoothing,
-            scale = resolvedConfig.cornerScale,
-        )
+    val resolvedShapes = remember(style, resolvedConfig.cornerSmoothing, resolvedConfig.cornerScale) {
+        resolvedConfig.presetShapes(style)
     }
-    val resolvedSpacing = remember(resolvedConfig.spacingPreset) {
-        SpacingDefaults.tokens(resolvedConfig.spacingPreset)
+    val resolvedSpacing = remember(style.gapScale, resolvedConfig.spacingPreset) {
+        resolvedConfig.presetSpacing(style)
     }
 
     CompositionLocalProvider(
         LocalThemeConfig provides resolvedConfig,
+        LocalThemeStyle provides style,
         LocalThemeColors provides resolvedColors,
         LocalThemeTypography provides resolvedTypography,
         LocalThemeShapes provides resolvedShapes,

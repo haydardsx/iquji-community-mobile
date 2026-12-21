@@ -15,3 +15,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     for language in ("en", "zh"):
         (root / f"site/docs/{language}/changelog.md").write_text(page_content(root, language))
+    from guides import generated
+    for path, text in generated(root):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)

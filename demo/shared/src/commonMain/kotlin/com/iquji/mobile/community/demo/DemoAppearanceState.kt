@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.shape.CornerSmoothing
 import com.iquji.mobile.community.component.theme.GlassConfig
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
 import com.iquji.mobile.community.component.theme.IqujiThemeTokens
 import com.iquji.mobile.community.component.theme.SpacingPreset
 import com.iquji.mobile.community.component.theme.SurfaceStyle
@@ -29,6 +30,7 @@ import com.iquji.mobile.community.component.ui.IqujiCard
 import com.iquji.mobile.community.component.ui.IqujiChoice
 import com.iquji.mobile.community.component.ui.IqujiColorChoice
 import com.iquji.mobile.community.component.ui.IqujiColorPicker
+import com.iquji.mobile.community.component.ui.IqujiDropdownField
 import com.iquji.mobile.community.component.ui.IqujiSegmentedSelector
 import com.iquji.mobile.community.component.ui.IqujiSlider
 import com.iquji.mobile.community.component.ui.IqujiSwitchRow
@@ -38,12 +40,13 @@ import kotlin.math.roundToInt
 /** 全局实时外观实验室可变状态。 */
 @Stable
 public class DemoAppearanceState {
+    public var preset: IqujiThemePreset by mutableStateOf(IqujiThemePreset.Iquji)
     public var darkTheme: Boolean by mutableStateOf(false)
     public var customAccent: Color? by mutableStateOf(null)
     public var textSizePreset: TextSizePreset by mutableStateOf(TextSizePreset.Standard)
     public var typographyStylePreset: TypographyStylePreset by mutableStateOf(TypographyStylePreset.Standard)
     public var spacingPreset: SpacingPreset by mutableStateOf(SpacingPreset.Standard)
-    public var surfaceStyle: SurfaceStyle by mutableStateOf(SurfaceStyle.Frosted)
+    public var surfaceStyle: SurfaceStyle by mutableStateOf(SurfaceStyle.Minimal)
     public var smoothingPreset: CornerSmoothing by mutableStateOf(CornerSmoothing.Continuous)
     public var cornerScale: Float by mutableFloatStateOf(1.0f)
     public var glassEnabled: Boolean by mutableStateOf(true)
@@ -52,6 +55,7 @@ public class DemoAppearanceState {
 
     public fun toThemeConfig(): ThemeConfig =
         ThemeConfig(
+            preset = preset,
             darkTheme = darkTheme,
             accentColor = customAccent,
             typography = TypographyConfig(
@@ -71,17 +75,40 @@ public class DemoAppearanceState {
         )
 
     public fun resetDefaults() {
+        preset = IqujiThemePreset.Iquji
         customAccent = null
         textSizePreset = TextSizePreset.Standard
         typographyStylePreset = TypographyStylePreset.Standard
         spacingPreset = SpacingPreset.Standard
-        surfaceStyle = SurfaceStyle.Frosted
+        surfaceStyle = SurfaceStyle.Minimal
         smoothingPreset = CornerSmoothing.Continuous
         cornerScale = 1.0f
         glassEnabled = true
         blurRadiusDp = 22f
         reducedMotion = false
     }
+}
+
+private val presetChoices = IqujiThemePreset.entries.map { preset ->
+    val label = when (preset) {
+        IqujiThemePreset.Iquji -> "iquji"
+        IqujiThemePreset.Linear -> "线性风格"
+        IqujiThemePreset.Glassmorphism -> "玻璃拟态"
+        IqujiThemePreset.LiquidGlass -> "液态玻璃"
+        IqujiThemePreset.Aurora -> "极光风"
+        IqujiThemePreset.Claymorphism -> "黏土拟态"
+        IqujiThemePreset.Neumorphism -> "新拟态"
+        IqujiThemePreset.Cyberpunk -> "赛博朋克"
+        IqujiThemePreset.Pixel -> "像素风"
+        IqujiThemePreset.Y2K -> "Y2K"
+        IqujiThemePreset.HandDrawn -> "手绘风"
+        IqujiThemePreset.DarkLuxury -> "暗色奢华"
+        IqujiThemePreset.Bento -> "Bento 网格"
+        IqujiThemePreset.NeoBrutalism -> "新粗野主义"
+        IqujiThemePreset.Swiss -> "瑞士风格"
+        IqujiThemePreset.Editorial -> "杂志风"
+    }
+    IqujiChoice(preset.id, label)
 }
 
 private val AccentOptions = listOf(
@@ -104,15 +131,23 @@ public fun AppearanceLabPage(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     ) {
-        IqujiCard(glass = state.surfaceStyle == SurfaceStyle.Frosted) {
-            IqujiText("外观与材质模式", style = typography.titleSmall, color = tokens.ink)
+        IqujiCard {
+            IqujiDropdownField(
+                choices = presetChoices,
+                selected = state.preset.id,
+                onSelected = { id ->
+                    state.preset = IqujiThemePreset.fromId(id)
+                    state.customAccent = null
+                },
+                label = "主题风格",
+            )
             IqujiSwitchRow(
                 label = "深色外观 (Dark Theme)",
                 checked = state.darkTheme,
                 onCheckedChange = { state.darkTheme = it },
             )
             IqujiSwitchRow(
-                label = "默认毛玻璃容器 (Frosted Surface)",
+                label = "额外启用毛玻璃容器",
                 checked = state.surfaceStyle == SurfaceStyle.Frosted,
                 onCheckedChange = { state.surfaceStyle = if (it) SurfaceStyle.Frosted else SurfaceStyle.Minimal },
             )

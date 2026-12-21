@@ -52,7 +52,7 @@ public fun CoreToggleRow(
             .toggleable(
                 value = checked,
                 interactionSource = interactionSource,
-                indication = null,
+                indication = ControlIndication,
                 enabled = enabled,
                 role = role,
                 onValueChange = onCheckedChange,
@@ -87,7 +87,7 @@ public fun CoreSelectableRow(
             .selectable(
                 selected = selected,
                 interactionSource = interactionSource,
-                indication = null,
+                indication = ControlIndication,
                 enabled = enabled,
                 role = role,
                 onClick = onClick,

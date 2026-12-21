@@ -47,6 +47,8 @@ import com.iquji.mobile.community.component.core.pressScale
 import com.iquji.mobile.community.component.core.resolveSwipeRevealTarget
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.iquji.mobile.community.component.glass.surfaceFinish
+import com.iquji.mobile.community.component.theme.contrastingContentColor
 
 /**
  * 极简标准列表条目（ListItem）：
@@ -80,7 +82,8 @@ public fun IqujiListItem(
             .fillMaxWidth()
             .clip(shape)
             .background(tokens.surface, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape)
+            .surfaceFinish()
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape)
             .then(clickableModifier)
             .heightIn(min = 56.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -218,7 +221,7 @@ public fun IqujiSwipeActionRow(
             ) {
                 actions.forEach { action ->
                     val bg = if (action.destructive) tokens.critical else tokens.ink
-                    val fg = tokens.accentContrast
+                    val fg = contrastingContentColor(bg)
                     Box(
                         modifier = Modifier
                             .width(actionWidth)

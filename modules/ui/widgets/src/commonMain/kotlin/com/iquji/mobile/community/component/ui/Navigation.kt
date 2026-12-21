@@ -288,7 +288,7 @@ public fun IqujiNavigationTabs(
             .fillMaxWidth()
             .clip(containerShape)
             .background(tokens.controlTint, containerShape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, containerShape)
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, containerShape)
             .padding(4.dp),
     ) {
         Row(

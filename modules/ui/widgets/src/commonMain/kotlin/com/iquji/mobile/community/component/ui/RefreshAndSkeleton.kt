@@ -62,6 +62,10 @@ public fun IqujiSkeletonBlock(
     shape: Shape = IqujiThemeTokens.shapes.small,
 ) {
     val tokens = IqujiThemeTokens.colors
+    if (IqujiThemeTokens.config.reducedMotion) {
+        Box(modifier.background(tokens.controlFill, shape))
+        return
+    }
     val transition = rememberInfiniteTransition(label = "skeletonShimmer")
     val progress by transition.animateFloat(
         initialValue = -1f,
@@ -116,7 +120,7 @@ public fun IqujiSkeletonListItem(
             .fillMaxWidth()
             .clip(cardShape)
             .background(tokens.surface, cardShape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, cardShape)
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, cardShape)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -277,7 +281,7 @@ public fun IqujiNoticeBar(
             .fillMaxWidth()
             .clip(shape)
             .background(colors.container, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, colors.border, shape)
+            .border(IqujiThemeTokens.style.strokeWidth, colors.border, shape)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -54,6 +54,7 @@ import com.iquji.mobile.community.component.core.fractionToPercent
 import com.iquji.mobile.community.component.glass.GlassDefaults
 import com.iquji.mobile.community.component.glass.GlassSurface
 import com.iquji.mobile.community.component.glass.softShadow
+import com.iquji.mobile.community.component.glass.surfaceFinish
 
 /** 纯 Compose Canvas 驱动的极简旋转弧形加载器（无 Material 依赖）。 */
 @Composable
@@ -64,16 +65,17 @@ public fun IqujiCircularSpinner(
     color: Color = IqujiThemeTokens.colors.ink,
     trackColor: Color = IqujiThemeTokens.colors.hairline,
 ) {
-    val transition = rememberInfiniteTransition(label = "iqujiSpinner")
-    val startAngle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 880, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "spinnerRotation",
-    )
+    val startAngle = if (IqujiThemeTokens.config.reducedMotion) 0f else {
+        rememberInfiniteTransition(label = "iqujiSpinner").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 880, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "spinnerRotation",
+        ).value
+    }
     Canvas(modifier = modifier.size(size)) {
         val strokePx = strokeWidth.toPx()
         drawCircle(color = trackColor, style = Stroke(width = strokePx))
@@ -255,7 +257,8 @@ public fun IqujiAccordion(
             .fillMaxWidth()
             .clip(shape)
             .background(tokens.surface, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape),
+            .surfaceFinish()
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape),
     ) {
         CoreCollapsible(
             expanded = expanded,
@@ -306,7 +309,7 @@ public fun IqujiAvatar(
 ) {
     val tokens = IqujiThemeTokens.colors
     val resolvedBorderColor = if (borderSize > 0.dp && borderColor != Color.Unspecified) borderColor else tokens.hairline
-    val strokeWidth = if (borderSize > 0.dp) borderSize else IqujiThemeTokens.config.glass.hairlineWidth
+    val strokeWidth = if (borderSize > 0.dp) borderSize else IqujiThemeTokens.style.strokeWidth
     Image(
         painter = painter,
         contentDescription = contentDescription,
