@@ -75,7 +75,7 @@ public fun IqujiMultiSelectDialog(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 items(visible, key = IqujiChoice::key) { choice ->
                     val checked = choice.key in selected
@@ -95,9 +95,9 @@ public fun IqujiMultiSelectDialog(
                                 role = Role.Checkbox,
                                 onValueChange = { onSelectionChange(selectedKeys(selected, choice, it)) },
                             )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
                     ) {
                         val checkBoxShape = IqujiThemeTokens.shapes.small
                         Box(
@@ -214,7 +214,7 @@ public fun IqujiSearchDialog(
                                 role = Role.Button,
                                 onClick = { onSelect(option) },
                             )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {

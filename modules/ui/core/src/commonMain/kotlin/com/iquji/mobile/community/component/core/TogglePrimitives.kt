@@ -41,7 +41,7 @@ public fun CoreToggleRow(
     shape: Shape = IqujiThemeTokens.shapes.control,
     pressTargetScale: Float = 0.985f,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(12.dp),
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -57,8 +57,8 @@ public fun CoreToggleRow(
                 role = role,
                 onValueChange = onCheckedChange,
             )
-            .heightIn(min = 46.dp)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = IqujiThemeTokens.spacing.extraSmall, vertical = IqujiThemeTokens.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = horizontalArrangement,
         content = content,
@@ -76,7 +76,7 @@ public fun CoreSelectableRow(
     shape: Shape = IqujiThemeTokens.shapes.control,
     pressTargetScale: Float = 0.985f,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(12.dp),
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -92,8 +92,8 @@ public fun CoreSelectableRow(
                 role = role,
                 onClick = onClick,
             )
-            .heightIn(min = 46.dp)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = IqujiThemeTokens.spacing.extraSmall, vertical = IqujiThemeTokens.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = horizontalArrangement,
         content = content,

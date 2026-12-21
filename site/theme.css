@@ -464,7 +464,7 @@ body {
 .community-home__button--primary:hover {
   background: var(--iquji-action);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--iquji-action-text, #fff);
 }
 
 .community-home__button--primary:hover {

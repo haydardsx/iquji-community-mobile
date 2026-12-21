@@ -37,6 +37,8 @@ fun Save(dark: Boolean, id: String?, label: String, save: () -> Unit) {
 - Pair `actionPrimary` and `actionContent`. Use `accent` for emphasis. The default enabled primary button uses white on `#8C1C21`. Use a muted gray fill and gray content when disabled. Announce disabled and destructive states explicitly.
 - Test every preset in light and dark. Check focus, press, selection, disabled, loading, validation and recovery. Verify long translations, enlarged text, screen readers, the keyboard and back navigation. Check body text contrast of at least 4.5∶1 and essential boundaries of 3∶1. Allow 48 dp Android and 44 pt iOS touch targets.
 
+The suite exposes all five foundation modules. All 16 presets ship in `theme` starting with 0.3.0. Configure `surfaceStyle`, `spacingPreset`, `cornerRadius` (0–24 dp) and `accentColor` at the root. Keep `SurfaceStyle.Minimal` and null overrides to follow the preset. Use `GlassConfig(enabled = false)` for reduced transparency.
+
 ## Presets
 
 - iquji `iquji`
@@ -96,6 +98,8 @@ fun Save(dark: Boolean, id: String?, label: String, save: () -> Unit) {
 - 在组合内读取 `IqujiThemeTokens`。文字和表面取 `colors`，可缩放字体取 `typography`，布局取 `spacing` 与 `shapes`，描边、层次、动效取 `style`。遵循 `reducedMotion`，玻璃材质提供不透明回退。
 - 将 `actionPrimary` 与 `actionContent` 配对，强调文字取 `accent`。默认主按钮可用时采用 `#8C1C21` 红底白字，禁用时用灰底灰字。显式标明禁用和破坏性操作。
 - 每种风格均检查浅色和深色。覆盖焦点、按下、选中、禁用、加载、校验与恢复。检查长译文、放大字体、读屏、软键盘和返回。正文对比度至少 4.5∶1，关键边界至少 3∶1。触控区域 Android 留足 48 dp，iOS 留足 44 pt。
+
+完整包已包含五个基础模块。0.3.0 起，16 种风格都在 `theme` 中。根节点统一设置 `surfaceStyle`、`spacingPreset`、`cornerRadius`（0–24 dp）与 `accentColor`。材质为 `SurfaceStyle.Minimal`、圆角与主色为 `null` 时跟随风格。减少透明度时传入 `GlassConfig(enabled = false)`。
 
 ## 风格
 

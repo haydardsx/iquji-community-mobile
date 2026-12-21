@@ -47,7 +47,7 @@ internal fun presetColors(preset: IqujiThemePreset, dark: Boolean, customAccent:
         else -> mix(canvas, Color.White, 0.70f)
     }
     val ink = if (dark) mix(Color.White, canvas, 0.05f) else Color(palette.ink)
-    val action = customAccent ?: Color(palette.action)
+    val action = customAccent?.takeUnless { it == Color.Unspecified }?.copy(alpha = 1f) ?: Color(palette.action)
     val base = ThemeColorDefaults.derive(action, dark, canvas, surface, ink)
     val onAction = contrastingContentColor(action)
     val tone = if (dark) Color.White else Color.Black
@@ -70,7 +70,7 @@ internal fun presetColors(preset: IqujiThemePreset, dark: Boolean, customAccent:
         return mix(color, tone, high)
     }
 
-    val accent = readable(customAccent ?: if (dark) Color(palette.bright) else action)
+    val accent = readable(if (dark && (customAccent == null || customAccent == Color.Unspecified)) Color(palette.bright) else action)
     val edge = when (preset) {
         IqujiThemePreset.NeoBrutalism, IqujiThemePreset.Pixel -> ink
         IqujiThemePreset.HandDrawn -> ink.copy(alpha = 0.86f)
@@ -106,5 +106,27 @@ internal fun presetColors(preset: IqujiThemePreset, dark: Boolean, customAccent:
         glassElevated = base.surfaceElevated.copy(alpha = glassAlpha + 0.06f),
         glassOverlay = base.surfaceElevated.copy(alpha = 0.96f),
         glassEdgeHighlight = Color.White.copy(alpha = if (dark) 0.15f else 0.68f),
+    )
+}
+
+/** 材质只调整半透明表面，保留风格主色与宿主覆盖的文字、状态色。 */
+internal fun ThemeConfig.surfaceColors(colors: ThemeColors): ThemeColors {
+    if (!allowsTransparency) {
+        return colors.copy(
+            glassSurface = colors.surface.copy(alpha = 1f),
+            glassElevated = colors.surfaceElevated.copy(alpha = 1f),
+            glassOverlay = colors.surfaceElevated.copy(alpha = 1f),
+            glassEdgeHighlight = Color.Transparent,
+        )
+    }
+    if (surfaceStyle == SurfaceStyle.Minimal) return colors
+    val clear = surfaceStyle == SurfaceStyle.Glass
+    return colors.copy(
+        glassSurface = colors.surface.copy(alpha = if (clear) 0.68f else 0.86f),
+        glassElevated = colors.surfaceElevated.copy(alpha = if (clear) 0.76f else 0.90f),
+        glassOverlay = colors.surfaceElevated.copy(alpha = if (clear) 0.90f else 0.96f),
+        glassEdgeHighlight = Color.White.copy(
+            alpha = if (colors.isDark) (if (clear) 0.25f else 0.10f) else (if (clear) 0.84f else 0.45f),
+        ),
     )
 }

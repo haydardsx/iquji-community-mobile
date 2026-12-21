@@ -45,7 +45,7 @@ public fun IqujiOneTimeCodeField(
     val tokens = IqujiThemeTokens.colors
     val cellShape = IqujiThemeTokens.shapes.control
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small)) {
         if (label.isNotBlank()) {
             IqujiText(
                 text = label,
@@ -64,7 +64,7 @@ public fun IqujiOneTimeCodeField(
             val activeIndex = bounded.length.coerceAtMost(length - 1)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
             ) {
                 for (index in 0 until length) {
                     val char = bounded.getOrNull(index)

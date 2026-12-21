@@ -23,8 +23,18 @@ export const presets = [
 
 type Mode = 'light' | 'dark' | 'system';
 export type Choice = typeof presets[number];
-export type Preferences = { preset: Choice['id']; mode: Mode };
-export const defaults: Preferences = { preset: 'iquji', mode: 'system' };
+export type Preferences = {
+  preset: Choice['id'];
+  mode: Mode;
+  density: 'Compact' | 'Standard' | 'Relaxed';
+  material: 'Minimal' | 'Solid' | 'Frosted' | 'Glass';
+  radius: number | null;
+  accent: string | null;
+};
+export const defaults: Preferences = {
+  preset: 'iquji', mode: 'system', density: 'Standard', material: 'Minimal', radius: null, accent: null,
+};
+export const presetDefaults = colors;
 const key = 'community-mobile:appearance';
 let saved: Preferences | undefined;
 const listeners = new Set<() => void>();
@@ -33,6 +43,10 @@ function parse(raw: string | null): Preferences {
   try {
     const data = JSON.parse(raw ?? 'null');
     return {
+      density: ['Compact', 'Relaxed'].includes(data?.density) ? data.density : 'Standard',
+      material: ['Solid', 'Glass', 'Frosted'].includes(data?.material) ? data.material : 'Minimal',
+      radius: Number.isInteger(data?.radius) && data.radius >= 0 && data.radius <= 24 ? data.radius : null,
+      accent: typeof data?.accent === 'string' && /^#[0-9a-f]{6}$/i.test(data.accent) ? data.accent : null,
       preset: presets.find(p => p.id === data?.preset)?.id ?? 'iquji',
       mode: data?.mode === 'dark' || data?.mode === 'light' ? data.mode : 'system',
     };
@@ -69,21 +83,51 @@ export function usePreferences() {
   return useSyncExternalStore(subscribe, read, () => defaults);
 }
 export function useSiteTheme() {
-  const { preset, mode } = usePreferences();
+  const value = usePreferences();
+  const { preset, mode, radius, accent, density, material } = value;
   const { theme, setTheme } = useContext(ThemeContext);
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const next = mode === 'system' ? (query.matches ? 'dark' : 'light') : mode;
-      document.documentElement.dataset.preset = preset;
+      const root = document.documentElement;
+      Object.assign(root.dataset, { preset, density, material });
+      root.style.setProperty('--iquji-radius', radius === null ? null : radius + 'px');
+      root.style.setProperty('--iquji-action', accent);
+      root.style.setProperty('--iquji-action-text', accent && luminance(accent) > 0.179 ? '#000' : '#fff');
+      root.style.setProperty('--iquji-accent', accent && readableAccent(accent, next === 'dark', colors[preset]));
       if (next !== theme) setTheme?.(next);
     };
     apply();
     if (mode !== 'system') return;
     query.addEventListener('change', apply);
     return () => query.removeEventListener('change', apply);
-  }, [mode, preset, theme, setTheme]);
-  return { preset, mode };
+  }, [mode, preset, theme, setTheme, radius, accent, density, material]);
+  return value;
+}
+
+function channels(hex: string) {
+  return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+}
+
+function luminance(hex: string) {
+  return channels(hex).reduce((sum, n, i) => {
+    const s = n / 255;
+    return sum + [0.2126, 0.7152, 0.0722][i] * (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4);
+  }, 0);
+}
+
+// 自定义填色保持原值，文字与焦点在最不利背景上单独调整明度。
+function readableAccent(hex: string, dark: boolean, palette: typeof colors[keyof typeof colors]) {
+  const surface = dark ? Math.max(luminance(palette.raised), luminance(palette.night)) : luminance(palette.paper);
+  const rgb = channels(hex);
+  for (let step = 0; step <= 40; step++) {
+    const candidate = '#' + rgb.map(n =>
+      Math.round(n + ((dark ? 255 : 0) - n) * step / 40).toString(16).padStart(2, '0')).join('');
+    const ratio = (luminance(candidate) + 0.05) / (surface + 0.05);
+    if ((dark ? ratio : 1 / ratio) >= 5.6) return candidate;
+  }
+  return dark ? '#fff' : '#000';
 }
 
 // 站点和缩略预览均读取原生主题的语义色。

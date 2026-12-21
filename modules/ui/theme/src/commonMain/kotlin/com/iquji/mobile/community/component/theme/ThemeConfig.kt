@@ -17,13 +17,19 @@ import com.iquji.mobile.community.component.shape.CornerSmoothing
 import com.iquji.mobile.community.component.shape.ShapeDefaults
 import com.iquji.mobile.community.component.shape.ShapeTokens
 
-/** 默认表面渲染风格：极简纯色细描边或半透明毛玻璃。 */
+/** 独立于配色和圆角的表面材质。关闭 [GlassConfig.enabled] 时始终使用不透明表面。 */
 public enum class SurfaceStyle {
-    /** 优先保持纯净中性表面，仅悬浮导航与弹窗使用毛玻璃。 */
+    /** 沿用预设材质。默认风格的卡片使用实色，悬浮导航与弹窗使用玻璃。 */
     Minimal,
 
     /** 卡片与分组容器默认启用半透明毛玻璃材质。 */
     Frosted,
+
+    /** 实色表面，无背景模糊和材质高光。 */
+    Solid,
+
+    /** 玻璃表面，保留更多背景颜色和边缘高光。 */
+    Glass,
 }
 
 /** 全局毛玻璃材质及实时模糊偏好配置。 */
@@ -53,7 +59,12 @@ public data class ThemeConfig(
     val glass: GlassConfig = GlassConfig(),
     val reducedMotion: Boolean = false,
     val preset: IqujiThemePreset = IqujiThemePreset.Iquji,
-)
+    /** 控件基准圆角，范围 0–24 dp。指定时优先于预设和 cornerScale，面板等按比例派生。 */
+    val cornerRadius: Dp? = null,
+) {
+    /** 宿主可在系统要求减少透明度时关闭 glass.enabled，同时禁用模糊和半透明填色。 */
+    public val allowsTransparency: Boolean get() = glass.enabled && surfaceStyle != SurfaceStyle.Solid
+}
 
 /** 当前子树默认文本/图标前景色上下文（无 Material 依赖）。 */
 public val LocalContentColor = compositionLocalOf { Color.Unspecified }
@@ -120,14 +131,17 @@ public fun IqujiTheme(
         if (config.darkTheme == darkTheme) config else config.copy(darkTheme = darkTheme)
     }
     val preset = resolvedConfig.preset
-    val resolvedColors = remember(preset, darkTheme, resolvedConfig.accentColor, colors) {
+    val palette = remember(preset, darkTheme, resolvedConfig.accentColor, colors) {
         colors ?: ThemeColorDefaults.forPreset(preset, darkTheme, resolvedConfig.accentColor)
+    }
+    val resolvedColors = remember(palette, resolvedConfig.surfaceStyle, resolvedConfig.allowsTransparency) {
+        resolvedConfig.surfaceColors(palette)
     }
     val style = remember(resolvedConfig) { resolvedConfig.styleTokens() }
     val resolvedTypography = remember(preset, resolvedConfig.typography) {
         resolvedConfig.presetTypography()
     }
-    val resolvedShapes = remember(style, resolvedConfig.cornerSmoothing, resolvedConfig.cornerScale) {
+    val resolvedShapes = remember(style.radii, preset, resolvedConfig.cornerSmoothing) {
         resolvedConfig.presetShapes(style)
     }
     val resolvedSpacing = remember(style.gapScale, resolvedConfig.spacingPreset) {

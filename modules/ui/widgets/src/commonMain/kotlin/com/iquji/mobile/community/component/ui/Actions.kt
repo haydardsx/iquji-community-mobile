@@ -109,7 +109,10 @@ public fun IqujiButton(
     glass: Boolean = false,
     shape: Shape = IqujiThemeTokens.shapes.control,
     colors: IqujiButtonColors = IqujiButtonDefaults.colors(style = style, glass = glass),
-    contentPadding: PaddingValues = IqujiButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PaddingValues(
+        horizontal = IqujiThemeTokens.spacing.large + 2.dp,
+        vertical = IqujiThemeTokens.spacing.small + 2.dp,
+    ),
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -151,9 +154,9 @@ public fun IqujiButton(
                 },
             )
             .coreClickable(interactions, enabled = enabled, role = Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = 44.dp)
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(
@@ -196,7 +199,7 @@ public fun IqujiIconButton(
         modifier = modifier
             .semantics { contentDescription = label }
             .pressScale(interactions, enabled, targetScale = 0.92f)
-            .size(44.dp)
+            .size(48.dp)
             .clip(shape)
             .background(bg, shape)
             .then(
@@ -263,8 +266,8 @@ public fun IqujiFilterChip(
             .border(IqujiThemeTokens.style.strokeWidth, border, shape)
             .semantics { this.selected = selected }
             .coreClickable(interactions, enabled = enabled, role = Role.Checkbox, onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small),
         contentAlignment = Alignment.Center,
     ) {
         IqujiText(
@@ -336,7 +339,7 @@ public fun IqujiFloatingActionButton(
                     },
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.CenterHorizontally),
         ) {
             CompositionLocalProvider(IqujiLocalContentColor provides fg) {
                 Box(Modifier.clearAndSetSemantics {}) { icon() }

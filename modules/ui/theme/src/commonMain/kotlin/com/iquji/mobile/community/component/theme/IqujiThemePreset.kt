@@ -65,15 +65,18 @@ internal fun ThemeConfig.styleTokens(): ThemeStyleTokens {
         frosted: Boolean = false,
     ): ThemeStyleTokens {
         val width = glass.hairlineWidth * (stroke / 0.75f)
+        val radius = cornerRadius?.takeIf { it.value.isFinite() }?.value?.coerceIn(0f, 24f)
+        val scale = if (cornerScale.isFinite()) cornerScale.coerceAtLeast(0f) else 1f
+        val panelRadius = radius?.times(1.5f) ?: (panel * scale)
         return ThemeStyleTokens(
             preset = preset,
             radii = CornerRadiiTokens(
-                small = (control * 0.55f).coerceAtMost(7f).dp,
-                control = control.dp,
-                panel = panel.dp,
-                sheet = (panel * 1.4f).dp,
-                overlay = (panel * 1.2f).dp,
-                pill = pill.dp,
+                small = ((radius?.times(0.5f)) ?: ((control * 0.55f).coerceAtMost(7f) * scale)).dp,
+                control = (radius ?: (control * scale)).dp,
+                panel = panelRadius.dp,
+                sheet = (panelRadius * 1.4f).dp,
+                overlay = (panelRadius * 1.2f).dp,
+                pill = radius?.dp ?: if (pill == 999) pill.dp else (pill * scale).dp,
             ),
             strokeWidth = width,
             focusWidth = maxOf(2.dp, width + 0.5.dp),
@@ -85,39 +88,39 @@ internal fun ThemeConfig.styleTokens(): ThemeStyleTokens {
             gapScale = gap,
             light = Color(light),
             shade = Color(shade),
-            frosted = surfaceStyle == SurfaceStyle.Frosted || (frosted && glass.enabled),
+            frosted = allowsTransparency && (frosted || surfaceStyle != SurfaceStyle.Minimal),
         )
     }
 
     return when (preset) {
         IqujiThemePreset.Iquji ->
-            style(9, 14, 0xFFFFFFFF, 0xFF302732, elevation = 0.8f, gap = 0.95f, duration = 145)
+            style(8, 12, 0xFFFFFFFF, 0xFF302732, elevation = 0.8f, gap = 0.95f, duration = 145)
         IqujiThemePreset.Linear ->
             style(6, 9, 0xFFFFFFFF, 0xFF252532, elevation = 0.28f, gap = 0.85f, duration = 125, pill = 6)
         IqujiThemePreset.Glassmorphism ->
-            style(13, 20, 0xFFFFEFBC, 0xFF9A5827, stroke = 1f, frosted = true, duration = 185)
+            style(10, 15, 0xFFFFEFBC, 0xFF9A5827, stroke = 1f, frosted = true, duration = 185)
         IqujiThemePreset.LiquidGlass ->
-            style(23, 30, 0xFFCCF9FF, 0xFF3171BF, stroke = 1.25f, elevation = 1.15f,
+            style(16, 20, 0xFFCCF9FF, 0xFF3171BF, stroke = 1.25f, elevation = 1.15f,
                 duration = 210, press = 0.94f, frosted = true)
         IqujiThemePreset.Aurora ->
-            style(16, 22, 0xFF44E1BE, 0xFFA277FF, duration = 220)
+            style(12, 16, 0xFF44E1BE, 0xFFA277FF, duration = 220)
         IqujiThemePreset.Claymorphism ->
-            style(19, 26, 0xFFFFF3D4, 0xFF8D507D, elevation = 1.3f, offset = 3, press = 0.94f, gap = 1.1f)
+            style(14, 18, 0xFFFFF3D4, 0xFF8D507D, elevation = 1.3f, offset = 3, press = 0.94f, gap = 1.1f)
         IqujiThemePreset.Neumorphism ->
-            style(14, 21, 0xFFFFFFFF, 0xFF304367, offset = 4, gap = 1.08f, duration = 195)
+            style(10, 14, 0xFFFFFFFF, 0xFF304367, offset = 3, gap = 1.08f, duration = 195)
         IqujiThemePreset.Cyberpunk ->
             style(3, 5, 0xFF00EEF9, 0xFFFF258A, stroke = 1.25f, duration = 95, pill = 3)
         IqujiThemePreset.Pixel ->
             style(4, 6, 0xFFFFDA4B, 0xFF241344, stroke = 2f, elevation = 0f, offset = 3,
                 duration = 65, press = 1f, pill = 4)
         IqujiThemePreset.Y2K ->
-            style(20, 22, 0xFF90E6FF, 0xFFE67ADC, stroke = 1.25f, duration = 180)
+            style(14, 18, 0xFF90E6FF, 0xFFE67ADC, stroke = 1.25f, duration = 180)
         IqujiThemePreset.HandDrawn ->
             style(7, 12, 0xFFFFD47F, 0xFF553E2C, stroke = 1.5f, elevation = 0.2f, gap = 1.08f, pill = 8)
         IqujiThemePreset.DarkLuxury ->
             style(5, 9, 0xFFEFCB8C, 0xFF654223, elevation = 0.65f, gap = 1.12f, duration = 235, pill = 5)
         IqujiThemePreset.Bento ->
-            style(13, 25, 0xFFD9F770, 0xFF5A7426, elevation = 0.4f, gap = 1.07f)
+            style(10, 16, 0xFFD9F770, 0xFF5A7426, elevation = 0.4f, gap = 1.07f)
         IqujiThemePreset.NeoBrutalism ->
             style(4, 7, 0xFFFFD64B, 0xFF141418, stroke = 2.25f, elevation = 0f, offset = 4,
                 duration = 90, press = 0.99f, pill = 4)

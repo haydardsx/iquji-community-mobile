@@ -41,7 +41,7 @@ public fun IqujiSettingsGroup(
     val tokens = IqujiThemeTokens.colors
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
     ) {
         if (!title.isNullOrBlank()) {
             IqujiText(
@@ -104,13 +104,13 @@ public fun IqujiSettingsRow(
                 Modifier
             },
         )
-        .heightIn(min = 54.dp)
-        .padding(horizontal = 16.dp, vertical = 12.dp)
+        .heightIn(min = maxOf(48.dp, 54.dp * IqujiThemeTokens.config.spacingPreset.factor))
+        .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium)
 
     Row(
         modifier = rowModifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     ) {
         leading?.let { slot ->
             CompositionLocalProvider(

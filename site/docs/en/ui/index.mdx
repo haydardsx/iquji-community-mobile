@@ -5,23 +5,42 @@ description: "Install the UI library, choose foundation modules and try Compose 
 
 # Compose UI Components
 
-Choose one of 16 styles and a color mode in Appearance. Open a component, try it in the phone preview and expand the Kotlin source below it.
+## Install the components and all 16 styles
 
-## Installation
-
-Add `google()` and `mavenCentral()` to your Gradle configuration, then depend on the full UI suite or individual foundation modules (`shape`, `blur`, `glass`, `theme`, `core`):
+Add `google()` and `mavenCentral()` to your Gradle repositories. For buttons, forms, dialogs and [page examples](/examples), add the full suite once. It exposes all five foundation modules.
 
 ```kotlin
 kotlin.sourceSets.commonMain.dependencies {
-    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.2.1")
-    // Or pick standalone foundation artifacts directly:
-    // implementation("com.iquji.mobile.community.component:shape:0.2.1")
-    // implementation("com.iquji.mobile.community.component:blur:0.2.1")
-    // implementation("com.iquji.mobile.community.component:glass:0.2.1")
-    // implementation("com.iquji.mobile.community.component:theme:0.2.1")
-    // implementation("com.iquji.mobile.community.component:core:0.2.1")
+    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.3.0")
 }
 ```
+
+## Choose a style in your app
+
+Since 0.3.0, [all 16 styles](/styles) are values of `IqujiThemePreset` in `theme`. Change `preset` to switch styles. This example uses Neumorphism and follows the system color mode.
+
+```kotlin
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
+import com.iquji.mobile.community.component.theme.ThemeConfig
+import com.iquji.mobile.community.component.ui.IqujiTheme
+
+@Composable
+fun AppTheme(content: @Composable () -> Unit) {
+    val config = ThemeConfig(
+        darkTheme = isSystemInDarkTheme(),
+        preset = IqujiThemePreset.Neumorphism,
+    )
+    IqujiTheme(darkTheme = config.darkTheme, config = config, content = content)
+}
+```
+
+Open Appearance at the top right to adjust material, density, radius and accent. Choose **Copy Kotlin config** to replace `ThemeConfig(...)` above. See [Theme and configuration](/ui/theme) for imports. The site saves preferences locally. Store user choices separately in your app.
+
+## When to install a foundation module
+
+For custom components, select [theme](/ui/theme) for presets and tokens, [shape](/ui/shape) for corners, [blur](/ui/blur) for blur, [glass](/ui/glass) for glass surfaces, or [core](/ui/core) for interaction. With `theme` alone, use the API in `component.theme`. Buttons and other widgets require the suite. [See Maven coordinates](/reference).
 
 ## All components
 

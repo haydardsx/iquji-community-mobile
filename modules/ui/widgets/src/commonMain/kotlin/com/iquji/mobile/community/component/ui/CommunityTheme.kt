@@ -1,7 +1,6 @@
 package com.iquji.mobile.community.component.ui
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -133,7 +132,7 @@ public fun rememberIqujiSnackbarState(): IqujiSnackbarState = rememberNoticeHost
 @Composable
 public fun Modifier.iqujiSoftShadow(
     level: IqujiShadowLevel,
-    shape: Shape = RoundedCornerShape(IqujiThemeTokens.radii.panel),
+    shape: Shape = IqujiThemeTokens.shapes.panel,
 ): Modifier = softShadow(level, shape)
 
 /**

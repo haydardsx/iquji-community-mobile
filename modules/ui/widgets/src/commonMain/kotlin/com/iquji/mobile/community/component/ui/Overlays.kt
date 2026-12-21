@@ -73,8 +73,8 @@ public fun IqujiGlassDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 22.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = IqujiThemeTokens.spacing.extraLarge, vertical = IqujiThemeTokens.spacing.large),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             ) {
                 CompositionLocalProvider(IqujiLocalContentColor provides tokens.ink) {
                     content()
@@ -155,8 +155,8 @@ public fun IqujiActionSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                    .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 Box(
                     modifier = Modifier
@@ -267,9 +267,9 @@ public fun IqujiSnackbarHost(
             ),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             ) {
                 IqujiText(
                     text = data.message,
@@ -355,7 +355,7 @@ public fun IqujiModalSheet(
         if (!title.isNullOrBlank() || !subtitle.isNullOrBlank()) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 title?.takeIf { it.isNotBlank() }?.let { headingText ->
                     IqujiText(

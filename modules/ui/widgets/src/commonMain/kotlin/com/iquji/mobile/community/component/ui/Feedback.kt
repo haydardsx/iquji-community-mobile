@@ -204,9 +204,9 @@ public fun IqujiProgressOverlay(
                 style = GlassDefaults.overlay(shape = overlayShape),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
+                    modifier = Modifier.padding(IqujiThemeTokens.spacing.extraLarge),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
                 ) {
                     IqujiCircularSpinner(size = 28.dp, strokeWidth = 2.4.dp, color = tokens.ink, trackColor = tokens.hairline)
                     if (bounded != null) {
@@ -271,7 +271,7 @@ public fun IqujiAccordion(
                             role = Role.Button,
                             onClick = { onExpandedChange(!expanded) },
                         )
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {

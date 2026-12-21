@@ -122,7 +122,7 @@ public fun IqujiLogViewer(
                     items(matches, key = IqujiLogEntry::id) { entry ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                             verticalAlignment = Alignment.Top,
                         ) {
                             entry.level?.let { lvl ->
@@ -181,7 +181,7 @@ public fun IqujiStatusBanner(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
             ) {
                 Box(
                     modifier = Modifier
@@ -226,7 +226,7 @@ public fun IqujiEmptyState(
             .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape)
             .padding(horizontal = 24.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
     ) {
         IqujiText(title, Modifier.semantics { heading() }, style = IqujiThemeTokens.typography.titleSmall, color = tokens.ink)
         body?.let { IqujiText(it, style = IqujiThemeTokens.typography.bodySmall, color = tokens.muted) }
@@ -247,7 +247,7 @@ public fun IqujiColorPalette(
 ) {
     val tokens = IqujiThemeTokens.colors
     val rowShape = IqujiThemeTokens.shapes.control
-    Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall)) {
         options.forEach { option ->
             val isSelected = selected == option.color
             val ringWidth by animateDpAsState(
@@ -264,7 +264,7 @@ public fun IqujiColorPalette(
                     .selectable(isSelected, role = Role.RadioButton, onClick = { onSelect(option.color) })
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             ) {
                 Box(
                     modifier = Modifier

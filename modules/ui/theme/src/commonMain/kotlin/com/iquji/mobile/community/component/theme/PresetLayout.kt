@@ -68,13 +68,13 @@ internal fun ThemeConfig.presetTypography(): ThemeTypography {
 }
 
 internal fun ThemeConfig.presetShapes(style: ThemeStyleTokens): ShapeTokens {
-    val base = ShapeDefaults.tokens(cornerSmoothing, cornerScale, style.radii)
+    val base = ShapeDefaults.tokens(smoothing = cornerSmoothing, radii = style.radii)
     fun create(radius: Dp): Shape = when (preset) {
         IqujiThemePreset.Pixel, IqujiThemePreset.Cyberpunk, IqujiThemePreset.HandDrawn ->
             CutOutline(radius, preset)
         else -> SmoothRoundedCornerShape(radius, cornerSmoothing)
     }
-    val pill = if (base.radii.pill == 999.dp) base.pill else create(base.radii.pill * cornerScale.coerceAtLeast(0f))
+    val pill = if (base.radii.pill == 999.dp) base.pill else create(base.radii.pill)
     return when (preset) {
         IqujiThemePreset.Pixel, IqujiThemePreset.Cyberpunk, IqujiThemePreset.HandDrawn -> base.copy(
             small = create(base.radii.small),

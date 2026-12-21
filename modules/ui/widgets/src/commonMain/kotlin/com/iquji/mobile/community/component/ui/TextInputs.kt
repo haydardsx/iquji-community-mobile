@@ -161,11 +161,11 @@ public fun IqujiFieldShell(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 46.dp)
+                        .heightIn(min = 48.dp)
                         .clip(shape)
                         .background(fill, shape)
                         .border(if (focused || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, border, shape)
-                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                        .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -224,7 +224,7 @@ public fun IqujiTextField(
     )
 }
 
-/** 搜索输入框：胶囊式圆角容器，配合极简微粒清楚按钮。 */
+/** 搜索输入框沿用常规控件轮廓，清除按钮使用小号圆角。 */
 @Composable
 public fun IqujiSearchField(
     query: String,
@@ -242,15 +242,14 @@ public fun IqujiSearchField(
         placeholder = label,
         modifier = modifier,
         enabled = enabled,
-        shape = IqujiThemeTokens.shapes.pill,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }),
         trailing = if (query.isNotEmpty() && enabled) {
             {
                 Box(
                     modifier = Modifier
-                        .clip(IqujiThemeTokens.shapes.pill)
-                        .background(tokens.controlTint, IqujiThemeTokens.shapes.pill)
+                        .clip(IqujiThemeTokens.shapes.small)
+                        .background(tokens.controlTint, IqujiThemeTokens.shapes.small)
                         .clickable { onQueryChange("") }
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 ) {
@@ -340,7 +339,7 @@ public fun IqujiDropdownField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .pressScale(interactions, enabled, targetScale = 0.985f)
-                    .heightIn(min = 46.dp)
+                    .heightIn(min = 48.dp)
                     .clip(shape)
                     .background(if (enabled) tokens.controlFill else tokens.disabledFill, shape)
                     .border(if (expanded) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, borderColor, shape)
@@ -350,7 +349,7 @@ public fun IqujiDropdownField(
                         role = Role.Button,
                         onClick = { expanded = !expanded },
                     )
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -409,9 +408,9 @@ public fun IqujiDropdownField(
                                                         onSelected(choice.key)
                                                         expanded = false
                                                     }
-                                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                                             ) {
                                                 Column(Modifier.weight(1f)) {
                                                     IqujiText(
@@ -526,7 +525,7 @@ public fun IqujiTextArea(
                         .clip(shape)
                         .background(fillColor, shape)
                         .border(if (focused || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, borderColor, shape)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
                 ) {
                     if (effectiveValue.isEmpty() && placeholder.isNotEmpty()) {
                         IqujiText(
@@ -542,7 +541,7 @@ public fun IqujiTextArea(
         if (!supportingText.isNullOrBlank() || maxLength != null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {

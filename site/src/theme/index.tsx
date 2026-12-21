@@ -53,7 +53,7 @@ export function Nav() {
       <button className="mobile-menu" type="button" aria-label={menu} onClick={() => drawer.current?.showModal()}>
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor" strokeWidth="1.6"/></svg>
       </button>
-      <Link className="mobile-logo" href={base}><img src="/favicon.svg" width="26" height="26" alt=""/>
+      <Link className="mobile-logo" aria-label="IQuji Community Mobile" href={base}><img src="/favicon.svg" width="26" height="26" alt=""/>
         <span>IQuji Community</span> Mobile</Link>
       <Sections/>
       <div className="mobile-tools">

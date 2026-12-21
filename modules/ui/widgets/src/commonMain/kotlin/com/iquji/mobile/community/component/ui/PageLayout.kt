@@ -188,7 +188,7 @@ public fun IqujiSectionHeader(
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             IqujiText(
@@ -231,7 +231,7 @@ public fun IqujiStickyBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(windowInsets)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             content = content,
@@ -287,7 +287,7 @@ public fun IqujiScaffold(
     BackdropHost(state = backdropState) {
         val activeModals = LocalModalBlur.current?.activeModalCount ?: 0
         val modalBlurDp by animateDpAsState(
-            targetValue = if (activeModals > 0 && IqujiThemeTokens.config.glass.enabled) 10.dp else 0.dp,
+            targetValue = if (activeModals > 0 && IqujiThemeTokens.config.allowsTransparency) 10.dp else 0.dp,
             animationSpec = MotionDefaults.overlayTween(),
             label = "modalDepthBlur",
         )

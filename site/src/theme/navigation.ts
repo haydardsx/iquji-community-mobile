@@ -17,10 +17,22 @@ export const sections: Section[] = [
   { zh: '组件', en: 'Components', groups: COMPONENT_CATEGORIES.map(c => group(c.labelZh, c.labelEn,
     MOBILE_COMPONENTS.filter(item => item.category === c.id && !foundations.includes(item.id)).map(item => component(item.id)),
   )) },
-  { zh: '页面示例', en: 'Examples', groups: [group('完整页面', 'Screens', [
-    page('examples', '页面组合', 'Page patterns'), page('examples/form', '新建清单', 'Create a list'),
-    page('examples/library', '图书列表与详情', 'Books & details'), page('examples/preferences', '阅读设置', 'Reading preferences'),
-  ])] },
+  { zh: '页面示例', en: 'Examples', groups: [
+    group('概览', 'Overview', [page('examples', '页面组合', 'Page patterns')]),
+    group('活动与出行', 'Outings', [
+      page('examples/search', '活动搜索', 'Event search'),
+      page('examples/booking', '分步预约', 'Workshop booking'),
+      page('examples/review', '活动评价', 'Workshop feedback'),
+      page('examples/packing', '行李清单', 'Packing checklist'),
+      page('examples/inbox', '通知收件箱', 'Notification inbox'),
+    ]),
+    group('阅读与统计', 'Reading', [
+      page('examples/form', '新建清单', 'Create a list'),
+      page('examples/library', '图书列表与详情', 'Books & details'),
+      page('examples/preferences', '阅读设置', 'Reading preferences'),
+      page('examples/report', '阅读周报', 'Weekly report'),
+    ]),
+  ] },
   { zh: '主题与样式', en: 'Styles', groups: [
     group('外观', 'Appearance', [page('styles', '风格与令牌', 'Presets & tokens'), component('theme')]),
     group('形状与材质', 'Shapes & materials', ['shape', 'glass', 'blur'].map(component)),

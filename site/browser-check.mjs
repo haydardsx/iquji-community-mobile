@@ -1,7 +1,7 @@
 /** 在构建好的站点中验证外观切换、Compose 实际绘制和交互状态。 */
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { createReadStream, statSync, readFileSync } from 'node:fs';
+import { createReadStream, statSync, readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
@@ -11,9 +11,12 @@ const root = resolve(import.meta.dirname, 'dist');
 const { presets, components } = JSON.parse(readFileSync(resolve(root, 'design.json'), 'utf8'));
 assert.deepEqual(components.map(c => c.id), MOBILE_COMPONENTS.map(c => c.id));
 assert.equal(new Set(presets).size, 16);
+const screens = readdirSync(resolve(import.meta.dirname, 'docs/en/examples'))
+  .filter(file => file.endsWith('.mdx') && file !== 'index.mdx')
+  .map(file => file.slice(0, -4));
 const previews = [
   { id: 'hero', path: '/' },
-  ...['form', 'library', 'preferences'].map(name => ({ id: 'example-' + name, path: '/examples/' + name })),
+  ...screens.map(name => ({ id: 'example-' + name, path: '/examples/' + name })),
   ...components,
 ];
 
@@ -38,7 +41,7 @@ const errors = [];
 const desktop = { width: 1780, height: 1500 };
 const phone = 'iframe.phone-bezel__frame';
 const menu = '#mobile-appearance';
-const modeButton = mode => menu + ' [data-mode="' + mode + '"]';
+const modeButton = mode => '#mobile-modes [data-mode="' + mode + '"]';
 const presetButton = id => menu + ' [data-preset-id="' + id + '"]';
 const preview = page => page.frameLocator(phone);
 
@@ -126,22 +129,29 @@ async function matrix(page, { id, path }) {
   // 相邻预设交替切换模式，保证每次都发生可观察的变化。
   for (const [i, preset] of presets.entries()) {
     await page.locator(presetButton(preset)).click();
+    await page.keyboard.press('Escape');
     for (const mode of i % 2 ? ['dark', 'light'] : ['light', 'dark']) {
-      await page.locator(modeButton(mode)).click();
+      if (await page.locator(modeButton(mode)).getAttribute('aria-pressed') !== 'true') {
+        await page.locator('.mode-options').click();
+        await page.locator(modeButton(mode)).click();
+      }
       await checkTheme(page, preset, mode);
-      if (id === 'hero') await page.keyboard.press('Escape');
       const pixels = await checkPixels(page, mode).catch(error => { throw new Error(preset + '-' + mode + ' ' + error.message); });
       assert(!rendered.some(previous => previous.equals(pixels)), 'Repeated canvas for ' + preset + '-' + mode);
       rendered.push(pixels);
-      if (id === 'hero') await page.locator('.style-toggle').click();
     }
+    if (i < presets.length - 1) await page.locator('.style-toggle').click();
   }
   console.log(id + ' ✓ ' + presets.length * 2);
 }
 
 async function examples(page) {
   const frame = preview(page);
-  const click = name => frame.getByRole('button', { name }).click({ force: true });
+  const click = async name => {
+    await frame.getByRole('button', { name, exact: typeof name === 'string' }).click({ force: true });
+    // 等待 Compose 处理指针事件并绘制下一帧，避免连续操作命中旧状态。
+    await frame.locator('body').evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  };
   await openPreview(page, '/examples/form', 'example-form');
   await click('Create list');
   await frame.getByText('Enter a list name').waitFor();
@@ -154,7 +164,7 @@ async function examples(page) {
   await frame.getByText('Summer').waitFor();
 
   await openPreview(page, '/examples/library', 'example-library');
-  await click('City of rain');
+  await click(/^City of rain/);
   await click('Back to list');
   await frame.getByText('3 books').waitFor();
 
@@ -164,7 +174,65 @@ async function examples(page) {
   await click('Show progress');
   await click('Show time left');
   await frame.getByText('Hidden').waitFor();
-  console.log('Form validation, editing, navigation and switches ✓');
+
+  await openPreview(page, '/examples/search', 'example-search');
+  await frame.getByRole('textbox').click({ force: true });
+  await page.keyboard.type('Clay', { delay: 40 });
+  await click('Free events only');
+  await frame.getByText('No matching events').waitFor();
+  await click('Clear filters');
+  await click(/^Photo walk/);
+  await frame.getByText('Meeting point').waitFor();
+  await click('Back to results');
+
+  await openPreview(page, '/examples/booking', 'example-booking');
+  await click('14:00');
+  await click('Add seat');
+  await frame.getByText('¥240').waitFor();
+  await click('Review booking');
+  await frame.getByText('Start time').waitFor();
+  await frame.getByText('14:00').waitFor();
+  await click('Confirm booking');
+  await click('Change booking');
+  await frame.getByText('¥240').waitFor();
+
+  await openPreview(page, '/examples/review', 'example-review');
+  await click('Just right');
+  await click('I would attend again');
+  await click('Save feedback');
+  await frame.getByText('Yes').waitFor();
+  await click('Edit feedback');
+  await click('Save feedback');
+  await frame.getByText('Just right').waitFor();
+
+  await openPreview(page, '/examples/packing', 'example-packing');
+  await click('Camera');
+  await frame.getByText('3 of 6 packed').waitFor();
+  await click('Clear checks');
+  await click('Cancel');
+  await frame.getByText('3 of 6 packed').waitFor();
+  await click('Clear checks');
+  await click('Clear all');
+  await frame.getByText('0 of 6 packed').waitFor();
+
+  await openPreview(page, '/examples/inbox', 'example-inbox');
+  await click(/^Workshop moved/);
+  await frame.getByText('1 unread').waitFor();
+  await click('Unread');
+  await click('Mark all read');
+  await frame.getByText('All caught up').waitFor();
+  await click('Undo');
+  await frame.getByRole('button', { name: /Trail update/ }).waitFor();
+
+  await openPreview(page, '/examples/report', 'example-report');
+  await click('Last week');
+  await frame.getByText('180 min').waitFor();
+  await frame.getByText('Goal reached').waitFor();
+  await click('This week');
+  await frame.getByText('140 min').waitFor();
+  await page.locator('.guide-example__source summary').click();
+  await page.locator('.guide-example__source[open] pre').filter({ hasText: 'fun ReadingReport(' }).waitFor();
+  console.log('Interactive screen examples and linked Compose source ✓');
 }
 
 async function interactions(page) {
@@ -176,7 +244,14 @@ async function interactions(page) {
   await action(1).waitFor();
   await page.locator('.style-toggle').click();
   await page.locator(presetButton('linear')).click();
-  await page.locator(modeButton('dark')).click();
+  assert.equal(await page.locator(menu + ' [data-mode]').count(), 0);
+  await page.locator(menu + ' [data-density="Compact"]').click();
+  await page.locator(menu + ' [data-material="Glass"]').click();
+  await page.locator('#mobile-radius').fill('3');
+  await page.locator('#mobile-accent').fill('#1188bb');
+  const customized = preview(page).locator('html[data-applied-preferences^="Compact/Glass/3/"]');
+  await customized.waitFor({ state: 'attached' });
+  await page.getByRole('button', { name: 'Dark theme', exact: true }).click();
   await checkTheme(page, 'linear', 'dark');
   await action(1).waitFor();
   await page.keyboard.press('Escape');
@@ -184,11 +259,19 @@ async function interactions(page) {
   await page.reload();
   await checkTheme(page, 'linear', 'dark');
   await action(0).waitFor();
+  await customized.waitFor({ state: 'attached' });
   await page.locator('.style-toggle').click();
+  assert.equal(await page.locator('#mobile-accent').inputValue(), '#1188bb');
+  await page.locator(menu + ' .style-head button').first().click();
+  await checkTheme(page, 'iquji', 'dark');
+  await preview(page).locator('html[data-applied-preferences="Standard/Minimal/null/null/true"]').waitFor();
+  await page.locator(presetButton('linear')).click();
+  await page.locator('.mode-options').click();
   await page.locator(modeButton('system')).click();
   await checkTheme(page, 'linear', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await checkTheme(page, 'linear', 'dark');
+  await page.locator('.style-toggle').click();
   await page.locator(menu + ' .style-head button').first().click();
   await checkTheme(page, 'iquji', 'dark');
   assert.equal(await page.locator(modeButton('system')).getAttribute('aria-pressed'), 'true');

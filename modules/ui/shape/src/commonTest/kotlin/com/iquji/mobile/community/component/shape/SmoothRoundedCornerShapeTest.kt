@@ -38,10 +38,10 @@ class SmoothRoundedCornerShapeTest {
             bl = 18f,
             smoothing = CornerSmoothing.Continuous.factor,
         )
-        assertTrue(handles.tlX > 18f)
-        assertTrue(handles.tlX <= 100f)
-        assertTrue(handles.tlY <= 50f)
-        assertTrue(handles.kappaRatio < 0.5522848f)
+        assertTrue(handles.tl > 18f)
+        assertTrue(handles.tl <= 100f)
+        assertTrue(handles.tl <= 50f)
+        assertTrue(controlInset(18f, handles.tl) < controlInset(18f, 18f))
 
         val clampedSmall = computeSquircleHandles(
             w = 40f,
@@ -52,8 +52,26 @@ class SmoothRoundedCornerShapeTest {
             bl = 20f,
             smoothing = CornerSmoothing.Continuous.factor,
         )
-        assertEquals(20f, clampedSmall.tlX, 0.001f)
-        assertEquals(20f, clampedSmall.trX, 0.001f)
+        assertEquals(20f, clampedSmall.tl, 0.001f)
+        assertEquals(20f, clampedSmall.tr, 0.001f)
+    }
+
+    @Test
+    fun smoothingPreservesRadiusAcrossWideAndCompactSurfaces() {
+        for (smoothing in CornerSmoothing.entries) {
+            for (height in listOf(28f, 34f, 56f)) {
+                val handles = computeSquircleHandles(360f, height, 14f, 14f, 14f, 14f, smoothing.factor)
+                val inset = controlInset(14f, handles.tl)
+                val midpoint = (handles.tl + 3f * inset) / 8f
+                assertEquals(14f * (1f - kotlin.math.sqrt(0.5f)), midpoint, 0.001f)
+                assertTrue(handles.tl + handles.bl <= height)
+                assertTrue(inset in 0f..handles.tl)
+            }
+        }
+        val mixed = computeSquircleHandles(32f, 20f, 0f, 16f, 4f, 0f, 0.8f)
+        assertEquals(0f, mixed.tl)
+        assertEquals(16f, mixed.tr)
+        assertEquals(4f, mixed.br)
     }
 
     @Test

@@ -78,7 +78,7 @@ public fun IqujiAppTopBar(
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
         ) {
             navigationIcon?.let { it() }
             Column(Modifier.weight(1f)) {
@@ -103,7 +103,7 @@ public fun IqujiAppTopBar(
             actions?.let { slot ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                     content = slot,
                 )
             }
@@ -296,7 +296,7 @@ public fun IqujiNavigationTabs(
                 .fillMaxWidth()
                 .selectableGroup()
                 .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
         ) {
             destinations.forEach { destination ->
                 key(destination.key) {
@@ -329,7 +329,7 @@ public fun IqujiNavigationTabs(
                                 onClick = { onSelected(destination.key) },
                             )
                             .heightIn(min = 36.dp)
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.extraSmall + 2.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         IqujiText(

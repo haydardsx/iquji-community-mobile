@@ -40,7 +40,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 kotlin.sourceSets.commonMain.dependencies {
-    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.2.1")
+    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.3.0")
 }
 ```
 
@@ -55,7 +55,7 @@ kotlin.sourceSets.commonMain.dependencies {
 | `theme` | 配色、字体、间距和动态效果偏好 | `modules/ui/theme` |
 | `core` | 无样式的交互与布局原语 | `modules/ui/core` |
 
-例如，使用 `implementation("com.iquji.mobile.community.component:shape:0.2.1")` 单独依赖圆角模块。API 示例和主题配置见[组件指南](https://community-mobile.iquji.com/zh/ui/)。
+例如，使用 `implementation("com.iquji.mobile.community.component:shape:0.3.0")` 单独依赖圆角模块。API 示例和主题配置见[组件指南](https://community-mobile.iquji.com/zh/ui/)。
 
 ## 体验 demo
 

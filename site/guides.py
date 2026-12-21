@@ -45,8 +45,8 @@ def generated(root):
         description = "组件选择、主题约定与交互验收。" if zh else "Component selection, theme contract and interaction checks."
         yield directory / "guide.md", f"---\ndescription: {description}\n---\n\n{guide.strip()}\n"
         title = "风格与令牌" if zh else "Presets and tokens"
-        intro = ("右上角切换风格和明暗模式。主操作填色在两种模式下保持一致。"
-                 if zh else "Choose style and color mode at the top right. The primary fill stays constant across modes.")
+        intro = ("右上角可切换风格与明暗模式，调整材质、密度、圆角和主色。下表列出各风格默认值。"
+                 if zh else "Adjust style, mode, material, density, radius and accent at the top right. The table lists preset defaults.")
         header = "枚举 | ID | 主操作 | 浅色背景 | 深色背景 | 控件圆角" if zh else "Enum | ID | Action | Light canvas | Dark canvas | Control radius"
         rows = [f"| `{name}` | `{key}` | `{c['action']}` | `{c['paper']}` | `{c['night']}` | {c['radius']} dp |"
                 for name, key in names.items() for c in [colors[key]]]
@@ -55,8 +55,8 @@ def generated(root):
             f"[IqujiThemePreset]({prefix}/ui/theme) · [IqujiThemeTokens]({prefix}/guide)\n\n"
             f"| {header} |\n| --- | --- | --- | --- | --- | --- |\n" + "\n".join(rows) + "\n")
         title = "模块与平台" if zh else "Modules and platforms"
-        intro = ("Android 10（API 29）和 iOS 16 起可用。Wasm 仅用于浏览器预览。"
-                 if zh else "Supports Android 10 (API 29) and iOS 16 or later. Wasm is for browser previews only.")
+        intro = ("完整包包含下列五个基础模块。16 种风格来自 theme，只需引入一次。支持 Android 10（API 29）和 iOS 16，Wasm 仅用于预览。"
+                 if zh else "The suite includes the five modules below. All 16 styles ship in theme. Supports Android 10 (API 29) and iOS 16 or later. Wasm is for previews only.")
         links = [f"- [`{coord}`]({prefix}/ui{'' if module.startswith('iquji-') else '/' + module})"
                  for module, coord in zip(modules, coordinates)]
         yield directory / "reference.md", (

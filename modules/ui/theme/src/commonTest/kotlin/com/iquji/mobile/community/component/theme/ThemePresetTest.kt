@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -96,6 +97,77 @@ class ThemePresetTest {
         assertEquals(16, actions.size)
         assertTrue(ThemeConfig(preset = IqujiThemePreset.LiquidGlass).styleTokens().frosted)
         assertEquals(0.dp, ThemeConfig(preset = IqujiThemePreset.Swiss).styleTokens().radii.control)
+    }
+
+    @Test
+    fun radiusOverridesScaleAndPreservesNestedShapesInEveryPreset() {
+        for (preset in IqujiThemePreset.entries) {
+            val config = ThemeConfig(preset = preset, cornerScale = 0.5f)
+            val base = config.copy(cornerScale = 1f).styleTokens().radii
+            assertEquals(base.panel * 0.5f, config.styleTokens().radii.panel)
+            assertTrue(base.panel <= 20.dp)
+            assertTrue(base.control <= base.panel)
+            assertTrue(base.small <= base.control)
+            for (radius in listOf(-2, 0, 8, 24, 32)) {
+                val custom = config.copy(cornerRadius = radius.dp)
+                val style = custom.styleTokens()
+                val shapes = custom.presetShapes(style)
+                val target = radius.coerceIn(0, 24).dp
+                assertEquals(target, style.radii.control)
+                assertEquals(target, style.radii.pill)
+                assertEquals(target * 0.5f, style.radii.small)
+                assertEquals(target * 1.5f, style.radii.panel)
+                assertEquals(style.radii, shapes.radii)
+                assertEquals(style.radii, custom.copy(spacingPreset = SpacingPreset.Relaxed).styleTokens().radii)
+            }
+            assertEquals(config.styleTokens().radii, config.copy(cornerRadius = Dp.Unspecified).styleTokens().radii)
+        }
+    }
+
+    @Test
+    fun explicitMaterialsOverridePresetsAndRespectOpaqueFallback() {
+        for (preset in IqujiThemePreset.entries) {
+            val config = ThemeConfig(preset = preset)
+            val followsGlass = preset == IqujiThemePreset.Glassmorphism || preset == IqujiThemePreset.LiquidGlass
+            assertEquals(followsGlass, config.styleTokens().frosted)
+            for (dark in listOf(false, true)) {
+                val palette = ThemeColorDefaults.forPreset(preset, dark)
+                assertEquals(palette, config.surfaceColors(palette))
+                val glass = config.copy(surfaceStyle = SurfaceStyle.Glass)
+                val frosted = config.copy(surfaceStyle = SurfaceStyle.Frosted)
+                assertTrue(glass.styleTokens().frosted && frosted.styleTokens().frosted)
+                assertTrue(glass.surfaceColors(palette).glassSurface.alpha < frosted.surfaceColors(palette).glassSurface.alpha)
+                for (style in SurfaceStyle.entries) {
+                    val opaque = config.copy(surfaceStyle = style, glass = GlassConfig(enabled = style == SurfaceStyle.Solid))
+                    val colors = opaque.surfaceColors(palette)
+                    assertTrue(!opaque.allowsTransparency)
+                    assertTrue(!opaque.styleTokens().frosted)
+                    assertEquals(1f, colors.glassSurface.alpha)
+                    assertEquals(1f, colors.glassElevated.alpha)
+                    assertEquals(1f, colors.glassOverlay.alpha)
+                    assertEquals(0f, colors.glassEdgeHighlight.alpha)
+                    assertEquals(palette.actionPrimary, colors.actionPrimary)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun customAccentSupportsLightAndDarkColorsWithoutLosingContrast() {
+        for (preset in IqujiThemePreset.entries) {
+            for (dark in listOf(false, true)) {
+                val default = ThemeColorDefaults.forPreset(preset, dark)
+                assertEquals(default, ThemeColorDefaults.forPreset(preset, dark, Color.Unspecified))
+                for (accent in listOf(Color.White, Color(0xFF757575), Color.Yellow, Color.Black, Color(0x551C8AB4))) {
+                    val colors = ThemeColorDefaults.forPreset(preset, dark, accent)
+                    assertEquals(accent.copy(alpha = 1f), colors.actionPrimary)
+                    assertTrue(contrast(colors.actionContent, colors.actionPrimary) >= 4.5f)
+                    assertTrue(contrast(colors.actionContent, colors.actionPressed) >= 4.5f)
+                    assertTrue(contrast(colors.accent, colors.canvas) >= 4.5f)
+                    assertTrue(contrast(colors.accent, colors.accentSoft.compositeOver(colors.surface)) >= 4.5f)
+                }
+            }
+        }
     }
 
     private fun contrast(fg: Color, bg: Color): Float {

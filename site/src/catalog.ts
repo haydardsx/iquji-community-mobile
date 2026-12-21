@@ -27,8 +27,8 @@ export const MOBILE_MODULES: readonly MobileModuleItem[] = [
     icon: '◈',
     titleEn: 'Compose UI',
     titleZh: 'Compose UI 组件库',
-    descEn: 'Compose controls for Android and iOS with 16 built-in styles.',
-    descZh: '面向 Android 与 iOS 的 Compose 控件，内置 16 种风格。',
+    descEn: 'All widgets and five foundation modules, including theme.',
+    descZh: '完整组件包，含 theme 等五个基础模块。',
   },
   {
     slug: 'ui/theme',
@@ -36,8 +36,8 @@ export const MOBILE_MODULES: readonly MobileModuleItem[] = [
     icon: '◐',
     titleEn: 'Theme & Tokens',
     titleZh: '主题与字号排版 · theme',
-    descEn: 'Semantic color tokens, text scale presets, typography styles, and appearance switching.',
-    descZh: '语义化颜色令牌、字号尺度预设、排版风格与浅深外观切换系统。',
+    descEn: '16 presets, color tokens, typography, density, corners and materials.',
+    descZh: '16 种风格、明暗色板、排版、密度、圆角与材质。',
   },
   {
     slug: 'ui/shape',

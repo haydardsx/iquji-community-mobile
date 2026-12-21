@@ -25,13 +25,13 @@ export default function PhoneStage({
   const pool = usePreviewSlot(componentId, eager ? null : element);
   const active = eager || pool.active;
   const dark = useDark();
-  const { preset } = usePreferences();
+  const preferences = usePreferences();
   const [reloadNonce, setReloadNonce] = useState(0);
   const themeParam = dark ? 'dark' : 'light';
   const frameSrc = `/showcase/index.html?lang=${language}&component=${encodeURIComponent(componentId)}&r=${reloadNonce}`;
   const pushThemeToFrame = useCallback(() => {
-    iframeRef.current?.contentWindow?.postMessage({ type: 'iquji-theme', dark, preset }, location.origin);
-  }, [dark, preset]);
+    iframeRef.current?.contentWindow?.postMessage({ type: 'iquji-theme', dark, ...preferences }, location.origin);
+  }, [dark, preferences]);
 
   useEffect(() => {
     const receive = (event: MessageEvent) => {
