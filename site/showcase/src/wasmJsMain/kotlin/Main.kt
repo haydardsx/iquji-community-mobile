@@ -69,7 +69,7 @@ private fun loadedFontByteAt(byteOffset: Int): Int =
     js("window.__iqujiFontBytes[byteOffset]")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun subscribeThemeMessages(update: (Boolean, String, String, String, Int, String, Boolean) -> Unit): Unit =
+private fun subscribeThemeMessages(update: (Boolean, String, String, String, Int, String, Boolean, Int) -> Unit): Unit =
     js("window.__iqujiSubscribeTheme(update)")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
@@ -161,7 +161,7 @@ private fun SingleComponentStage(
     var dark by remember { mutableStateOf(initialDark) }
     var config by remember { mutableStateOf(ThemeConfig(preset = IqujiThemePreset.fromId(requestedPreset()))) }
     DisposableEffect(Unit) {
-        subscribeThemeMessages { nextDark, id, density, material, radius, accent, reduceTransparency ->
+        subscribeThemeMessages { nextDark, id, density, material, radius, accent, reduceTransparency, shadow ->
             dark = nextDark
             config = ThemeConfig(
                 preset = IqujiThemePreset.fromId(id),
@@ -170,6 +170,7 @@ private fun SingleComponentStage(
                 cornerRadius = radius.takeIf { it in 0..24 }?.dp,
                 accentColor = accent.removePrefix("#").toLongOrNull(16)?.let { Color(0xFF000000L or it) },
                 glass = GlassConfig(enabled = !reduceTransparency),
+                shadowIntensity = shadow.takeIf { it in 0..10 },
             )
         }
         onDispose { unsubscribeThemeMessages() }
@@ -180,7 +181,7 @@ private fun SingleComponentStage(
     SideEffect {
         reportApplied(current.preset.id, currentDark, listOf(
             current.spacingPreset.name, current.surfaceStyle.name, current.cornerRadius?.value?.toInt(),
-            current.accentColor?.value, current.glass.enabled,
+            current.accentColor?.value, current.glass.enabled, current.shadowIntensity,
         ).joinToString("/"))
     }
     CompositionLocalProvider(LocalShowcaseConfig provides current) {

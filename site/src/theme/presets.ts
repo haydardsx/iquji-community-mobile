@@ -29,10 +29,11 @@ export type Preferences = {
   density: 'Compact' | 'Standard' | 'Relaxed';
   material: 'Minimal' | 'Solid' | 'Frosted' | 'Glass';
   radius: number | null;
+  shadow: number | null;
   accent: string | null;
 };
 export const defaults: Preferences = {
-  preset: 'iquji', mode: 'system', density: 'Standard', material: 'Minimal', radius: null, accent: null,
+  preset: 'iquji', mode: 'system', density: 'Standard', material: 'Minimal', radius: null, shadow: null, accent: null,
 };
 export const presetDefaults = colors;
 const key = 'community-mobile:appearance';
@@ -46,6 +47,7 @@ function parse(raw: string | null): Preferences {
       density: ['Compact', 'Relaxed'].includes(data?.density) ? data.density : 'Standard',
       material: ['Solid', 'Glass', 'Frosted'].includes(data?.material) ? data.material : 'Minimal',
       radius: Number.isInteger(data?.radius) && data.radius >= 0 && data.radius <= 24 ? data.radius : null,
+      shadow: Number.isInteger(data?.shadow) && data.shadow >= 0 && data.shadow <= 10 ? data.shadow : null,
       accent: typeof data?.accent === 'string' && /^#[0-9a-f]{6}$/i.test(data.accent) ? data.accent : null,
       preset: presets.find(p => p.id === data?.preset)?.id ?? 'iquji',
       mode: data?.mode === 'dark' || data?.mode === 'light' ? data.mode : 'system',
@@ -84,7 +86,7 @@ export function usePreferences() {
 }
 export function useSiteTheme() {
   const value = usePreferences();
-  const { preset, mode, radius, accent, density, material } = value;
+  const { preset, mode, radius, shadow, accent, density, material } = value;
   const { theme, setTheme } = useContext(ThemeContext);
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)');
@@ -93,6 +95,7 @@ export function useSiteTheme() {
       const root = document.documentElement;
       Object.assign(root.dataset, { preset, density, material });
       root.style.setProperty('--iquji-radius', radius === null ? null : radius + 'px');
+      root.style.setProperty('--doc-shadow', surfaceShadow(preset, shadow, next === 'dark'));
       root.style.setProperty('--iquji-action', accent);
       root.style.setProperty('--iquji-action-text', accent && luminance(accent) > 0.179 ? '#000' : '#fff');
       root.style.setProperty('--iquji-accent', accent && readableAccent(accent, next === 'dark', colors[preset]));
@@ -102,8 +105,19 @@ export function useSiteTheme() {
     if (mode !== 'system') return;
     query.addEventListener('change', apply);
     return () => query.removeEventListener('change', apply);
-  }, [mode, preset, theme, setTheme, radius, accent, density, material]);
+  }, [mode, preset, theme, setTheme, radius, shadow, accent, density, material]);
   return value;
+}
+
+function surfaceShadow(preset: Choice['id'], intensity: number | null, dark: boolean) {
+  if (intensity === null) return null;
+  if (intensity === 0) return 'none';
+  if (preset === 'pixel' || preset === 'neo-brutalism') {
+    const shift = intensity * (preset === 'pixel' ? 0.6 : 0.8) + 'px';
+    return shift + ' ' + shift + ' var(--iquji-ink)';
+  }
+  const opacity = (dark ? 0.055 : 0.016) * intensity;
+  return '0 ' + intensity * 0.8 + 'px ' + intensity * 2 + 'px rgb(0 0 0 / ' + opacity + ')';
 }
 
 function channels(hex: string) {

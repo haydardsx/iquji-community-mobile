@@ -61,6 +61,8 @@ public data class ThemeConfig(
     val preset: IqujiThemePreset = IqujiThemePreset.Iquji,
     /** 控件基准圆角，范围 0–24 dp。指定时优先于预设和 cornerScale，面板等按比例派生。 */
     val cornerRadius: Dp? = null,
+    /** 阴影强度 0–10，0 关闭投影，null 沿用预设。 */
+    val shadowIntensity: Int? = null,
 ) {
     /** 宿主可在系统要求减少透明度时关闭 glass.enabled，同时禁用模糊和半透明填色。 */
     public val allowsTransparency: Boolean get() = glass.enabled && surfaceStyle != SurfaceStyle.Solid

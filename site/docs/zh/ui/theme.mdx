@@ -13,6 +13,7 @@ import MobileExample from "../../../src/MobileExample";
 
 - 材质用 `SurfaceStyle.Minimal` 跟随风格，或指定 `Solid`、`Frosted`、`Glass`。系统要求减少透明度时，传入 `GlassConfig(enabled = false)`。
 - 密度用 `SpacingPreset.Compact`、`Standard` 或 `Relaxed`。控件基准圆角 `cornerRadius` 可设为 0–24 dp。
+- 用 `shadowIntensity` 调整控件、卡片和浮层的阴影。取值 0–10，0 关闭阴影，`null` 跟随风格。原本无投影的内容保持平面。
 - `cornerRadius` 与 `accentColor` 为 `null` 时沿用风格。可用下方导入配合「复制 Kotlin 配置」。
 
 <MobileExample id="theme" language="zh" title="IqujiTheme">
@@ -38,6 +39,7 @@ fun ThemeDemo() {
         surfaceStyle = SurfaceStyle.Frosted,
         spacingPreset = SpacingPreset.Standard,
         cornerRadius = 8.dp,
+        shadowIntensity = 5,
         accentColor = Color(0xFF5155BB),
     )
     IqujiTheme(darkTheme = config.darkTheme, config = config) {

@@ -11,7 +11,7 @@ No unreleased changes.
 ## [0.3.0] - 2026-12-21
 
 - Add 16 light and dark presets to `theme`. The suite exposes all presets and five foundation modules.
-- Configure accent, density, control radius (0–24 dp) and material globally. Refine continuous corners and breadcrumbs. Disable transparency for an opaque fallback.
+- Configure accent, density, control radius (0–24 dp), shadow intensity (0–10) and material globally. Refine continuous corners and breadcrumbs. Disable transparency for an opaque fallback.
 - Add bilingual navigation, nine interactive page examples and Kotlin configuration export. Appearance changes retain inputs and selections.
 - Recompile consumers and handle the new `Solid` and `Glass` cases in exhaustive `when` expressions over `SurfaceStyle`.
 

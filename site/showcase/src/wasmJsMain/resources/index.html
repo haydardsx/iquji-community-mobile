@@ -31,7 +31,7 @@
     function emitTheme() {
       const { theme, preset, density, material, radius, accent } = root.dataset;
       window.__iqujiOnTheme?.(theme === "dark", preset, density || "Standard", material || "Minimal",
-        Number(radius ?? -1), accent || "", matchMedia("(prefers-reduced-transparency: reduce)").matches);
+        Number(radius ?? -1), accent || "", matchMedia("(prefers-reduced-transparency: reduce)").matches, Number(root.dataset.shadow ?? -1));
     }
     matchMedia("(prefers-reduced-transparency: reduce)").addEventListener("change", emitTheme);
     // 在字体与 Wasm 就绪前也接收偏好，避免首次渲染时错过切换。
@@ -43,6 +43,7 @@
       root.dataset.preset = data.preset;
       root.dataset.density = data.density || "Standard";
       root.dataset.material = data.material || "Minimal";
+      root.dataset.shadow = Number.isInteger(data.shadow) ? data.shadow : -1;
       root.dataset.radius = Number.isInteger(data.radius) ? data.radius : -1;
       root.dataset.accent = /^#[0-9a-f]{6}$/i.test(data.accent) ? data.accent : "";
       emitTheme();

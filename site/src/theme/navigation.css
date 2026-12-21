@@ -27,6 +27,7 @@
 :root:is([data-preset="pixel"], [data-preset="cyberpunk"]) { --doc-display: var(--rp-font-family-mono); }
 :root:is([data-preset="dark-luxury"], [data-preset="editorial"], [data-preset="hand-drawn"]) { --doc-display: Georgia, 'Songti SC', serif; }
 :root:is([data-preset="pixel"], [data-preset="neo-brutalism"]) { --doc-stroke: 2px; --doc-shadow: 3px 3px var(--iquji-ink); --iquji-line-strong: var(--iquji-ink); }
+:root[data-preset="swiss"] { --doc-shadow: none; }
 :root[data-preset="swiss"] .community-home__intro h1 { font-weight: 900; }
 :root[data-preset="bento"] .community-home__packages { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
 :root[data-preset] :is(.community-home__button, .community-home__package, .community-home__group, .guide-example) {

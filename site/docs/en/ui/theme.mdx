@@ -13,6 +13,7 @@ List [all styles](/styles) with `IqujiThemePreset.entries`. Persist the `id` and
 
 - Use `SurfaceStyle.Minimal` for preset materials or select `Solid`, `Frosted` or `Glass`. Pass `GlassConfig(enabled = false)` to reduce transparency.
 - Use `SpacingPreset.Compact`, `Standard` or `Relaxed` for density. Set `cornerRadius` to a control radius of 0–24 dp.
+- Set `shadowIntensity` from 0 to 10 for controls, cards and overlays. Use 0 to disable shadows or `null` to follow the preset. Flat elements stay flat.
 - A null `cornerRadius` or `accentColor` follows the preset. Use the imports below with **Copy Kotlin config**.
 
 <MobileExample id="theme" language="en" title="IqujiTheme">
@@ -38,6 +39,7 @@ fun ThemeDemo() {
         surfaceStyle = SurfaceStyle.Frosted,
         spacingPreset = SpacingPreset.Standard,
         cornerRadius = 8.dp,
+        shadowIntensity = 5,
         accentColor = Color(0xFF5155BB),
     )
     IqujiTheme(darkTheme = config.darkTheme, config = config) {

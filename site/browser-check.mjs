@@ -248,8 +248,11 @@ async function interactions(page) {
   await page.locator(menu + ' [data-density="Compact"]').click();
   await page.locator(menu + ' [data-material="Glass"]').click();
   await page.locator('#mobile-radius').fill('3');
+  await page.locator('#mobile-shadow').fill('0');
+  await preview(page).locator('html[data-applied-preferences$="/true/0"]').waitFor();
+  await page.locator('#mobile-shadow').fill('9');
   await page.locator('#mobile-accent').fill('#1188bb');
-  const customized = preview(page).locator('html[data-applied-preferences^="Compact/Glass/3/"]');
+  const customized = preview(page).locator('html[data-applied-preferences^="Compact/Glass/3/"][data-applied-preferences$="/true/9"]');
   await customized.waitFor({ state: 'attached' });
   await page.getByRole('button', { name: 'Dark theme', exact: true }).click();
   await checkTheme(page, 'linear', 'dark');
@@ -262,9 +265,12 @@ async function interactions(page) {
   await customized.waitFor({ state: 'attached' });
   await page.locator('.style-toggle').click();
   assert.equal(await page.locator('#mobile-accent').inputValue(), '#1188bb');
+  assert.equal(await page.locator('#mobile-shadow').inputValue(), '9');
+  await page.getByRole('button', { name: 'Use preset shadow' }).click();
+  await preview(page).locator('html[data-applied-preferences^="Compact/Glass/3/"][data-applied-preferences$="/true/null"]').waitFor();
   await page.locator(menu + ' .style-head button').first().click();
   await checkTheme(page, 'iquji', 'dark');
-  await preview(page).locator('html[data-applied-preferences="Standard/Minimal/null/null/true"]').waitFor();
+  await preview(page).locator('html[data-applied-preferences="Standard/Minimal/null/null/true/null"]').waitFor();
   await page.locator(presetButton('linear')).click();
   await page.locator('.mode-options').click();
   await page.locator(modeButton('system')).click();

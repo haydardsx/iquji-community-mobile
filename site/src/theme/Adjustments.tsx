@@ -10,6 +10,7 @@ function kotlin(value: Preferences) {
     '    spacingPreset = SpacingPreset.' + value.density + ',',
   ];
   if (value.radius !== null) lines.push('    cornerRadius = ' + value.radius + '.dp,');
+  if (value.shadow !== null) lines.push('    shadowIntensity = ' + value.shadow + ',');
   if (value.accent) lines.push('    accentColor = Color(0xFF' + value.accent.slice(1).toUpperCase() + '),');
   return [...lines, ')'].join('\n');
 }
@@ -17,6 +18,7 @@ function kotlin(value: Preferences) {
 export function Adjustments({ zh, value }: { zh: boolean; value: Preferences }) {
   const palette = presetDefaults[value.preset];
   const radius = value.radius ?? palette.radius;
+  const shadow = value.shadow ?? palette.shadow;
   const accent = value.accent ?? palette.action;
   const [copied, setCopied] = useState<'idle' | 'done' | 'manual'>('idle');
   useEffect(() => { setCopied('idle'); }, [value]);
@@ -61,6 +63,17 @@ export function Adjustments({ zh, value }: { zh: boolean; value: Preferences }) 
         <output htmlFor="mobile-radius">{radius} dp</output>
         <button type="button" aria-label={zh ? '圆角随风格' : 'Use preset radius'} aria-pressed={value.radius === null}
           onClick={() => setPreferences({ radius: null })}>{byStyle}</button>
+      </div>
+    </div>
+    <div className="style-row">
+      <label htmlFor="mobile-shadow">{zh ? '阴影' : 'Shadow'}</label>
+      <div className="style-value">
+        <input id="mobile-shadow" type="range" min="0" max="10" step="1" value={shadow}
+          aria-valuetext={shadow === 0 ? (zh ? '关闭' : 'Off') : shadow + ' / 10'}
+          onChange={e => setPreferences({ shadow: e.currentTarget.valueAsNumber })}/>
+        <output htmlFor="mobile-shadow">{shadow === 0 ? (zh ? '关闭' : 'Off') : shadow + '/10'}</output>
+        <button type="button" aria-label={zh ? '阴影随风格' : 'Use preset shadow'} aria-pressed={value.shadow === null}
+          onClick={() => setPreferences({ shadow: null })}>{byStyle}</button>
       </div>
     </div>
     <div className="style-row">

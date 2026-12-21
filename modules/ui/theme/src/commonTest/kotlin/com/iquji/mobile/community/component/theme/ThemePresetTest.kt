@@ -12,6 +12,22 @@ import kotlin.test.assertTrue
 
 class ThemePresetTest {
     @Test
+    fun shadowsCanBeDisabledAndRaisedIndependentlyOfMaterialAndRadius() {
+        for (preset in IqujiThemePreset.entries) {
+            val base = ThemeConfig(preset = preset, cornerRadius = 6.dp, surfaceStyle = SurfaceStyle.Solid)
+            val flat = base.copy(shadowIntensity = 0).styleTokens()
+            assertEquals(0f, flat.elevationScale)
+            assertEquals(0.dp, flat.shadowOffset)
+            assertEquals(flat, base.copy(shadowIntensity = -1).styleTokens())
+            val raised = base.copy(shadowIntensity = 10).styleTokens()
+            assertTrue(raised.elevationScale > 0f || raised.shadowOffset > 0.dp)
+            assertEquals(raised, base.copy(shadowIntensity = 11).styleTokens())
+            assertEquals(flat.radii, raised.radii)
+            assertEquals(flat.frosted, raised.frosted)
+        }
+    }
+
+    @Test
     fun idsAreStableAndUnknownSettingsRecover() {
         val ids = listOf(
             "iquji", "linear", "glassmorphism", "liquid-glass", "aurora", "claymorphism", "neumorphism",

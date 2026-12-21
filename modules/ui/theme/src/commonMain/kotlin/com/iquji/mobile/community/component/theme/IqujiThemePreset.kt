@@ -68,6 +68,8 @@ internal fun ThemeConfig.styleTokens(): ThemeStyleTokens {
         val radius = cornerRadius?.takeIf { it.value.isFinite() }?.value?.coerceIn(0f, 24f)
         val scale = if (cornerScale.isFinite()) cornerScale.coerceAtLeast(0f) else 1f
         val panelRadius = radius?.times(1.5f) ?: (panel * scale)
+        val intensity = shadowIntensity?.coerceIn(0, 10)
+        val hard = preset == IqujiThemePreset.Pixel || preset == IqujiThemePreset.NeoBrutalism
         return ThemeStyleTokens(
             preset = preset,
             radii = CornerRadiiTokens(
@@ -80,8 +82,8 @@ internal fun ThemeConfig.styleTokens(): ThemeStyleTokens {
             ),
             strokeWidth = width,
             focusWidth = maxOf(2.dp, width + 0.5.dp),
-            elevationScale = elevation,
-            shadowOffset = offset.dp,
+            elevationScale = if (intensity == null || hard) elevation else intensity / 5f,
+            shadowOffset = if (intensity == null) offset.dp else offset.dp * (intensity / 5f),
             controlDurationMillis = if (reducedMotion) 1 else duration,
             overlayDurationMillis = if (reducedMotion) 1 else duration + 60,
             pressScale = if (reducedMotion) 1f else press,

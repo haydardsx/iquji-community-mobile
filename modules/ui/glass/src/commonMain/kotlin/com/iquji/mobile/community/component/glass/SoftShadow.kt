@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import com.iquji.mobile.community.component.theme.IqujiThemePreset
@@ -79,12 +81,24 @@ public fun Modifier.softShadow(
     val isDark = colors.isDark
     val style = IqujiThemeTokens.style
     val (spotAlpha, ambientAlpha) = resolvedShadowAlpha(isDark, level)
-    val elevated = if (style.elevationScale == 0f) this else shadow(
-        elevation = spec.elevation * style.elevationScale,
+    // 以同一轮廓绘制环境光和下偏主影，避免平台默认 elevation 对半透明阴影再次衰减。
+    val depth = spec.elevation * style.elevationScale
+    val strength = style.elevationScale.coerceAtMost(1.6f)
+    val tint = if (isDark) Color.Black else style.shade
+    val elevated = if (depth == 0.dp) this else dropShadow(
         shape = shape,
-        clip = false,
-        ambientColor = Color.Black.copy(alpha = ambientAlpha),
-        spotColor = Color.Black.copy(alpha = spotAlpha),
+        shadow = Shadow(
+            radius = depth * 0.42f,
+            color = tint.copy(alpha = ambientAlpha * strength),
+            offset = DpOffset(0.dp, depth * 0.12f),
+        ),
+    ).dropShadow(
+        shape = shape,
+        shadow = Shadow(
+            radius = depth * 0.95f,
+            color = tint.copy(alpha = spotAlpha * strength),
+            offset = DpOffset(0.dp, depth * 0.38f),
+        ),
     )
     if (style.shadowOffset == 0.dp) return elevated
     val hard = style.preset == IqujiThemePreset.Pixel || style.preset == IqujiThemePreset.NeoBrutalism
