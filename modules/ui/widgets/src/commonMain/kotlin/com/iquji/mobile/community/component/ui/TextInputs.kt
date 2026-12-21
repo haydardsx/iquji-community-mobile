@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -79,8 +78,8 @@ public object IqujiFieldDefaults {
             containerColor = tokens.controlFill,
             focusedContainerColor = tokens.surface,
             disabledContainerColor = tokens.disabledFill,
-            borderColor = tokens.hairline,
-            focusedBorderColor = tokens.ink.copy(alpha = 0.42f),
+            borderColor = tokens.hairlineStrong,
+            focusedBorderColor = tokens.accent,
             errorBorderColor = tokens.critical,
             labelColor = tokens.muted,
             textColor = tokens.ink,
@@ -162,11 +161,11 @@ public fun IqujiFieldShell(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 46.dp)
+                        .heightIn(min = 48.dp)
                         .clip(shape)
                         .background(fill, shape)
-                        .border(if (focused || isError) 1.dp else IqujiThemeTokens.config.glass.hairlineWidth, border, shape)
-                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                        .border(if (focused || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, border, shape)
+                        .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -225,7 +224,7 @@ public fun IqujiTextField(
     )
 }
 
-/** 搜索输入框：胶囊式圆角容器，配合极简微粒清楚按钮。 */
+/** 搜索输入框沿用常规控件轮廓，清除按钮使用小号圆角。 */
 @Composable
 public fun IqujiSearchField(
     query: String,
@@ -243,15 +242,14 @@ public fun IqujiSearchField(
         placeholder = label,
         modifier = modifier,
         enabled = enabled,
-        shape = IqujiThemeTokens.shapes.pill,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }),
         trailing = if (query.isNotEmpty() && enabled) {
             {
                 Box(
                     modifier = Modifier
-                        .clip(IqujiThemeTokens.shapes.pill)
-                        .background(tokens.controlTint, IqujiThemeTokens.shapes.pill)
+                        .clip(IqujiThemeTokens.shapes.small)
+                        .background(tokens.controlTint, IqujiThemeTokens.shapes.small)
                         .clickable { onQueryChange("") }
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 ) {
@@ -297,7 +295,7 @@ public fun IqujiPasswordField(
                 style = IqujiThemeTokens.typography.labelMedium,
                 color = if (enabled) tokens.accent else tokens.disabledInk,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(IqujiThemeTokens.shapes.small)
                     .clickable(enabled = enabled, role = Role.Button) { visible = !visible }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             )
@@ -327,7 +325,7 @@ public fun IqujiDropdownField(
         label = "dropdownChevron",
     )
     val borderColor by animateColorAsState(
-        targetValue = if (expanded) tokens.ink.copy(alpha = 0.42f) else tokens.hairlineStrong,
+        targetValue = if (expanded) tokens.accent else tokens.hairlineStrong,
         animationSpec = MotionDefaults.controlTween(),
         label = "dropdownBorder",
     )
@@ -341,17 +339,17 @@ public fun IqujiDropdownField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .pressScale(interactions, enabled, targetScale = 0.985f)
-                    .heightIn(min = 46.dp)
+                    .heightIn(min = 48.dp)
                     .clip(shape)
                     .background(if (enabled) tokens.controlFill else tokens.disabledFill, shape)
-                    .border(IqujiThemeTokens.config.glass.hairlineWidth, borderColor, shape)
+                    .border(if (expanded) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, borderColor, shape)
                     .coreClickable(
                         interactionSource = interactions,
                         enabled = enabled,
                         role = Role.Button,
                         onClick = { expanded = !expanded },
                     )
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -410,9 +408,9 @@ public fun IqujiDropdownField(
                                                         onSelected(choice.key)
                                                         expanded = false
                                                     }
-                                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                                             ) {
                                                 Column(Modifier.weight(1f)) {
                                                     IqujiText(
@@ -526,8 +524,8 @@ public fun IqujiTextArea(
                         .heightIn(min = (24 * minLines + 22).dp)
                         .clip(shape)
                         .background(fillColor, shape)
-                        .border(if (focused || isError) 1.dp else IqujiThemeTokens.config.glass.hairlineWidth, borderColor, shape)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .border(if (focused || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, borderColor, shape)
+                        .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
                 ) {
                     if (effectiveValue.isEmpty() && placeholder.isNotEmpty()) {
                         IqujiText(
@@ -543,7 +541,7 @@ public fun IqujiTextArea(
         if (!supportingText.isNullOrBlank() || maxLength != null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {

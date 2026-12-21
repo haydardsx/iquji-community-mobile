@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.blur.LocalBackdrop
@@ -108,8 +109,7 @@ internal fun resolvedGlassTint(
 /**
  * 兼具背景实时高斯模糊、半透明色罩、顶部光泽渐变与极细内描边的通用玻璃容器。
  *
- * 当宿主未挂接背景录制或全局 [ThemeConfig.glass] 关闭模糊时，会自动提高半透明不透明度，
- * 确保深浅双色下的可读性与立体层次。
+ * 未挂接背景录制时增加填色不透明度。全局禁用透明度时完全关闭采样、透色和边缘高光。
  */
 @Composable
 public fun GlassSurface(
@@ -120,31 +120,39 @@ public fun GlassSurface(
     val colors = IqujiThemeTokens.colors
     val config = IqujiThemeTokens.config
     val shapes = IqujiThemeTokens.shapes
+    val finish = Modifier.surfaceFinish()
 
     val resolvedShape = style.shape ?: shapes.panel
     val backdrop = LocalBackdrop.current
-    val blurEnabled = config.glass.enabled && backdrop != null && style.blurRadius > 0.dp
+    val blurEnabled = config.allowsTransparency && backdrop != null && style.blurRadius > 0.dp
     val baseTint = when {
         style.tintColor != Color.Unspecified -> style.tintColor
         style.elevated -> colors.glassElevated
         else -> colors.glassSurface
     }
-    val effectiveTint = resolvedGlassTint(baseTint, isDark = colors.isDark, blurActive = blurEnabled)
+    val effectiveTint = if (config.allowsTransparency) {
+        resolvedGlassTint(baseTint, isDark = colors.isDark, blurActive = blurEnabled)
+    } else {
+        baseTint.compositeOver(colors.surface.copy(alpha = 1f))
+    }
     val resolvedHairlineWidth =
-        if (style.hairlineWidth != Dp.Unspecified) style.hairlineWidth else config.glass.hairlineWidth
+        if (style.hairlineWidth != Dp.Unspecified) style.hairlineWidth else IqujiThemeTokens.style.strokeWidth
     val resolvedHairlineColor = when {
         style.hairlineColor != Color.Unspecified -> style.hairlineColor
         style.elevated -> colors.hairlineStrong
         else -> colors.hairline
     }
-    val resolvedHighlight =
-        if (style.highlightColor != Color.Unspecified) style.highlightColor else colors.glassEdgeHighlight
+    val resolvedHighlight = when {
+        !config.allowsTransparency -> Color.Transparent
+        style.highlightColor != Color.Unspecified -> style.highlightColor
+        else -> colors.glassEdgeHighlight
+    }
 
     Box(
         modifier = modifier
             .softShadow(style.shadowLevel, resolvedShape)
             .clip(resolvedShape)
-            .then(if (blurEnabled) Modifier else Modifier.background(effectiveTint, resolvedShape))
+            .then(if (blurEnabled) Modifier else Modifier.background(effectiveTint, resolvedShape).then(finish))
             .drawBehind {
                 // 高光层必须绘制在容器背景而非前景内容之后，避免浅色主题下泛白遮盖顶栏文字。
                 if (!blurEnabled && resolvedHighlight.alpha > 0f && size.height > 0f) {
@@ -171,6 +179,7 @@ public fun GlassSurface(
                         shape = resolvedShape,
                     )
                     .background(effectiveTint, resolvedShape)
+                    .then(finish)
                     .drawBehind {
                         if (resolvedHighlight.alpha > 0f && size.height > 0f) {
                             drawRect(

@@ -2,14 +2,8 @@ package com.iquji.mobile.community.component.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 
-/**
- * 极简毛玻璃主题色板。
- *
- * 采用高纯度黑白灰中性表面与克制的单品牌强调色，通过极细边框与轻柔透明度区分层级，
- * 避免传统 Material 高饱和色块造成的视觉杂乱。
- */
+/** 基础表面、语义前景、状态和主操作令牌，配套明暗模式独立解析。 */
 @Immutable
 public data class ThemeColors(
     val isDark: Boolean,
@@ -41,15 +35,24 @@ public data class ThemeColors(
     val scrim: Color,
     val disabledInk: Color,
     val disabledFill: Color,
+    val actionPrimary: Color = accent,
+    val actionPressed: Color = accentStrong,
+    val actionContent: Color = accentContrast,
 )
 
 /** 标准浅色、深色与宿主定制派生色板工厂。 */
 public object ThemeColorDefaults {
-    public val BrandRedLight: Color = Color(0xFFCF2634)
-    public val BrandRedDark: Color = Color(0xFFE4515D)
+    public val BrandRedLight: Color = Color(0xFF8C1C21)
+    public val BrandRedDark: Color = Color(0xFFFF9396)
+
+    public fun forPreset(
+        preset: IqujiThemePreset,
+        isDark: Boolean,
+        accentColor: Color? = null,
+    ): ThemeColors = presetColors(preset, isDark, accentColor)
 
     public fun light(accent: Color = BrandRedLight): ThemeColors {
-        val accentContrast = if (accent.luminance() > 0.52f) Color(0xFF141619) else Color.White
+        val accentContrast = contrastingContentColor(accent)
         val accentStrong = blendToward(accent, Color.Black, 0.16f)
         return ThemeColors(
             isDark = false,
@@ -85,7 +88,7 @@ public object ThemeColorDefaults {
     }
 
     public fun dark(accent: Color = BrandRedDark): ThemeColors {
-        val accentContrast = if (accent.luminance() > 0.52f) Color(0xFF141619) else Color.White
+        val accentContrast = contrastingContentColor(accent)
         val accentStrong = blendToward(accent, Color.White, 0.14f)
         return ThemeColors(
             isDark = true,

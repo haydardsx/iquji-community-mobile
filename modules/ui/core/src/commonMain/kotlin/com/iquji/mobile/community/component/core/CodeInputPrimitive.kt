@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import com.iquji.mobile.community.component.theme.IqujiThemeTokens
 
 /** 过滤非数字字符并按最大长度截断，供输入和粘贴共用的单一数字解析规则。 */
 public fun filterCodeDigits(input: String, length: Int): String {
@@ -53,13 +54,14 @@ public fun CoreCodeInput(
     val bounded = filterCodeDigits(value, length)
     var hasFocus by remember { mutableStateOf(false) }
 
-    val cursorTransition = rememberInfiniteTransition(label = "coreCodeCursor")
-    val cursorAlpha by cursorTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(540), RepeatMode.Reverse),
-        label = "coreCodeCursorAlpha",
-    )
+    val cursorAlpha = if (IqujiThemeTokens.config.reducedMotion || !hasFocus || !enabled) 1f else {
+        rememberInfiniteTransition(label = "coreCodeCursor").animateFloat(
+            initialValue = 1f,
+            targetValue = 0f,
+            animationSpec = infiniteRepeatable(tween(540), RepeatMode.Reverse),
+            label = "coreCodeCursorAlpha",
+        ).value
+    }
 
     BasicTextField(
         value = bounded,

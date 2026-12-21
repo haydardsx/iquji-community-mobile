@@ -25,10 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.MotionDefaults
@@ -37,6 +39,8 @@ import com.iquji.mobile.community.component.core.pressScale
 import com.iquji.mobile.community.component.glass.GlassDefaults
 import com.iquji.mobile.community.component.glass.GlassSurface
 import com.iquji.mobile.community.component.glass.softShadow
+import com.iquji.mobile.community.component.glass.surfaceFinish
+import com.iquji.mobile.community.component.theme.contrastingContentColor
 
 /** 按钮预设视觉层级。 */
 public enum class IqujiButtonStyle { Primary, Secondary, Text }
@@ -66,9 +70,9 @@ public object IqujiButtonDefaults {
         val tokens = IqujiThemeTokens.colors
         return when (style) {
             IqujiButtonStyle.Primary -> IqujiButtonColors(
-                containerColor = tokens.accent,
-                pressedContainerColor = tokens.accentStrong,
-                contentColor = tokens.accentContrast,
+                containerColor = tokens.actionPrimary,
+                pressedContainerColor = tokens.actionPressed,
+                contentColor = tokens.actionContent,
                 disabledContainerColor = tokens.disabledFill,
                 disabledContentColor = tokens.disabledInk,
             )
@@ -76,7 +80,7 @@ public object IqujiButtonDefaults {
                 containerColor = if (glass) tokens.glassSurface else tokens.controlFill,
                 pressedContainerColor = tokens.controlPressed,
                 contentColor = tokens.ink,
-                borderColor = tokens.hairline,
+                borderColor = tokens.hairlineStrong,
                 pressedBorderColor = tokens.hairlineStrong,
                 disabledContainerColor = tokens.disabledFill,
                 disabledContentColor = tokens.disabledInk,
@@ -105,18 +109,21 @@ public fun IqujiButton(
     glass: Boolean = false,
     shape: Shape = IqujiThemeTokens.shapes.control,
     colors: IqujiButtonColors = IqujiButtonDefaults.colors(style = style, glass = glass),
-    contentPadding: PaddingValues = IqujiButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PaddingValues(
+        horizontal = IqujiThemeTokens.spacing.large + 2.dp,
+        vertical = IqujiThemeTokens.spacing.small + 2.dp,
+    ),
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
 
     val targetContainer = when {
-        !enabled -> colors.disabledContainerColor
+        !enabled -> colors.disabledContainerColor.takeOrElse { IqujiThemeTokens.colors.disabledFill }
         pressed -> colors.pressedContainerColor
         else -> colors.containerColor
     }
-    val targetContent = if (enabled) colors.contentColor else colors.disabledContentColor
+    val targetContent = if (enabled) colors.contentColor else colors.disabledContentColor.takeOrElse { IqujiThemeTokens.colors.disabledInk }
     val targetBorder = when {
         !enabled -> colors.disabledBorderColor
         pressed -> colors.pressedBorderColor
@@ -135,16 +142,21 @@ public fun IqujiButton(
             .clip(shape)
             .background(container, shape)
             .then(
+                if (enabled && style != IqujiButtonStyle.Text) {
+                    Modifier.surfaceFinish(solidAction = style == IqujiButtonStyle.Primary)
+                } else Modifier,
+            )
+            .then(
                 if (border != Color.Transparent) {
-                    Modifier.border(IqujiThemeTokens.config.glass.hairlineWidth, border, shape)
+                    Modifier.border(IqujiThemeTokens.style.strokeWidth, border, shape)
                 } else {
                     Modifier
                 },
             )
             .coreClickable(interactions, enabled = enabled, role = Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = 44.dp)
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(
@@ -187,12 +199,12 @@ public fun IqujiIconButton(
         modifier = modifier
             .semantics { contentDescription = label }
             .pressScale(interactions, enabled, targetScale = 0.92f)
-            .size(40.dp)
+            .size(48.dp)
             .clip(shape)
             .background(bg, shape)
             .then(
                 if (glass) {
-                    Modifier.border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, shape)
+                    Modifier.border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, shape)
                 } else {
                     Modifier
                 },
@@ -230,8 +242,8 @@ public fun IqujiFilterChip(
     val border by animateColorAsState(
         targetValue = when {
             !enabled -> tokens.hairline
-            selected -> tokens.accent.copy(alpha = 0.45f)
-            else -> tokens.hairline
+            selected -> tokens.accent
+            else -> tokens.hairlineStrong
         },
         animationSpec = MotionDefaults.controlTween(),
         label = "chipBorder",
@@ -251,10 +263,11 @@ public fun IqujiFilterChip(
             .pressScale(interactions, enabled, targetScale = 0.95f)
             .clip(shape)
             .background(bg, shape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, border, shape)
+            .border(IqujiThemeTokens.style.strokeWidth, border, shape)
+            .semantics { this.selected = selected }
             .coreClickable(interactions, enabled = enabled, role = Role.Checkbox, onClick = onClick)
-            .heightIn(min = 34.dp)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small),
         contentAlignment = Alignment.Center,
     ) {
         IqujiText(
@@ -293,14 +306,14 @@ public fun IqujiFloatingActionButton(
     val targetBg = when {
         !enabled -> tokens.disabledFill
         glass -> if (pressed) tokens.controlPressed else tokens.glassOverlay
-        pressed -> tokens.accentStrong
-        else -> tokens.accent
+        pressed -> tokens.actionPressed
+        else -> tokens.actionPrimary
     }
     val bg by animateColorAsState(targetBg, MotionDefaults.controlTween(), label = "fabBg")
     val fg = when {
         !enabled -> tokens.disabledInk
         glass -> tokens.ink
-        else -> tokens.accentContrast
+        else -> tokens.actionContent
     }
     val surfaceModifier = modifier
         .semantics { contentDescription = label }
@@ -326,7 +339,7 @@ public fun IqujiFloatingActionButton(
                     },
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.CenterHorizontally),
         ) {
             CompositionLocalProvider(IqujiLocalContentColor provides fg) {
                 Box(Modifier.clearAndSetSemantics {}) { icon() }
@@ -357,7 +370,8 @@ public fun IqujiFloatingActionButton(
             modifier = surfaceModifier
                 .clip(fabShape)
                 .background(bg, fabShape)
-                .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, fabShape),
+                .surfaceFinish(solidAction = true)
+                .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, fabShape),
             contentAlignment = Alignment.Center,
         ) {
             fabBody()
@@ -390,7 +404,7 @@ public fun IqujiTag(
     }
     val contentColor = when (style) {
         IqujiTagStyle.Soft, IqujiTagStyle.Outline -> if (tone == IqujiStatusTone.Neutral) tokens.ink else status.content
-        IqujiTagStyle.Solid -> tokens.accentContrast
+        IqujiTagStyle.Solid -> contrastingContentColor(container)
     }
     val borderColor = when (style) {
         IqujiTagStyle.Soft -> status.border
@@ -402,7 +416,7 @@ public fun IqujiTag(
         modifier = modifier
             .clip(tagShape)
             .background(container, tagShape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, borderColor, tagShape)
+            .border(IqujiThemeTokens.style.strokeWidth, borderColor, tagShape)
             .padding(
                 start = 10.dp,
                 end = if (onClose != null) 6.dp else 10.dp,

@@ -6,6 +6,7 @@ const origin = 'https://community-mobile.iquji.com';
 
 export default defineConfig({
   root: 'docs',
+  themeDir: 'src/theme',
   globalStyles: require.resolve('./theme.css'),
   siteOrigin: origin,
   sitemap: { siteUrl: origin },
@@ -17,22 +18,38 @@ export default defineConfig({
   ],
   outDir: 'dist',
   title: 'IQuji Community Mobile',
-  description: 'Minimalist glassmorphic Compose Multiplatform UI components and modular foundations for Android and iOS.',
+  description: 'Compose Multiplatform components, design tokens and 16 styles for Android and iOS.',
   lang: 'en',
   route: { localeRedirect: 'never' },
   builderConfig: {
+    html: {
+      tags: [{
+        tag: 'script', head: true, append: false,
+        children: `(() => { const root = document.documentElement; root.dataset.preset = 'iquji';
+          try {
+            const saved = JSON.parse(localStorage.getItem('community-mobile:appearance'));
+            if (saved && /^[a-z0-9-]+$/.test(saved.preset)) root.dataset.preset = saved.preset;
+            const mode = ['light','dark'].includes(saved?.mode) ? saved.mode : 'auto';
+            const dark = mode === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : mode === 'dark';
+            root.classList.toggle('dark', dark);
+            root.classList.toggle('rp-dark', dark);
+            root.style.colorScheme = dark ? 'dark' : 'light';
+            localStorage.setItem('rspress-theme-appearance', mode);
+          } catch {} })();`,
+      }],
+    },
     resolve: { alias: { flexsearch$: require.resolve('flexsearch') } },
   },
   locales: [
     {
       lang: 'en',
       label: 'English',
-      description: 'Minimalist glassmorphic Compose Multiplatform UI components and modular foundation libraries.',
+      description: 'Compose Multiplatform components, design tokens and 16 styles for Android and iOS.',
     },
     {
       lang: 'zh',
       label: '简体中文',
-      description: '面向 Android 与 iOS 的 Compose Multiplatform 极简毛玻璃界面组件与零 Material 基础模块。',
+      description: '面向 Android 与 iOS 的 Compose Multiplatform 组件、设计令牌与 16 种风格。',
     },
   ],
   llms: false,

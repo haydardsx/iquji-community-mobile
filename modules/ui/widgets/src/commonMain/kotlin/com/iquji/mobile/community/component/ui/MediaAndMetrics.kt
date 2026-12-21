@@ -8,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -126,7 +125,7 @@ public fun IqujiStatCard(
     delta: String? = null,
     tone: IqujiStatusTone = IqujiStatusTone.Neutral,
     sparkline: List<Float> = emptyList(),
-    glass: Boolean = IqujiThemeTokens.config.surfaceStyle == IqujiSurfaceStyle.Frosted,
+    glass: Boolean = IqujiThemeTokens.style.frosted,
     shape: Shape = IqujiThemeTokens.shapes.panel,
 ) {
     val tokens = IqujiThemeTokens.colors
@@ -139,7 +138,6 @@ public fun IqujiStatCard(
         modifier = modifier.fillMaxWidth(),
         glass = glass,
         shape = shape,
-        contentPadding = PaddingValues(16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

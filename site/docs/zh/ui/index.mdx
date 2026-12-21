@@ -1,27 +1,46 @@
 ---
 title: "Compose 组件库"
-description: "极简、轻阴影、流畅动画与半透明毛玻璃效果的 Compose Multiplatform 组件库。"
+description: "安装组件库、选择基础模块并浏览可交互的 Compose 示例。"
 ---
 
 # Compose 组件库
 
-面向移动端的极简毛玻璃 Compose Multiplatform UI 组件库，底层基于零 Material 的 `shape`、`blur`、`glass`、`theme`、`core` 基础模块构建。每个组件拥有独立文档页与 **402 × 874** 手机比例 交互预览，可直接在手机视图下方切换日间模式 / 夜间模式，并展开对应 Kotlin Compose 示例源码。
+## 安装组件与 16 种风格
 
-## 安装
-
-在 Gradle 仓库中加入 `google()` 与 `mavenCentral()`，可整包引入 UI 套件，或按需单独依赖底层基础模块（`shape` / `blur` / `glass` / `theme` / `core`）：
+在 Gradle 仓库中加入 `google()` 与 `mavenCentral()`。使用按钮、表单、弹窗或[页面示例](/zh/examples)时，只需引入完整组件包。它已公开依赖全部五个基础模块。
 
 ```kotlin
 kotlin.sourceSets.commonMain.dependencies {
-    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.2.1")
-    // 或单独引入任意底层独立能力库：
-    // implementation("com.iquji.mobile.community.component:shape:0.2.1")
-    // implementation("com.iquji.mobile.community.component:blur:0.2.1")
-    // implementation("com.iquji.mobile.community.component:glass:0.2.1")
-    // implementation("com.iquji.mobile.community.component:theme:0.2.1")
-    // implementation("com.iquji.mobile.community.component:core:0.2.1")
+    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.3.1")
 }
 ```
+
+## 在应用里选择风格
+
+从 0.3.1 起，[16 种风格](/zh/styles)都由 `theme` 模块的 `IqujiThemePreset` 提供。切换风格只需更改 `preset`。例如，以下代码在系统明暗模式下使用新拟态。
+
+```kotlin
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
+import com.iquji.mobile.community.component.theme.ThemeConfig
+import com.iquji.mobile.community.component.ui.IqujiTheme
+
+@Composable
+fun AppTheme(content: @Composable () -> Unit) {
+    val config = ThemeConfig(
+        darkTheme = isSystemInDarkTheme(),
+        preset = IqujiThemePreset.Neumorphism,
+    )
+    IqujiTheme(darkTheme = config.darkTheme, config = config, content = content)
+}
+```
+
+在右上角打开「外观」，调整材质、密度、圆角、阴影和主色，点击「复制 Kotlin 配置」替换上面的 `ThemeConfig(...)`。所需导入见[主题与配置](/zh/ui/theme)。网站记住本机偏好，应用需自行保存用户选择。
+
+## 何时单独引入基础模块
+
+只取令牌或自建组件时，按需引入 [theme](/zh/ui/theme)（风格和令牌）、[shape](/zh/ui/shape)（圆角）、[blur](/zh/ui/blur)（模糊）、[glass](/zh/ui/glass)（玻璃表面）或 [core](/zh/ui/core)（交互行为）。单独安装 `theme` 时使用 `component.theme` 包的主题 API，按钮等控件仍需完整包。[查看所有 Maven 坐标](/zh/reference)。
 
 ## 全部组件
 

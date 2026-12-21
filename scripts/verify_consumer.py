@@ -53,16 +53,32 @@ kotlin {{
         source_path.parent.mkdir(parents=True)
         source_path.write_text('''
 package org.example.mobile.consumer
+import androidx.compose.runtime.Composable
 import com.iquji.mobile.community.component.shape.ShapeDefaults
 import com.iquji.mobile.community.component.blur.ModalBlurCoordinator
 import com.iquji.mobile.community.component.glass.GlassDefaults
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
 import com.iquji.mobile.community.component.theme.SpacingDefaults
+import com.iquji.mobile.community.component.theme.ThemeColorDefaults
+import com.iquji.mobile.community.component.theme.ThemeConfig
 import com.iquji.mobile.community.component.core.fractionToPercent
 import com.iquji.mobile.community.component.ui.IqujiFieldDefaults
+import com.iquji.mobile.community.component.ui.IqujiTheme
+import com.iquji.mobile.community.component.ui.IqujiThemeTokens
 fun inspectPublicApi(): List<Any> = listOf(
     ShapeDefaults, ModalBlurCoordinator(), GlassDefaults, SpacingDefaults,
     fractionToPercent(0.5f), IqujiFieldDefaults,
+    IqujiThemePreset.entries.map { ThemeColorDefaults.forPreset(it, false).actionPrimary },
 )
+
+@Composable
+fun previewTheme(id: String?, dark: Boolean) {
+    val config = ThemeConfig(preset = IqujiThemePreset.fromId(id))
+    IqujiTheme(darkTheme = dark, config = config) {
+        check(IqujiThemeTokens.style.preset == config.preset)
+        check(IqujiThemeTokens.colors.isDark == dark)
+    }
+}
 ''')
         subprocess.run([str(root / "gradlew"), "-p", directory, "--no-daemon", "--console=plain",
                         "assembleAndroidMain", "linkReleaseFrameworkIosArm64", "linkReleaseFrameworkIosSimulatorArm64"], check=True)

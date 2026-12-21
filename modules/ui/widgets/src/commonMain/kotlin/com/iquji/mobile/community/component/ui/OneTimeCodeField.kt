@@ -45,7 +45,7 @@ public fun IqujiOneTimeCodeField(
     val tokens = IqujiThemeTokens.colors
     val cellShape = IqujiThemeTokens.shapes.control
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small)) {
         if (label.isNotBlank()) {
             IqujiText(
                 text = label,
@@ -64,7 +64,7 @@ public fun IqujiOneTimeCodeField(
             val activeIndex = bounded.length.coerceAtMost(length - 1)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
             ) {
                 for (index in 0 until length) {
                     val char = bounded.getOrNull(index)
@@ -72,8 +72,7 @@ public fun IqujiOneTimeCodeField(
                     val targetBorder = when {
                         isError -> tokens.critical
                         isCurrent -> tokens.accent
-                        char != null -> tokens.hairlineStrong
-                        else -> tokens.hairline
+                        else -> tokens.hairlineStrong
                     }
                     val targetFill = when {
                         !enabled -> tokens.disabledFill
@@ -89,7 +88,7 @@ public fun IqujiOneTimeCodeField(
                             .height(52.dp)
                             .clip(cellShape)
                             .background(fill, cellShape)
-                            .border(if (isCurrent || isError) 1.25.dp else 0.75.dp, border, cellShape),
+                            .border(if (isCurrent || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, border, cellShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (char != null) {

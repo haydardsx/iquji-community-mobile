@@ -44,6 +44,7 @@ import com.iquji.mobile.community.component.core.MotionDefaults
 import com.iquji.mobile.community.component.glass.GlassDefaults
 import com.iquji.mobile.community.component.glass.GlassSurface
 import com.iquji.mobile.community.component.glass.softShadow
+import com.iquji.mobile.community.component.glass.surfaceFinish
 
 /** 卡片视觉风格配置描述符。 */
 @Immutable
@@ -91,7 +92,7 @@ public object IqujiCardDefaults {
 @Composable
 public fun IqujiCard(
     modifier: Modifier = Modifier,
-    glass: Boolean = IqujiThemeTokens.config.surfaceStyle == IqujiSurfaceStyle.Frosted,
+    glass: Boolean = IqujiThemeTokens.style.frosted,
     shadowLevel: IqujiShadowLevel = IqujiShadowLevel.Raised,
     shape: Shape = IqujiThemeTokens.shapes.panel,
     contentPadding: PaddingValues = PaddingValues(IqujiThemeTokens.spacing.large),
@@ -139,7 +140,8 @@ public fun IqujiCard(
                 .softShadow(style.shadowLevel, style.shape)
                 .clip(style.shape)
                 .background(tokens.surface, style.shape)
-                .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, style.shape)
+                .surfaceFinish()
+                .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, style.shape)
                 .padding(style.contentPadding),
             verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             content = content,
@@ -154,7 +156,7 @@ public enum class IqujiDividerOrientation { Horizontal, Vertical }
 @Composable
 public fun IqujiDivider(
     modifier: Modifier = Modifier,
-    thickness: Dp = 0.75.dp,
+    thickness: Dp = IqujiThemeTokens.style.strokeWidth,
     orientation: IqujiDividerOrientation = IqujiDividerOrientation.Horizontal,
     insetStart: Dp = 0.dp,
 ) {
@@ -186,7 +188,7 @@ public fun IqujiSectionHeader(
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             IqujiText(
@@ -229,7 +231,7 @@ public fun IqujiStickyBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(windowInsets)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             content = content,
@@ -285,7 +287,7 @@ public fun IqujiScaffold(
     BackdropHost(state = backdropState) {
         val activeModals = LocalModalBlur.current?.activeModalCount ?: 0
         val modalBlurDp by animateDpAsState(
-            targetValue = if (activeModals > 0 && IqujiThemeTokens.config.glass.enabled) 10.dp else 0.dp,
+            targetValue = if (activeModals > 0 && IqujiThemeTokens.config.allowsTransparency) 10.dp else 0.dp,
             animationSpec = MotionDefaults.overlayTween(),
             label = "modalDepthBlur",
         )
