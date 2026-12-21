@@ -168,15 +168,10 @@ internal fun clampRadiiToBounds(
 }
 
 internal data class SquircleHandles(
-    val tlX: Float,
-    val tlY: Float,
-    val trX: Float,
-    val trY: Float,
-    val brX: Float,
-    val brY: Float,
-    val blX: Float,
-    val blY: Float,
-    val kappaRatio: Float,
+    val tl: Float,
+    val tr: Float,
+    val br: Float,
+    val bl: Float,
 )
 
 internal fun computeSquircleHandles(
@@ -188,30 +183,26 @@ internal fun computeSquircleHandles(
     bl: Float,
     smoothing: Float,
 ): SquircleHandles {
-    val topHalfLeft = if (tl + tr > 0f) w * (tl / (tl + tr)) else w * 0.5f
-    val topHalfRight = w - topHalfLeft
-    val bottomHalfRight = if (br + bl > 0f) w * (br / (br + bl)) else w * 0.5f
-    val bottomHalfLeft = w - bottomHalfRight
-    val rightHalfTop = if (tr + br > 0f) h * (tr / (tr + br)) else h * 0.5f
-    val rightHalfBottom = h - rightHalfTop
-    val leftHalfBottom = if (bl + tl > 0f) h * (bl / (bl + tl)) else h * 0.5f
-    val leftHalfTop = h - leftHalfBottom
-
-    val factor = 1f + smoothing * 0.45f
-    val kRatio = 0.5522848f * (1f - smoothing * 0.18f)
-
+    // 同一拐角在两条边上使用相同的切入长度，避免矮面板的端点被拉成长椭圆。
+    val factor = 1f + smoothing.coerceIn(0f, 1f) * 0.45f
+    fun extent(radius: Float, horizontal: Float, vertical: Float): Float {
+        if (radius <= 0f) return 0f
+        return radius * minOf(factor, w / (radius + horizontal), h / (radius + vertical))
+    }
     return SquircleHandles(
-        tlX = min(topHalfLeft, tl * factor),
-        tlY = min(leftHalfTop, tl * factor),
-        trX = min(topHalfRight, tr * factor),
-        trY = min(rightHalfTop, tr * factor),
-        brX = min(bottomHalfRight, br * factor),
-        brY = min(rightHalfBottom, br * factor),
-        blX = min(bottomHalfLeft, bl * factor),
-        blY = min(leftHalfBottom, bl * factor),
-        kappaRatio = kRatio,
+        tl = extent(tl, tr, bl),
+        tr = extent(tr, tl, br),
+        br = extent(br, bl, tr),
+        bl = extent(bl, br, tl),
     )
 }
+
+/**
+ * 控制点距角点的偏移量。三次曲线中点到边的距离为 (切入长度 + 3 × 偏移量) / 8。
+ * 延长切入段时同步补偿控制点，保持中点与标称半径的四分之一圆重合。
+ */
+internal fun controlInset(radius: Float, extent: Float): Float =
+    radius * (1f - 0.5522848f) - (extent - radius) / 3f
 
 private fun buildSmoothPath(
     w: Float,
@@ -222,35 +213,28 @@ private fun buildSmoothPath(
     bl: Float,
     smoothing: Float,
 ): Path {
-    // 每条半边独立计算不重叠的最大切入长度，并在拐角控制柄处按 kappa + smooth 权重平滑收敛。
     val handles = computeSquircleHandles(w, h, tl, tr, br, bl, smoothing)
-    val kRatio = handles.kappaRatio
-
     return Path().apply {
-        moveTo(handles.tlX, 0f)
-        lineTo(w - handles.trX, 0f)
+        moveTo(handles.tl, 0f)
+        lineTo(w - handles.tr, 0f)
         if (tr > 0f) {
-            cubicTo(w - handles.trX + tr * kRatio, 0f, w, handles.trY - tr * kRatio, w, handles.trY)
-        } else {
-            lineTo(w, 0f)
+            val inset = controlInset(tr, handles.tr)
+            cubicTo(w - inset, 0f, w, inset, w, handles.tr)
         }
-        lineTo(w, h - handles.brY)
+        lineTo(w, h - handles.br)
         if (br > 0f) {
-            cubicTo(w, h - handles.brY + br * kRatio, w - handles.brX + br * kRatio, h, w - handles.brX, h)
-        } else {
-            lineTo(w, h)
+            val inset = controlInset(br, handles.br)
+            cubicTo(w, h - inset, w - inset, h, w - handles.br, h)
         }
-        lineTo(handles.blX, h)
+        lineTo(handles.bl, h)
         if (bl > 0f) {
-            cubicTo(handles.blX - bl * kRatio, h, 0f, h - handles.blY + bl * kRatio, 0f, h - handles.blY)
-        } else {
-            lineTo(0f, h)
+            val inset = controlInset(bl, handles.bl)
+            cubicTo(inset, h, 0f, h - inset, 0f, h - handles.bl)
         }
-        lineTo(0f, handles.tlY)
+        lineTo(0f, handles.tl)
         if (tl > 0f) {
-            cubicTo(0f, handles.tlY - tl * kRatio, handles.tlX - tl * kRatio, 0f, handles.tlX, 0f)
-        } else {
-            lineTo(0f, 0f)
+            val inset = controlInset(tl, handles.tl)
+            cubicTo(0f, inset, inset, 0f, handles.tl, 0f)
         }
         close()
     }

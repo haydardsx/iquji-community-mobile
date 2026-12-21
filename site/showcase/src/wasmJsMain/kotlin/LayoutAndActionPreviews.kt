@@ -40,6 +40,7 @@ import com.iquji.mobile.community.component.ui.IqujiScaffold
 import com.iquji.mobile.community.component.ui.IqujiSegmentedSelector
 import com.iquji.mobile.community.component.ui.IqujiSettingsGroup
 import com.iquji.mobile.community.component.ui.IqujiSettingsRow
+import com.iquji.mobile.community.component.ui.IqujiKeyValueRow
 import com.iquji.mobile.community.component.ui.IqujiStatusBanner
 import com.iquji.mobile.community.component.ui.IqujiStatusTone
 import com.iquji.mobile.community.component.ui.IqujiStepper
@@ -66,7 +67,7 @@ internal fun HeroPhonePreview(
             contentWindowInsets = Iphone17ScaffoldInsets,
             topBar = {
                 IqujiAppTopBar(
-                    title = t("Workspace", "移动工作台"),
+                    title = t("My library", "我的书架"),
                     windowInsets = WindowInsets(top = Iphone17TopSafeInset),
                     actions = {
                         IqujiIconButton(t("Toggle theme", "切换主题"), { onDarkChange(!dark) }, glass = true) {
@@ -79,7 +80,7 @@ internal fun HeroPhonePreview(
                 IqujiBottomNavigation(
                     destinations = listOf(
                         IqujiChoice("overview", t("Overview", "概览")),
-                        IqujiChoice("controls", t("Controls", "控件")),
+                        IqujiChoice("controls", t("Preferences", "设置")),
                     ),
                     selected = activeTab,
                     onSelected = { activeTab = it },
@@ -103,37 +104,48 @@ internal fun HeroPhonePreview(
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        IqujiCard(glass = blurEnabled) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                IqujiCountBadge(count) {
-                                    IqujiAvatar(ColorPainter(Color(0xFFCF2634)), t("Workspace badge", "工作台图标"), Modifier.size(40.dp))
+                        if (activeTab == "overview") {
+                            IqujiCard(glass = blurEnabled) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    IqujiCountBadge(if (filter == "all") count else 1) {
+                                        IqujiAvatar(ColorPainter(IqujiThemeTokens.colors.actionPrimary), t("Reading list", "阅读清单"), Modifier.size(40.dp))
+                                    }
+                                    Column(Modifier.weight(1f)) {
+                                        IqujiText(t("Reading list", "阅读清单"), style = IqujiThemeTokens.typography.titleSmall)
+                                        IqujiText(t("Personal collection", "个人收藏"), style = IqujiThemeTokens.typography.bodySmall)
+                                    }
                                 }
-                                Column(Modifier.weight(1f)) {
-                                    IqujiText(t("Frosted glass UI", "毛玻璃极简界面"), style = IqujiThemeTokens.typography.titleSmall)
-                                    IqujiText(t("Light shadow · Spring motion", "轻阴影 · 物理微动效"), style = IqujiThemeTokens.typography.bodySmall)
+                                IqujiSegmentedSelector(
+                                    choices = listOf(IqujiChoice("all", t("All", "全部")), IqujiChoice("active", t("Reading", "在读"))),
+                                    selected = filter,
+                                    onSelected = { filter = it },
+                                )
+                                IqujiButton(onClick = { count++; filter = "all" }, modifier = Modifier.fillMaxWidth()) {
+                                    IqujiText(t("Add a book ($count)", "添加图书 ($count)"))
                                 }
                             }
-                            IqujiSegmentedSelector(
-                                choices = listOf(IqujiChoice("all", t("All", "全部")), IqujiChoice("active", t("Active", "活跃"))),
-                                selected = filter,
-                                onSelected = { filter = it },
-                            )
-                            IqujiButton(onClick = { count++ }, modifier = Modifier.fillMaxWidth()) {
-                                IqujiText(t("Increment ($count)", "点击触发反馈 ($count)"))
+                            IqujiSettingsGroup {
+                                IqujiKeyValueRow(t("City of rain", "雨城来信"), value = "32%")
+                                if (filter == "all") {
+                                    IqujiKeyValueRow(t("Wildflowers at dusk", "暮色中的野花"), value = t("Unread", "未读"))
+                                    IqujiKeyValueRow(t("A path through the dunes", "沙丘小径"), value = t("Read", "已读"))
+                                    repeat(count - 3) { index ->
+                                        IqujiKeyValueRow(t("Notebook", "随笔") + " ${index + 1}", value = t("Unread", "未读"))
+                                    }
+                                }
                             }
-                        }
-                        IqujiSettingsGroup(glass = blurEnabled) {
-                            IqujiSwitchRow(t("Frosted backdrop", "毛玻璃背景"), blurEnabled, { blurEnabled = it }, Modifier.padding(horizontal = 10.dp))
-                            IqujiDivider(Modifier.padding(horizontal = 14.dp))
-                            IqujiSwitchRow(t("Dark theme", "深色模式"), dark, onDarkChange, Modifier.padding(horizontal = 10.dp))
-                        }
-                        if (activeTab == "controls") {
+                        } else {
+                            IqujiSettingsGroup(glass = blurEnabled) {
+                                IqujiSwitchRow(t("Frosted backdrop", "毛玻璃背景"), blurEnabled, { blurEnabled = it }, Modifier.padding(horizontal = 10.dp))
+                                IqujiDivider(Modifier.padding(horizontal = 14.dp))
+                                IqujiSwitchRow(t("Dark theme", "深色模式"), dark, onDarkChange, Modifier.padding(horizontal = 10.dp))
+                            }
                             IqujiStatusBanner(
                                 title = t("Synced", "已同步"),
-                                message = t("Bottom bar blurs scrolled content underneath.", "悬浮底栏会对下方滚动内容应用实时高斯模糊。"),
+                                message = t("Your reading list is up to date.", "阅读清单已更新。"),
                                 tone = IqujiStatusTone.Positive,
                             )
                         }

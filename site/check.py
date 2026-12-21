@@ -7,6 +7,7 @@ import tomllib
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 from changelog import page_content
+from guides import generated
 
 SITE = Path(__file__).resolve().parent
 DIST = SITE / "dist"
@@ -114,6 +115,13 @@ def main():
     assert any(showcase.glob("*.wasm")), "missing Compose Wasm bundle"
     expected_components = catalog_component_ids()
     assert len(expected_components) >= 40, f"unexpected component count: {len(expected_components)}"
+    for source, content in generated(SITE.parent):
+        assert source.read_text() == content, f"stale generated source: {source.name}"
+        if source.name == "design.json":
+            assert (DIST / source.name).read_text() == content, "stale design.json"
+    registry = (SITE / "showcase/src/wasmJsMain/kotlin/Main.kt").read_text()
+    examples = dict(re.findall(r'"example-([a-z-]+)" -> (\w+)\(', registry))
+    assert len(examples) >= 9, "missing screen examples"
     pages = read_pages()
     for locale in ("", "/zh"):
         lang = "zh" if locale else "en"
@@ -123,6 +131,15 @@ def main():
         assert released and all(version in "".join(changelog.text) for version in released), "missing release notes"
         home = assert_page_meta(normalized(locale or "/"), pages, indexed)
         assert any(f"/showcase/index.html?lang={lang}&component=hero" in f for f in home.frames), locale
+
+        for slug in ("guide", "styles", "reference", "examples"):
+            assert_page_meta(f"{locale}/{slug}", pages, indexed)
+        sources = {page.stem for page in (SITE / "docs" / lang / "examples").glob("*.mdx")} - {"index"}
+        assert sources == set(examples), (lang, sources ^ set(examples))
+        for slug, composable in examples.items():
+            page = assert_page_meta(f"{locale}/examples/{slug}", pages, indexed)
+            assert f"example-{slug}" in page.examples and f"fun {composable}(" in "".join(page.text), slug
+            assert any(f"/showcase/index.html?lang={lang}&component=example-{slug}" in f for f in page.frames), slug
 
         for slug, coord in modules.items():
             route = normalized(f"{locale}/{slug}")
@@ -134,7 +151,7 @@ def main():
             page = assert_page_meta(route, pages, indexed)
             assert comp_id in page.examples, (route, comp_id)
             assert any(f"/showcase/index.html?lang={lang}&component={comp_id}" in f for f in page.frames), route
-    print(f"Verified {len(indexed)} indexed bilingual pages and {len(expected_components)} component previews per language.")
+    print(f"Verified {len(indexed)} indexed bilingual pages with {len(expected_components)} component previews and {len(examples)} screen examples per language.")
 
 
 if __name__ == "__main__":

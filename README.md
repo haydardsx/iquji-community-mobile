@@ -4,6 +4,8 @@
 
 Compose Multiplatform UI components for Android and iOS, with glass surfaces, smooth corners, adaptable themes, and independent foundation modules.
 
+[Component guidelines](UI.md) cover component choice, design tokens, all 16 styles and accessibility checks.
+
 ## Features
 
 - Forms, navigation, dialogs, feedback, and data display components built with Compose.
@@ -38,7 +40,7 @@ Add the component suite to your shared module:
 
 ```kotlin
 kotlin.sourceSets.commonMain.dependencies {
-    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.2.1")
+    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.3.1")
 }
 ```
 
@@ -53,7 +55,7 @@ All artifacts use the group `com.iquji.mobile.community.component`. Foundation m
 | `theme` | Colors, typography, spacing, and motion preferences | `modules/ui/theme` |
 | `core` | Unstyled interaction and layout primitives | `modules/ui/core` |
 
-For example, use `implementation("com.iquji.mobile.community.component:shape:0.2.1")` to depend only on the shape module. See the [component guide](https://community-mobile.iquji.com/ui/) for API examples and theme configuration.
+For example, use `implementation("com.iquji.mobile.community.component:shape:0.3.1")` to depend only on the shape module. See the [component guide](https://community-mobile.iquji.com/ui/) for API examples and theme configuration.
 
 ## Try the demo
 

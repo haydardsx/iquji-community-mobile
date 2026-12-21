@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -53,9 +52,9 @@ public object IqujiToggleDefaults {
     public fun switchColors(): IqujiToggleColors {
         val tokens = IqujiThemeTokens.colors
         return IqujiToggleColors(
-            activeTrackColor = tokens.accent,
-            inactiveTrackColor = tokens.controlPressed,
-            thumbColor = Color.White,
+            activeTrackColor = tokens.actionPrimary,
+            inactiveTrackColor = if (tokens.isDark) tokens.surfaceMuted else tokens.hairlineStrong,
+            thumbColor = tokens.actionContent,
             disabledColor = tokens.disabledFill,
         )
     }
@@ -71,7 +70,7 @@ public fun IqujiCheckboxRow(
     enabled: Boolean = true,
 ) {
     val tokens = IqujiThemeTokens.colors
-    val boxShape = RoundedCornerShape(6.dp)
+    val boxShape = IqujiThemeTokens.shapes.small
     val boxFill by animateColorAsState(
         targetValue = when {
             !enabled && checked -> tokens.disabledFill
@@ -182,7 +181,7 @@ public fun IqujiSwitchRow(
                 .height(27.dp)
                 .clip(CircleShape)
                 .background(trackColor, CircleShape)
-                .border(0.5.dp, tokens.hairline, CircleShape),
+                .border(IqujiThemeTokens.style.strokeWidth, tokens.hairlineStrong, CircleShape),
             contentAlignment = Alignment.CenterStart,
         ) {
             Box(
@@ -287,7 +286,7 @@ public fun IqujiSegmentedSelector(
         modifier = modifier
             .clip(trackShape)
             .background(tokens.controlTint, trackShape)
-            .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, trackShape),
+            .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, trackShape),
         itemShape = thumbShape,
         indicator = { offset, segmentWidth ->
             Box(

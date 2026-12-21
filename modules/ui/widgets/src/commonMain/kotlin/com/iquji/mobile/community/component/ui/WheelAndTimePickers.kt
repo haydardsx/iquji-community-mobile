@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -110,7 +109,7 @@ public fun <T> IqujiWheelPicker(
                 .height(itemHeight)
                 .clip(highlightShape)
                 .background(tokens.controlFill, highlightShape)
-                .border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairlineStrong, highlightShape),
+                .border(IqujiThemeTokens.style.strokeWidth, tokens.hairlineStrong, highlightShape),
         )
 
         LazyColumn(

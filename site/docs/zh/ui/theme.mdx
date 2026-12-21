@@ -1,34 +1,49 @@
 ---
 title: "主题与配置 · IqujiTheme"
-description: "零 Material 依赖的中性灰白与深炭色板、字号与排版风格预设、间距密度、G2 平滑圆角及减弱动效配置。"
+description: "16 种风格的明暗语义令牌、字号与排版风格预设、间距密度、G2 平滑圆角及减弱动效配置。"
 ---
 
 import MobileExample from "../../../src/MobileExample";
 
 # 主题与配置 · IqujiTheme（`theme`）
 
-既可独立引用（`com.iquji.mobile.community.component:theme:0.2.1`），也可随完整套件引入。集中管理浅/深双色板、字体大小阶梯、排版风格（现代/衬线/紧凑）、间距密度、平滑圆角系数、毛玻璃开关与 `reducedMotion` 全局偏好。
+[`iquji-community-mobile-component`](/zh/ui) 已包含 `com.iquji.mobile.community.component:theme:0.3.1`。仅使用令牌时可单独引入 `theme`，下方包含控件的示例使用完整包。
+
+用 `IqujiThemePreset.entries` 列出[全部风格](/zh/styles)。保存 `id`，用 `IqujiThemePreset.fromId` 恢复。外观菜单的「随风格」会清除该项自定义值，其他设置保留。
+
+- 材质用 `SurfaceStyle.Minimal` 跟随风格，或指定 `Solid`、`Frosted`、`Glass`。系统要求减少透明度时，传入 `GlassConfig(enabled = false)`。
+- 密度用 `SpacingPreset.Compact`、`Standard` 或 `Relaxed`。控件基准圆角 `cornerRadius` 可设为 0–24 dp。
+- 用 `shadowIntensity` 调整控件、卡片和浮层的阴影。取值 0–10，0 关闭阴影，`null` 跟随风格。原本无投影的内容保持平面。
+- `cornerRadius` 与 `accentColor` 为 `null` 时沿用风格。可用下方导入配合「复制 Kotlin 配置」。
 
 <MobileExample id="theme" language="zh" title="IqujiTheme">
 
 ```kotlin
-import androidx.compose.runtime.*
-import com.iquji.mobile.community.component.theme.*
-import com.iquji.mobile.community.component.ui.*
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
+import com.iquji.mobile.community.component.theme.SpacingPreset
+import com.iquji.mobile.community.component.theme.SurfaceStyle
+import com.iquji.mobile.community.component.theme.ThemeConfig
+import com.iquji.mobile.community.component.ui.IqujiCard
+import com.iquji.mobile.community.component.ui.IqujiText
+import com.iquji.mobile.community.component.ui.IqujiTheme
 
 @Composable
 fun ThemeDemo() {
-    var dark by remember { mutableStateOf(false) }
     val config = ThemeConfig(
-        darkTheme = dark,
-        typography = TypographyConfig(sizePreset = TextSizePreset.Large, stylePreset = TypographyStylePreset.Editorial),
+        darkTheme = isSystemInDarkTheme(),
+        preset = IqujiThemePreset.Linear,
         surfaceStyle = SurfaceStyle.Frosted,
+        spacingPreset = SpacingPreset.Standard,
+        cornerRadius = 8.dp,
+        shadowIntensity = 5,
+        accentColor = Color(0xFF5155BB),
     )
-    IqujiTheme(darkTheme = dark, config = config) {
-        IqujiCard(glass = true) {
-            IqujiText("极简毛玻璃界面")
-            IqujiSwitchRow("深色外观", dark, { dark = it })
-        }
+    IqujiTheme(darkTheme = config.darkTheme, config = config) {
+        IqujiCard { IqujiText("Linear") }
     }
 }
 ```

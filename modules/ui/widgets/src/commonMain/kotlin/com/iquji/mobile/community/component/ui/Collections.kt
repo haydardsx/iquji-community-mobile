@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -76,7 +75,7 @@ public fun IqujiMultiSelectDialog(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 items(visible, key = IqujiChoice::key) { choice ->
                     val checked = choice.key in selected
@@ -96,11 +95,11 @@ public fun IqujiMultiSelectDialog(
                                 role = Role.Checkbox,
                                 onValueChange = { onSelectionChange(selectedKeys(selected, choice, it)) },
                             )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
                     ) {
-                        val checkBoxShape = RoundedCornerShape(6.dp)
+                        val checkBoxShape = IqujiThemeTokens.shapes.small
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
@@ -215,7 +214,7 @@ public fun IqujiSearchDialog(
                                 role = Role.Button,
                                 onClick = { onSelect(option) },
                             )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {

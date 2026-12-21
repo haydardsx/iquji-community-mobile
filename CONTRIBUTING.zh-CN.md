@@ -8,7 +8,7 @@
 
 每个产品版本先从受保护的 `main` 创建 `release/X.Y.Z`。再从该版本分支创建带类型的用途分支，例如 `feat/date-picker` 或 `fix/slider-focus`，向版本分支提交 PR。用途分支通过检查并合入后，版本分支再向 `main` 提交独立 PR，针对最新 main 基线重新验证。组件、demo 运行时、共享构建、运行时依赖与许可改动采用此路径。
 
-文档与 GitHub Pages 改动可以从 `main` 创建用途分支并直接向 `main` 提交 PR。此例外依据每个实际改动文件判断，不依赖分支名称。允许范围为根目录的双语 README、贡献指南、行为准则、安全指南和变更日志，`docs/` 下的 Markdown、`site/` 下的全部文件，以及 `.github/workflows/documentation.yml`。测试、CI 与仓库配置按下述非发版维护通道执行完整检查；如果混入核心源码、demo 运行时、共享 Gradle 配置、运行时依赖或许可，仍须向版本分支提交。站点构建与部署改动仍需策略审阅。此路径只更新站点，不发布 Maven 包或 demo 制品。
+文档与 GitHub Pages 改动可以从 `main` 创建用途分支并直接向 `main` 提交 PR。此例外依据每个实际改动文件判断，不依赖分支名称。允许范围为根目录的 [UI.md](UI.md)、双语 README、贡献指南、行为准则、安全指南和变更日志，`docs/` 下的 Markdown、`site/` 下的全部文件，以及 `.github/workflows/documentation.yml`。测试、CI 与仓库配置按下述非发版维护通道执行完整检查；如果混入核心源码、demo 运行时、共享 Gradle 配置、运行时依赖或许可，仍须向版本分支提交。站点构建与部署改动仍需策略审阅。此路径只更新站点，不发布 Maven 包或 demo 制品。
 
 维护者通过 GitHub Actions 的 **Manage release branches** 工作流（`branch-lifecycle.yml`）创建版本分支和合并通过审查的 PR。创建时使用 `operation=create` 与 `release_branch`，合并时使用 `operation=merge` 与 `pull_request`。检查通过后不会自动合并；工作流会再次核对当前源提交与目标提交，再执行 rebase 合并。
 
@@ -60,7 +60,7 @@ npm --prefix site run build
 npm --prefix site run check
 ```
 
-在浅色、深色主题、不同文字大小及减少动态效果的设置下检查受影响组件。根据组件能力验证触控区域、标签、焦点行为和屏幕阅读器描述。未执行的检查不得标为通过。
+执行 `(cd site && npx playwright install chromium && npm run check:browser)`，在构建后的 Wasm 预览中验证各风格与明暗模式组合。站点从 [UI.md](UI.md#组件使用规范)、原生令牌和组件目录生成使用规范、令牌表和 `design.json`。按规范完成平台验收，并列明未执行的项目。
 
 ## 必需检查
 

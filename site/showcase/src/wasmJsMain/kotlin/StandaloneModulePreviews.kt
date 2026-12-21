@@ -40,10 +40,7 @@ import com.iquji.mobile.community.component.glass.ShadowLevel
 import com.iquji.mobile.community.component.shape.CornerSmoothing
 import com.iquji.mobile.community.component.shape.SmoothRoundedCornerShape
 import com.iquji.mobile.community.component.theme.IqujiThemeTokens
-import com.iquji.mobile.community.component.theme.SurfaceStyle
 import com.iquji.mobile.community.component.theme.TextSizePreset
-import com.iquji.mobile.community.component.theme.ThemeColorDefaults
-import com.iquji.mobile.community.component.theme.ThemeConfig
 import com.iquji.mobile.community.component.theme.TypographyConfig
 import com.iquji.mobile.community.component.theme.TypographyStylePreset
 import com.iquji.mobile.community.component.ui.IqujiButton
@@ -272,11 +269,8 @@ internal fun ThemeConfigPreview(
 ) {
     var textSizeKey by remember { mutableStateOf("std") }
     var styleKey by remember { mutableStateOf("std") }
-    var frosted by remember { mutableStateOf(true) }
 
-    val config = ThemeConfig(
-        darkTheme = dark,
-        accentColor = if (dark) ThemeColorDefaults.BrandRedDark else ThemeColorDefaults.BrandRedLight,
+    val config = showcaseThemeConfig(dark, fontFamily).copy(
         typography = TypographyConfig(
             fontFamily = fontFamily,
             sizePreset = when (textSizeKey) {
@@ -290,7 +284,6 @@ internal fun ThemeConfigPreview(
                 else -> TypographyStylePreset.Standard
             },
         ),
-        surfaceStyle = if (frosted) SurfaceStyle.Frosted else SurfaceStyle.Minimal,
     )
 
     IqujiTheme(darkTheme = dark, config = config) {
@@ -304,7 +297,7 @@ internal fun ThemeConfigPreview(
                     Modifier.fillMaxSize().padding(top = 64.dp, bottom = 36.dp, start = 16.dp, end = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 ) {
-                    IqujiCard(glass = frosted) {
+                    IqujiCard() {
                         IqujiText(t("Theme & Typography", "主题配色与字体风格"), style = typography.titleSmall, color = tokens.ink)
                         IqujiSegmentedSelector(
                             choices = listOf(
@@ -324,7 +317,6 @@ internal fun ThemeConfigPreview(
                             selected = styleKey,
                             onSelected = { styleKey = it },
                         )
-                        IqujiSwitchRow(t("Frosted card", "开启毛玻璃表面"), frosted, { frosted = it })
                         IqujiSwitchRow(t("Dark theme", "深色主题模式"), dark, onDarkChange)
                         IqujiText(
                             t("Minimalist glass hierarchy · Restraint & clarity.", "克制对比度与自适应排版尺寸实时生效。"),

@@ -23,7 +23,7 @@ def documentation_path(path):
     parts = path.split("/")
     if any(part in ("", ".", "..") for part in parts):
         return False
-    if path in DOC_ROOT_FILES:
+    if path == "UI.md" or path in DOC_ROOT_FILES:
         return True
     if path == ".github/workflows/documentation.yml":
         return True

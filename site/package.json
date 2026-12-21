@@ -9,9 +9,11 @@
     "prebuild": "python3 changelog.py",
     "build": "rspress build",
     "preview": "rspress preview",
-    "check": "python3 check.py"
+    "check": "python3 check.py",
+    "check:browser": "node browser-check.mjs"
   },
   "devDependencies": {
-    "@rspress/core": "2.1.5"
+    "@rspress/core": "2.1.5",
+    "playwright": "1.66.0"
   }
 }

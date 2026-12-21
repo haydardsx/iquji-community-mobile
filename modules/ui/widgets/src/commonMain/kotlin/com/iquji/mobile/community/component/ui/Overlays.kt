@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +39,7 @@ import com.iquji.mobile.community.component.core.coreClickable
 import com.iquji.mobile.community.component.glass.GlassDefaults
 import com.iquji.mobile.community.component.glass.GlassSurface
 import com.iquji.mobile.community.component.glass.softShadow
+import com.iquji.mobile.community.component.theme.contrastingContentColor
 
 /** 底部操作列表单项描述。 */
 public data class IqujiActionItem(
@@ -73,8 +73,8 @@ public fun IqujiGlassDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 22.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = IqujiThemeTokens.spacing.extraLarge, vertical = IqujiThemeTokens.spacing.large),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             ) {
                 CompositionLocalProvider(IqujiLocalContentColor provides tokens.ink) {
                     content()
@@ -116,12 +116,16 @@ public fun IqujiConfirmDialog(
             IqujiButton(onDismissRequest, style = IqujiButtonStyle.Secondary) {
                 IqujiText(dismissLabel)
             }
-            IqujiButton(onClick = onConfirm, style = IqujiButtonStyle.Primary) {
-                IqujiText(
-                    text = confirmLabel,
-                    color = if (destructive) tokens.accentContrast else Color.Unspecified,
+            val primary = IqujiButtonDefaults.colors()
+            val confirmColors = if (destructive) {
+                val danger = tokens.critical
+                primary.copy(
+                    containerColor = danger,
+                    pressedContainerColor = danger,
+                    contentColor = contrastingContentColor(danger),
                 )
-            }
+            } else primary
+            IqujiButton(onClick = onConfirm, colors = confirmColors) { IqujiText(confirmLabel) }
         }
     }
 }
@@ -151,8 +155,8 @@ public fun IqujiActionSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                    .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 Box(
                     modifier = Modifier
@@ -263,9 +267,9 @@ public fun IqujiSnackbarHost(
             ),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             ) {
                 IqujiText(
                     text = data.message,
@@ -351,7 +355,7 @@ public fun IqujiModalSheet(
         if (!title.isNullOrBlank() || !subtitle.isNullOrBlank()) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 title?.takeIf { it.isNotBlank() }?.let { headingText ->
                     IqujiText(

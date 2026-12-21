@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -116,7 +116,7 @@ public fun IqujiPopupMenu(
                                             onDismissRequest()
                                             item.onClick()
                                         }
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
@@ -219,8 +219,8 @@ public fun IqujiSideDrawer(
                                 .fillMaxSize()
                                 .statusBarsPadding()
                                 .navigationBarsPadding()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                                .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
+                            verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
                         ) {
                             header?.let { slot ->
                                 Column(
@@ -275,37 +275,31 @@ public fun IqujiBreadcrumb(
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
     ) {
         items.forEachIndexed { index, item ->
             key(item.key) {
                 val isLast = index == items.lastIndex
                 val clickAction = item.onClick
-                val clickable = !isLast && clickAction != null
                 Box(
                     modifier = Modifier
                         .clip(itemShape)
-                        .background(if (isLast) tokens.controlTint else Color.Transparent, itemShape)
-                        .then(
-                            if (isLast) {
-                                Modifier.border(IqujiThemeTokens.config.glass.hairlineWidth, tokens.hairline, itemShape)
-                            } else {
-                                Modifier
-                            },
-                        )
                         .then(
                             if (clickAction != null && !isLast) {
-                                Modifier.coreClickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    enabled = true,
-                                    role = Role.Button,
-                                    onClick = clickAction,
-                                )
+                                Modifier
+                                    .coreClickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        enabled = true,
+                                        role = Role.Button,
+                                        onClick = clickAction,
+                                    )
+                                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             } else {
                                 Modifier
                             },
                         )
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = IqujiThemeTokens.spacing.small, vertical = IqujiThemeTokens.spacing.extraSmall),
+                    contentAlignment = Alignment.Center,
                 ) {
                     IqujiText(
                         text = item.label,
@@ -316,11 +310,7 @@ public fun IqujiBreadcrumb(
                     )
                 }
                 if (!isLast) {
-                    IqujiText(
-                        text = "›",
-                        style = IqujiThemeTokens.typography.labelLarge,
-                        color = tokens.subtle,
-                    )
+                    IqujiChevronRightIcon(color = tokens.subtle)
                 }
             }
         }

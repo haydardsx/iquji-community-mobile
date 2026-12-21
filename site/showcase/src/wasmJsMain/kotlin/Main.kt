@@ -11,6 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
-import com.iquji.mobile.community.component.theme.ThemeColorDefaults
+import com.iquji.mobile.community.component.theme.GlassConfig
+import com.iquji.mobile.community.component.theme.IqujiThemePreset
+import com.iquji.mobile.community.component.theme.SpacingPreset
+import com.iquji.mobile.community.component.theme.SurfaceStyle
 import com.iquji.mobile.community.component.theme.ThemeConfig
 import com.iquji.mobile.community.component.theme.TypographyConfig
 import com.iquji.mobile.community.component.ui.IqujiLocalBackdrop
@@ -64,8 +69,21 @@ private fun loadedFontByteAt(byteOffset: Int): Int =
     js("window.__iqujiFontBytes[byteOffset]")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun subscribeThemeMessages(onDark: (Boolean) -> Unit): Unit =
-    js("window.__iqujiSubscribeTheme(onDark)")
+private fun subscribeThemeMessages(update: (Boolean, String, String, String, Int, String, Boolean, Int) -> Unit): Unit =
+    js("window.__iqujiSubscribeTheme(update)")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun prefersReducedMotion(): Boolean = js("matchMedia('(prefers-reduced-motion: reduce)').matches")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun requestedPreset(): String = js("document.documentElement.dataset.preset")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun notifyMode(dark: Boolean): Unit = js("window.__iqujiMode(dark)")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun reportApplied(preset: String, dark: Boolean, preferences: String): Unit =
+    js("Object.assign(document.documentElement.dataset, { appliedTheme: preset + (dark ? '-dark' : '-light'), appliedPreferences: preferences })")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun unsubscribeThemeMessages(): Unit =
@@ -100,10 +118,13 @@ internal class Labels(val chinese: Boolean) {
     operator fun invoke(english: String, mandarin: String) = if (chinese) mandarin else english
 }
 
+private val LocalShowcaseConfig = staticCompositionLocalOf { ThemeConfig() }
+
+@Composable
 internal fun showcaseThemeConfig(dark: Boolean, fontFamily: FontFamily): ThemeConfig =
-    ThemeConfig(
+    LocalShowcaseConfig.current.copy(
         darkTheme = dark,
-        accentColor = if (dark) ThemeColorDefaults.BrandRedDark else ThemeColorDefaults.BrandRedLight,
+        reducedMotion = prefersReducedMotion(),
         typography = TypographyConfig(fontFamily = fontFamily),
     )
 
@@ -138,18 +159,54 @@ private fun SingleComponentStage(
     fontFamily: FontFamily,
 ) {
     var dark by remember { mutableStateOf(initialDark) }
+    var config by remember { mutableStateOf(ThemeConfig(preset = IqujiThemePreset.fromId(requestedPreset()))) }
     DisposableEffect(Unit) {
-        subscribeThemeMessages { dark = it }
+        subscribeThemeMessages { nextDark, id, density, material, radius, accent, reduceTransparency, shadow ->
+            dark = nextDark
+            config = ThemeConfig(
+                preset = IqujiThemePreset.fromId(id),
+                spacingPreset = SpacingPreset.entries.find { it.name == density } ?: SpacingPreset.Standard,
+                surfaceStyle = SurfaceStyle.entries.find { it.name == material } ?: SurfaceStyle.Minimal,
+                cornerRadius = radius.takeIf { it in 0..24 }?.dp,
+                accentColor = accent.removePrefix("#").toLongOrNull(16)?.let { Color(0xFF000000L or it) },
+                glass = GlassConfig(enabled = !reduceTransparency),
+                shadowIntensity = shadow.takeIf { it in 0..10 },
+            )
+        }
         onDispose { unsubscribeThemeMessages() }
     }
 
+    val currentDark = dark
+    val current = config
+    SideEffect {
+        reportApplied(current.preset.id, currentDark, listOf(
+            current.spacingPreset.name, current.surfaceStyle.name, current.cornerRadius?.value?.toInt(),
+            current.accentColor?.value, current.glass.enabled, current.shadowIntensity,
+        ).joinToString("/"))
+    }
+    CompositionLocalProvider(LocalShowcaseConfig provides current) {
+        RenderExample(t, componentId, currentDark, fontFamily) {
+            dark = it
+            notifyMode(it)
+        }
+    }
+}
+
+@Composable
+private fun RenderExample(
+    t: Labels,
+    componentId: String,
+    dark: Boolean,
+    fontFamily: FontFamily,
+    onModeChange: (Boolean) -> Unit,
+) {
     when (componentId) {
-        "hero" -> HeroPhonePreview(t, dark, onDarkChange = { dark = it }, fontFamily = fontFamily)
+        "hero" -> HeroPhonePreview(t, dark, onDarkChange = onModeChange, fontFamily = fontFamily)
         "scaffold" -> ScaffoldPreview(t, dark, fontFamily)
         "app-top-bar" -> AppTopBarPreview(t, dark, fontFamily)
         "bottom-navigation" -> BottomNavigationPreview(t, dark, fontFamily)
         "snackbar" -> SnackbarPreview(t, dark, fontFamily)
-        "theme" -> ThemeConfigPreview(t, dark, onDarkChange = { dark = it }, fontFamily = fontFamily)
+        "theme" -> ThemeConfigPreview(t, dark, onDarkChange = onModeChange, fontFamily = fontFamily)
         else -> {
             IqujiTheme(darkTheme = dark, config = showcaseThemeConfig(dark, fontFamily)) {
                 val tokens = IqujiThemeTokens.colors
@@ -168,7 +225,10 @@ private fun SingleComponentStage(
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
                                 .padding(top = 64.dp, bottom = 40.dp, start = 16.dp, end = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                            verticalArrangement = Arrangement.spacedBy(
+                                IqujiThemeTokens.spacing.medium,
+                                if (componentId.startsWith("example-")) Alignment.Top else Alignment.CenterVertically,
+                            ),
                         ) {
                             when (componentId) {
                                 "shape" -> ShapePreview(t)
@@ -177,6 +237,15 @@ private fun SingleComponentStage(
                                 "core" -> CorePreview(t)
                                 "card" -> CardPreview(t)
                                 "divider" -> DividerPreview(t)
+                                "example-form" -> ReadingListForm(t::invoke)
+                                "example-library" -> ReadingLibrary(t::invoke)
+                                "example-preferences" -> ReadingPreferences(t::invoke)
+                                "example-report" -> ReadingReport(t::invoke)
+                                "example-search" -> ActivityFinder(t::invoke)
+                                "example-booking" -> WorkshopBooking(t::invoke)
+                                "example-review" -> WorkshopReview(t::invoke)
+                                "example-packing" -> PackingList(t::invoke)
+                                "example-inbox" -> NotificationInbox(t::invoke)
                                 "button" -> ButtonPreview(t)
                                 "icon-button" -> IconButtonPreview(t)
                                 "stepper" -> StepperPreview(t)
@@ -251,8 +320,13 @@ private fun SingleComponentStage(
 /** 柔和半透明光晕衬底，使手机视图中的毛玻璃卡片与浮层透出景深感。 */
 @Composable
 internal fun PreviewAmbientBackdrop(dark: Boolean) {
-    val accentGlow = if (dark) Color(0xFFE4515D).copy(alpha = 0.22f) else Color(0xFFCF2634).copy(alpha = 0.14f)
-    val neutralGlow = if (dark) Color(0xFF475569).copy(alpha = 0.20f) else Color(0xFFCBD5E1).copy(alpha = 0.34f)
+    val colors = IqujiThemeTokens.colors
+    val config = LocalShowcaseConfig.current
+    if (!config.allowsTransparency) return
+    if (config.surfaceStyle == SurfaceStyle.Minimal && config.preset !in listOf(IqujiThemePreset.Glassmorphism, IqujiThemePreset.LiquidGlass,
+            IqujiThemePreset.Aurora, IqujiThemePreset.Y2K, IqujiThemePreset.Claymorphism)) return
+    val accentGlow = colors.accent.copy(alpha = if (dark) 0.22f else 0.14f)
+    val neutralGlow = colors.info.copy(alpha = if (dark) 0.18f else 0.12f)
     Canvas(Modifier.fillMaxSize()) {
         drawCircle(
             brush = Brush.radialGradient(

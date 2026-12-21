@@ -17,13 +17,19 @@ import com.iquji.mobile.community.component.shape.CornerSmoothing
 import com.iquji.mobile.community.component.shape.ShapeDefaults
 import com.iquji.mobile.community.component.shape.ShapeTokens
 
-/** 默认表面渲染风格：极简纯色细描边或半透明毛玻璃。 */
+/** 独立于配色和圆角的表面材质。关闭 [GlassConfig.enabled] 时始终使用不透明表面。 */
 public enum class SurfaceStyle {
-    /** 优先保持纯净中性表面，仅悬浮导航与弹窗使用毛玻璃。 */
+    /** 沿用预设材质。默认风格的卡片使用实色，悬浮导航与弹窗使用玻璃。 */
     Minimal,
 
     /** 卡片与分组容器默认启用半透明毛玻璃材质。 */
     Frosted,
+
+    /** 实色表面，无背景模糊和材质高光。 */
+    Solid,
+
+    /** 玻璃表面，保留更多背景颜色和边缘高光。 */
+    Glass,
 }
 
 /** 全局毛玻璃材质及实时模糊偏好配置。 */
@@ -52,7 +58,15 @@ public data class ThemeConfig(
     val surfaceStyle: SurfaceStyle = SurfaceStyle.Minimal,
     val glass: GlassConfig = GlassConfig(),
     val reducedMotion: Boolean = false,
-)
+    val preset: IqujiThemePreset = IqujiThemePreset.Iquji,
+    /** 控件基准圆角，范围 0–24 dp。指定时优先于预设和 cornerScale，面板等按比例派生。 */
+    val cornerRadius: Dp? = null,
+    /** 阴影强度 0–10，0 关闭投影，null 沿用预设。 */
+    val shadowIntensity: Int? = null,
+) {
+    /** 宿主可在系统要求减少透明度时关闭 glass.enabled，同时禁用模糊和半透明填色。 */
+    public val allowsTransparency: Boolean get() = glass.enabled && surfaceStyle != SurfaceStyle.Solid
+}
 
 /** 当前子树默认文本/图标前景色上下文（无 Material 依赖）。 */
 public val LocalContentColor = compositionLocalOf { Color.Unspecified }
@@ -60,14 +74,20 @@ public val LocalContentColor = compositionLocalOf { Color.Unspecified }
 /** 当前子树继承文字样式上下文（无 Material 依赖）。 */
 public val LocalTextStyle = compositionLocalOf(structuralEqualityPolicy()) { TextStyle.Default }
 
-public val LocalThemeColors = staticCompositionLocalOf { ThemeColorDefaults.light() }
+public val LocalThemeColors = staticCompositionLocalOf { ThemeColorDefaults.forPreset(IqujiThemePreset.Iquji, false) }
 public val LocalThemeTypography = staticCompositionLocalOf { ThemeTypographyDefaults.build() }
 public val LocalThemeShapes = staticCompositionLocalOf { ShapeDefaults.tokens() }
 public val LocalThemeSpacing = staticCompositionLocalOf { SpacingTokens() }
+public val LocalThemeStyle = staticCompositionLocalOf { ThemeConfig().styleTokens() }
 public val LocalThemeConfig = staticCompositionLocalOf { ThemeConfig() }
 
 /** 统一读取当前生效的色彩、排版、平滑形状、间距与全局外观配置。 */
 public object IqujiThemeTokens {
+    public val style: ThemeStyleTokens
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalThemeStyle.current
+
     public val colors: ThemeColors
         @Composable
         @ReadOnlyComposable
@@ -112,26 +132,27 @@ public fun IqujiTheme(
     val resolvedConfig = remember(darkTheme, config) {
         if (config.darkTheme == darkTheme) config else config.copy(darkTheme = darkTheme)
     }
-    val resolvedColors = remember(resolvedConfig, colors) {
-        colors ?: resolvedConfig.accentColor?.let { accent ->
-            ThemeColorDefaults.derive(accent = accent, isDark = resolvedConfig.darkTheme)
-        } ?: if (resolvedConfig.darkTheme) ThemeColorDefaults.dark() else ThemeColorDefaults.light()
+    val preset = resolvedConfig.preset
+    val palette = remember(preset, darkTheme, resolvedConfig.accentColor, colors) {
+        colors ?: ThemeColorDefaults.forPreset(preset, darkTheme, resolvedConfig.accentColor)
     }
-    val resolvedTypography = remember(resolvedConfig.typography) {
-        ThemeTypographyDefaults.build(resolvedConfig.typography)
+    val resolvedColors = remember(palette, resolvedConfig.surfaceStyle, resolvedConfig.allowsTransparency) {
+        resolvedConfig.surfaceColors(palette)
     }
-    val resolvedShapes = remember(resolvedConfig.cornerSmoothing, resolvedConfig.cornerScale) {
-        ShapeDefaults.tokens(
-            smoothing = resolvedConfig.cornerSmoothing,
-            scale = resolvedConfig.cornerScale,
-        )
+    val style = remember(resolvedConfig) { resolvedConfig.styleTokens() }
+    val resolvedTypography = remember(preset, resolvedConfig.typography) {
+        resolvedConfig.presetTypography()
     }
-    val resolvedSpacing = remember(resolvedConfig.spacingPreset) {
-        SpacingDefaults.tokens(resolvedConfig.spacingPreset)
+    val resolvedShapes = remember(style.radii, preset, resolvedConfig.cornerSmoothing) {
+        resolvedConfig.presetShapes(style)
+    }
+    val resolvedSpacing = remember(style.gapScale, resolvedConfig.spacingPreset) {
+        resolvedConfig.presetSpacing(style)
     }
 
     CompositionLocalProvider(
         LocalThemeConfig provides resolvedConfig,
+        LocalThemeStyle provides style,
         LocalThemeColors provides resolvedColors,
         LocalThemeTypography provides resolvedTypography,
         LocalThemeShapes provides resolvedShapes,
