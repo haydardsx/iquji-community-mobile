@@ -40,6 +40,8 @@ git config --local core.hooksPath .githooks
 
 提交前运行 `bash scripts/preflight.sh`，检查暂存文件中的空白符问题和不适合公开的内容。合并门禁仍会检查完整历史。
 
+资源放在使用它的源集内，例如 `site/showcase/src/wasmJsMain/resources/` 或 `demo/src/main/res/`。指南放入 `docs/`，验证工具放入 `scripts/`。暂存和 CI 快照检查都会拒绝仓库根目录下名为 `resources` 的文件或目录，大小写变体同样禁止。
+
 在仓库根目录执行：
 
 ```sh

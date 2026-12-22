@@ -259,12 +259,22 @@ def check_files(files):
     print(f"Checked {len(seen)} public Git file versions.")
 
 
-def check_history(*revisions):
+def check_layout(tree):
+    # 目录规则只适用于待提交或待验收的快照，历史和发行包仍按原有公开性规则检查。
+    names = git("ls-tree", "-z", "--name-only", tree).split(b"\0")
+    if any(name.lower() == b"resources" for name in names):
+        raise ValueError("keep resources in their source sets, outside the repository root")
+
+
+def check_history(revision, *, all_refs=False):
+    check_layout(revision)
+    revisions = ("--all", revision) if all_refs else (revision,)
     check_files(history_files(*revisions))
 
 
 def check_staged():
     tree = git("write-tree").strip()
+    check_layout(tree)
     changed = set(git("diff", "--name-only", "--no-renames", "-z", "HEAD", tree).split(b"\0"))
     check_files(tree_files(tree, changed))
 
@@ -307,7 +317,7 @@ if __name__ == "__main__":
             check_staged()
         if args.all_refs:
             check_refs()
-            check_history("--all", "HEAD")
+            check_history("HEAD", all_refs=True)
         if args.revision:
             check_history(args.revision)
         if args.directory:

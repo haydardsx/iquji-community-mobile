@@ -42,6 +42,35 @@ class PublicTree(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_root_resources_rule_applies_only_to_the_selected_snapshot(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(temporary.name)
+
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=IQuji Community",
+                            "-c", "user.email=community@iqu.lol", *args], check=True)
+
+        git("init", "-q")
+        git("commit", "--allow-empty", "-qm", "test(mobile): initialize sample")
+        root_file = Path("resources/sample.txt")
+        root_file.parent.mkdir()
+        root_file.write_text("example")
+        git("add", ".")
+        nested = Path("site/showcase/src/wasmJsMain/resources/sample.txt")
+        nested.parent.mkdir(parents=True)
+        root_file.rename(nested)
+        with self.assertRaisesRegex(ValueError, "repository root"):
+            public_tree.check_staged()
+        git("commit", "-qm", "test(mobile): add legacy sample")
+        with self.assertRaisesRegex(ValueError, "repository root"):
+            public_tree.check_history("HEAD")
+        git("add", "-A")
+        public_tree.check_staged()
+        git("commit", "-qm", "test(mobile): move sample into source set")
+        public_tree.check_history("HEAD", all_refs=True)
+
     def test_native_kotlin_symbols_do_not_hide_contacts(self):
         symbol = b"!<arch>\nmeasure" + b"@androidx.compose.ui.layout.MeasureScope(kotlin.collections.List)"
         public_tree.inspect(symbol, "Demo")
