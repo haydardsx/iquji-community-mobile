@@ -40,6 +40,8 @@ The development toolchain uses JDK 25 and Node.js 26. Install the Android SDK sp
 
 Run `bash scripts/preflight.sh` before committing to scan staged files for whitespace and public distribution issues. The required checks still inspect the full history.
 
+Keep assets in the source set that uses them, such as `site/showcase/src/wasmJsMain/resources/` or `demo/src/main/res/`. Put guides in `docs/` and verification tools in `scripts/`. The staged and CI snapshot checks reject a top-level `resources` entry, regardless of case.
+
 From the repository root:
 
 ```sh
