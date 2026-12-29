@@ -8,7 +8,7 @@ import unittest
 
 
 class CandidatePythonTests(unittest.TestCase):
-    def run_fixture(self, failing_candidate=False, invalid_candidate=False):
+    def run_fixture(self, failing_candidate=False, invalid_candidate=False, quick=False):
         with tempfile.TemporaryDirectory() as directory:
             roots = {name: Path(directory) / name for name in ("trusted", "candidate")}
             for name, root in roots.items():
@@ -27,9 +27,29 @@ class CandidatePythonTests(unittest.TestCase):
             (candidate / "gradlew").chmod(0o755)
             if invalid_candidate:
                 (candidate / "scripts/unimported.py").write_text("def broken(\n")
-            return subprocess.run(["bash", str(trusted / "scripts/ci.sh")], cwd=candidate,
-                env={**os.environ, "TRUSTED_CHECKS_ROOT": str(trusted)},
+            command = ["bash", str(trusted / "scripts/ci.sh")]
+            environment = {**os.environ, "TRUSTED_CHECKS_ROOT": str(trusted)}
+            if quick:
+                command.append("--quick")
+                environment["GATE_SNAPSHOT"] = '{"base":"example"}'
+                environment["PATH"] = str(trusted) + os.pathsep + environment["PATH"]
+                (trusted / ".github/scripts/source_review.py").write_text("print('review reached')\n")
+                for tool in ("npm", "git"):
+                    (trusted / tool).write_text('#!/bin/sh\necho "$@" >&2\n')
+                    (trusted / tool).chmod(0o755)
+            return subprocess.run(command, cwd=candidate,
+                env=environment,
                 text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+    def test_quick_gate_checks_both_policies_and_the_lockfile_without_gradle(self):
+        result = self.run_fixture(quick=True)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("trusted test executed", result.stdout)
+        self.assertIn("candidate test executed", result.stdout)
+        self.assertIn("review reached", result.stdout)
+        self.assertIn("--offline --dry-run", result.stdout)
+        self.assertIn("diff --exit-code HEAD -- site/package.json site/package-lock.json", result.stdout)
+        self.assertNotIn("build reached", result.stdout)
 
     def test_both_trusted_and_candidate_tests_run_before_build(self):
         result = self.run_fixture()

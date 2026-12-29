@@ -21,7 +21,6 @@ jobs:
     outputs:
       snapshot: ${{ steps.snapshot.outputs.snapshot }}
       policy: ${{ steps.snapshot.outputs.policy }}
-      lane: ${{ steps.snapshot.outputs.lane }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -40,8 +39,8 @@ jobs:
       - run: echo 'Trusted policy approval is complete.'
   candidate:
     needs: [prepare, policy-review]
-    runs-on: macos-26
-    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -50,20 +49,9 @@ jobs:
           path: .trusted
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
-        with:
-          distribution: temurin
-          java-version: '25'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '26'
-      - name: Set up Android SDK
-        if: needs.prepare.outputs.lane != 'docs'
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
-        with:
-          cmdline-tools-version: '12266719'
-          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
-          log-accepted-android-sdk-licenses: false
       - name: Check out the exact candidate
         env:
           GATE_SNAPSHOT: ${{ needs.prepare.outputs.snapshot }}
@@ -73,17 +61,11 @@ jobs:
         env:
           TRUSTED_CHECKS_ROOT: ${{ github.workspace }}/.trusted
           GATE_SNAPSHOT: ${{ needs.prepare.outputs.snapshot }}
-          GATE_LANE: ${{ needs.prepare.outputs.lane }}
-        run: |
-          case "$GATE_LANE" in
-            docs) bash "$TRUSTED_CHECKS_ROOT/scripts/docs-ci.sh" ;;
-            full|maintenance) bash "$TRUSTED_CHECKS_ROOT/scripts/ci.sh" ;;
-            *) echo 'Unknown gate lane' >&2; exit 1 ;;
-          esac
+        run: bash "$TRUSTED_CHECKS_ROOT/scripts/ci.sh" --quick
   integration:
     needs: [prepare, policy-review]
-    runs-on: macos-26
-    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -92,20 +74,9 @@ jobs:
           path: .trusted
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
-        with:
-          distribution: temurin
-          java-version: '25'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '26'
-      - name: Set up Android SDK
-        if: needs.prepare.outputs.lane != 'docs'
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
-        with:
-          cmdline-tools-version: '12266719'
-          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
-          log-accepted-android-sdk-licenses: false
       - name: Prepare the merge with the current target baseline
         env:
           GATE_SNAPSHOT: ${{ needs.prepare.outputs.snapshot }}
@@ -115,13 +86,7 @@ jobs:
         env:
           TRUSTED_CHECKS_ROOT: ${{ github.workspace }}/.trusted
           GATE_SNAPSHOT: ${{ needs.prepare.outputs.snapshot }}
-          GATE_LANE: ${{ needs.prepare.outputs.lane }}
-        run: |
-          case "$GATE_LANE" in
-            docs) bash "$TRUSTED_CHECKS_ROOT/scripts/docs-ci.sh" ;;
-            full|maintenance) bash "$TRUSTED_CHECKS_ROOT/scripts/ci.sh" ;;
-            *) echo 'Unknown gate lane' >&2; exit 1 ;;
-          esac
+        run: bash "$TRUSTED_CHECKS_ROOT/scripts/ci.sh" --quick
   attest:
     if: always() && github.ref == 'refs/heads/main' && github.ref_protected && needs.prepare.result == 'success' && needs.policy-review.result == 'success'
     needs: [prepare, policy-review, candidate, integration]

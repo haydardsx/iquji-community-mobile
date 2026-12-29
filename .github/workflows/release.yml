@@ -23,6 +23,7 @@ jobs:
       pull-requests: read
     outputs:
       eligible: ${{ steps.context.outputs.eligible }}
+      baseline: ${{ steps.scope.outputs.baseline }}
       version: ${{ steps.context.outputs.version }}
       commit: ${{ steps.context.outputs.commit }}
       version_code: ${{ steps.context.outputs.version_code }}
@@ -42,6 +43,12 @@ jobs:
           git merge-base --is-ancestor "$RELEASE_SHA" origin/main
           git worktree add --detach .release-source "$RELEASE_SHA"
           python3 scripts/release_state.py --sha "$RELEASE_SHA" --root .release-source --recovery-file release-recovery.json > release-context.json
+      - name: Select non-release baseline checks
+        id: scope
+        if: github.event_name == 'push' && steps.context.outputs.eligible == 'false'
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: python3 -B .github/scripts/baseline.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.context.outputs.eligible == 'true'
         with:
@@ -51,6 +58,12 @@ jobs:
             release-context.json
             release-recovery.json
           if-no-files-found: error
+  baseline:
+    needs: context
+    if: needs.context.outputs.baseline == 'full'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate.yml
   build:
     needs: context
     if: needs.context.outputs.eligible == 'true'
@@ -76,8 +89,11 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Validate the exact release revision
         env:
+          RELEASE_SHA: ${{ needs.context.outputs.commit }}
           VERSION_CODE: ${{ needs.context.outputs.version_code }}
-        run: bash scripts/ci.sh "-PreleaseVersionCode=$VERSION_CODE"
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          bash scripts/ci.sh "-PreleaseVersionCode=$VERSION_CODE"
       - name: Prepare unsigned release materials
         run: |
           mkdir -p build/staging
@@ -178,7 +194,7 @@ jobs:
           SIGNED_ARTIFACT_ID: ${{ needs.sign.outputs.artifact_id }}
         run: python3 scripts/restore_release.py record release-context.json signed --artifact-id "$SIGNED_ARTIFACT_ID"
   tag:
-    needs: [context, sign]
+    needs: [context, build, sign]
     runs-on: ubuntu-latest
     environment: branch-management
     steps:
