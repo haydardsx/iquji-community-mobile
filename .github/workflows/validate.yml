@@ -1,7 +1,6 @@
 name: Validate mobile baseline
 on:
-  push:
-    branches: [main, 'release/**']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validate:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
     runs-on: macos-26
     timeout-minutes: 90
     steps:
