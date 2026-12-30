@@ -2,7 +2,6 @@ package com.iquji.mobile.community.component.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,10 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.ChoiceFilter
 import com.iquji.mobile.community.component.core.ChoiceOption
 import com.iquji.mobile.community.component.core.CorePagination
+import com.iquji.mobile.community.component.core.CoreToggleRow
 import com.iquji.mobile.community.component.core.MotionDefaults
 import com.iquji.mobile.community.component.core.PageMetrics
 import com.iquji.mobile.community.component.core.computePageMetrics
@@ -74,7 +72,7 @@ public fun IqujiMultiSelectDialog(
             IqujiText(emptyLabel, style = IqujiThemeTokens.typography.bodyMedium, color = tokens.muted)
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall),
             ) {
                 items(visible, key = IqujiChoice::key) { choice ->
@@ -84,34 +82,13 @@ public fun IqujiMultiSelectDialog(
                         animationSpec = MotionDefaults.controlTween(),
                         label = "multiSelectRowBg",
                     )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(rowShape)
-                            .background(bg, rowShape)
-                            .toggleable(
-                                value = checked,
-                                enabled = choice.enabled,
-                                role = Role.Checkbox,
-                                onValueChange = { onSelectionChange(selectedKeys(selected, choice, it)) },
-                            )
-                            .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
+                    CoreToggleRow(
+                        checked = checked,
+                        onCheckedChange = { onSelectionChange(selectedKeys(selected, choice, it)) },
+                        modifier = Modifier.background(bg, rowShape),
+                        enabled = choice.enabled,
                     ) {
-                        val checkBoxShape = IqujiThemeTokens.shapes.small
-                        Box(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clip(checkBoxShape)
-                                .background(if (checked) tokens.accent else Color.Transparent, checkBoxShape)
-                                .border(1.25.dp, if (checked) tokens.accent else tokens.hairlineStrong, checkBoxShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (checked) {
-                                IqujiText("✓", style = IqujiThemeTokens.typography.labelSmall, color = tokens.accentContrast)
-                            }
-                        }
+                        CheckboxIndicator(checked, choice.enabled)
                         Column(Modifier.weight(1f)) {
                             IqujiText(
                                 text = choice.label,
@@ -197,7 +174,7 @@ public fun IqujiSearchDialog(
             IqujiText(emptyLabel, style = IqujiThemeTokens.typography.bodyMedium, color = tokens.muted)
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 300.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 items(matches, key = IqujiChoice::key) { option ->
@@ -214,6 +191,7 @@ public fun IqujiSearchDialog(
                                 role = Role.Button,
                                 onClick = { onSelect(option) },
                             )
+                            .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
                             .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

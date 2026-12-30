@@ -68,6 +68,21 @@ public data class ThemeConfig(
     public val allowsTransparency: Boolean get() = glass.enabled && surfaceStyle != SurfaceStyle.Solid
 }
 
+/** 系统偏好只收紧动效和材质，保留宿主配置，便于偏好切换后恢复。 */
+internal data class SystemAppearance(
+    val reducedMotion: Boolean,
+    val reducedTransparency: Boolean = false,
+) {
+    fun applyTo(config: ThemeConfig, dark: Boolean): ThemeConfig = config.copy(
+        darkTheme = dark,
+        reducedMotion = reducedMotion || config.reducedMotion,
+        glass = if (reducedTransparency && config.glass.enabled) config.glass.copy(enabled = false) else config.glass,
+    )
+}
+
+@Composable
+internal expect fun systemAppearance(): SystemAppearance
+
 /** 当前子树默认文本/图标前景色上下文（无 Material 依赖）。 */
 public val LocalContentColor = compositionLocalOf { Color.Unspecified }
 
@@ -129,8 +144,9 @@ public fun IqujiTheme(
     colors: ThemeColors? = null,
     content: @Composable () -> Unit,
 ) {
-    val resolvedConfig = remember(darkTheme, config) {
-        if (config.darkTheme == darkTheme) config else config.copy(darkTheme = darkTheme)
+    val system = systemAppearance()
+    val resolvedConfig = remember(darkTheme, config, system) {
+        system.applyTo(config, darkTheme)
     }
     val preset = resolvedConfig.preset
     val palette = remember(preset, darkTheme, resolvedConfig.accentColor, colors) {

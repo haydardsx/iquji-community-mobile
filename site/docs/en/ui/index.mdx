@@ -10,8 +10,10 @@ description: "Install the UI library, choose foundation modules and try Compose 
 Add `google()` and `mavenCentral()` to your Gradle repositories. For buttons, forms, dialogs and [page examples](/examples), add the full suite once. It exposes all five foundation modules.
 
 ```kotlin
-kotlin.sourceSets.commonMain.dependencies {
-    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.3.1")
+kotlin {
+    sourceSets.commonMain.dependencies {
+        implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:1.2.0")
+    }
 }
 ```
 

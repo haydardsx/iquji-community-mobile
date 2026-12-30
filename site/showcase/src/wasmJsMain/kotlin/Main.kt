@@ -73,9 +73,6 @@ private fun subscribeThemeMessages(update: (Boolean, String, String, String, Int
     js("window.__iqujiSubscribeTheme(update)")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun prefersReducedMotion(): Boolean = js("matchMedia('(prefers-reduced-motion: reduce)').matches")
-
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun requestedPreset(): String = js("document.documentElement.dataset.preset")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
@@ -124,7 +121,6 @@ private val LocalShowcaseConfig = staticCompositionLocalOf { ThemeConfig() }
 internal fun showcaseThemeConfig(dark: Boolean, fontFamily: FontFamily): ThemeConfig =
     LocalShowcaseConfig.current.copy(
         darkTheme = dark,
-        reducedMotion = prefersReducedMotion(),
         typography = TypographyConfig(fontFamily = fontFamily),
     )
 
@@ -216,8 +212,10 @@ private fun RenderExample(
                         .fillMaxSize()
                         .background(tokens.canvas),
                 ) {
-                    Box(Modifier.fillMaxSize().iqujiBackdropSource(ambientBackdrop)) {
-                        PreviewAmbientBackdrop(dark)
+                    if (IqujiThemeTokens.config.allowsTransparency) {
+                        Box(Modifier.fillMaxSize().iqujiBackdropSource(ambientBackdrop)) {
+                            PreviewAmbientBackdrop(dark)
+                        }
                     }
                     CompositionLocalProvider(IqujiLocalBackdrop provides ambientBackdrop) {
                         Column(

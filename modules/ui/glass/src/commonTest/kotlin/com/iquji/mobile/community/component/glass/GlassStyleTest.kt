@@ -31,4 +31,15 @@ class GlassStyleTest {
         assertTrue(withBlur.alpha in 0.61f..0.63f)
         assertTrue(withoutBlur.alpha >= 0.895f)
     }
+
+    @Test
+    fun opaqueFallbackPreservesCustomTintWithoutExposingUnderlyingContent() {
+        for (dark in listOf(false, true)) {
+            val surface = (if (dark) Color.Black else Color.White).copy(alpha = 0.8f)
+            val color = resolvedGlassTint(Color.Red.copy(alpha = 0.5f), dark, blurActive = false, opaqueSurface = surface)
+            assertEquals(1f, color.alpha)
+            assertTrue(color.red > color.green)
+            assertTrue(if (dark) color.red in 0.49f..0.51f else color.green in 0.49f..0.51f)
+        }
+    }
 }

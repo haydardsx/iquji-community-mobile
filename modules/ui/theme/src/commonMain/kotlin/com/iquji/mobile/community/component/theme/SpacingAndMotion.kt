@@ -27,20 +27,19 @@ public data class SpacingTokens(
     val medium: Dp = 12.dp,
     val large: Dp = 16.dp,
     val extraLarge: Dp = 24.dp,
-)
+) {
+    internal fun scaled(factor: Float): SpacingTokens = if (factor == 1f) this else SpacingTokens(
+        extraSmall = extraSmall * factor,
+        small = small * factor,
+        medium = medium * factor,
+        large = large * factor,
+        extraLarge = extraLarge * factor,
+    )
+}
 
 /** 间距阶梯工厂。 */
 public object SpacingDefaults {
-    public fun tokens(preset: SpacingPreset = SpacingPreset.Standard): SpacingTokens {
-        val factor = preset.factor
-        return SpacingTokens(
-            extraSmall = 4.dp * factor,
-            small = 8.dp * factor,
-            medium = 12.dp * factor,
-            large = 16.dp * factor,
-            extraLarge = 24.dp * factor,
-        )
-    }
+    public fun tokens(preset: SpacingPreset = SpacingPreset.Standard): SpacingTokens = SpacingTokens().scaled(preset.factor)
 }
 
 /** 极简顺滑微动效曲线与弹簧参数，支持减弱动效偏好（reducedMotion）。 */

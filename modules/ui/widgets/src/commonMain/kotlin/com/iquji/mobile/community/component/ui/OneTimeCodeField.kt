@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.CoreCodeInput
@@ -44,6 +46,7 @@ public fun IqujiOneTimeCodeField(
     require(length > 0)
     val tokens = IqujiThemeTokens.colors
     val cellShape = IqujiThemeTokens.shapes.control
+    val error = if (isError) fieldMessage(true, errorDescription) else null
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small)) {
         if (label.isNotBlank()) {
@@ -58,7 +61,7 @@ public fun IqujiOneTimeCodeField(
             onValueChange = onValueChange,
             length = length,
             enabled = enabled,
-            label = label,
+            modifier = Modifier.semantics { describeField(label, error) },
             keyboardActions = keyboardActions,
         ) { bounded, focused, cursorAlpha ->
             val activeIndex = bounded.length.coerceAtMost(length - 1)
@@ -85,7 +88,7 @@ public fun IqujiOneTimeCodeField(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp)
+                            .heightIn(min = 52.dp)
                             .clip(cellShape)
                             .background(fill, cellShape)
                             .border(if (isCurrent || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, border, cellShape),
@@ -113,12 +116,6 @@ public fun IqujiOneTimeCodeField(
                 }
             }
         }
-        if (isError && !errorDescription.isNullOrBlank()) {
-            IqujiText(
-                text = errorDescription,
-                style = IqujiThemeTokens.typography.bodySmall,
-                color = tokens.critical,
-            )
-        }
+        if (error != null) FieldMessage(error, isError = true, color = tokens.critical)
     }
 }

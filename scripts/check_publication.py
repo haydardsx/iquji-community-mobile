@@ -1,8 +1,10 @@
-"""检查移动库的运行日志与 Maven 发布文件。"""
+"""检查移动库的运行日志、Maven 发布文件和双端示例制品。"""
 import argparse
 import hashlib
 from io import BytesIO
+import json
 from pathlib import Path, PurePosixPath
+import plistlib
 import re
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -119,12 +121,34 @@ def check_logs(root):
                 raise ValueError(f"{path.name}: SDK log requires a constant message")
 
 
+def check_demo_versions(root):
+    """在完整构建后检查实际产物，保留仅验证 Maven 仓库的独立入口。"""
+    import tomllib
+
+    catalog = tomllib.loads((root / "gradle/libs.versions.toml").read_text())["versions"]
+    demo = root / "demo"
+    android = json.loads((demo / "build/outputs/apk/release/output-metadata.json").read_text())["elements"]
+    framework = demo / "shared/build/bin/iosSimulatorArm64/releaseFramework/IqujiUiDemo.framework"
+    ios = plistlib.loads((framework / "Info.plist").read_bytes())
+    if not android or any(apk["versionName"] != catalog["mobile"] for apk in android):
+        raise ValueError("Android demo versionName differs from the version catalog")
+    if ios["CFBundleShortVersionString"] != catalog["mobile"]:
+        raise ValueError("iOS demo CFBundleShortVersionString differs from the version catalog")
+    if any(str(apk["versionCode"]) != ios["CFBundleVersion"] for apk in android):
+        raise ValueError("iOS demo CFBundleVersion differs from Android versionCode")
+    if ios["MinimumOSVersion"] != catalog["ios-minSdk"]:
+        raise ValueError("iOS demo MinimumOSVersion differs from the version catalog")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="Source tree to inspect")
+    parser.add_argument("--check-demo", action="store_true", help="Verify Android and iOS demo release metadata")
     args = parser.parse_args()
     root = args.root.resolve()
     check_namespaces(root)
     check_logs(root)
+    if args.check_demo:
+        check_demo_versions(root)
     print(f"Verified {check_artifacts(args.directory)} archives.")

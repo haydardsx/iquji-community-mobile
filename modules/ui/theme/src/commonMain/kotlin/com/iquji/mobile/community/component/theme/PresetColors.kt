@@ -38,6 +38,9 @@ public fun contrastingContentColor(fill: Color): Color = if (fill.luminance() < 
 
 internal fun mix(base: Color, other: Color, weight: Float): Color = other.copy(alpha = weight).compositeOver(base)
 
+private const val ClearSurfaceAlpha = 0.88f
+private const val ClearElevatedAlpha = 0.94f
+
 internal fun presetColors(preset: IqujiThemePreset, dark: Boolean, customAccent: Color?): ThemeColors {
     val palette = preset.palette()
     val canvas = Color(if (dark) palette.night else palette.paper)
@@ -51,7 +54,13 @@ internal fun presetColors(preset: IqujiThemePreset, dark: Boolean, customAccent:
     val base = ThemeColorDefaults.derive(action, dark, canvas, surface, ink)
     val onAction = contrastingContentColor(action)
     val tone = if (dark) Color.White else Color.Black
-    val backdrops = listOf(canvas, surface, base.controlFill, base.surfaceElevated, base.surfaceMuted)
+    // 最通透的一层按反向极端底图计算，并给表面明暗渐变与顶部高光留出叠色余量。
+    fun glassBoundary(fill: Color, alpha: Float): Color =
+        mix(fill.copy(alpha = alpha).compositeOver(tone), tone, 0.09f)
+    val backdrops = listOf(
+        canvas, surface, base.controlFill, base.surfaceElevated, base.surfaceMuted,
+        glassBoundary(surface, ClearSurfaceAlpha), glassBoundary(base.surfaceElevated, ClearElevatedAlpha),
+    )
     val boundary = if (dark) backdrops.maxOf { it.luminance() } else backdrops.minOf { it.luminance() }
 
     // 对齐前景与最难辨认的一层，同时为叠在选中底色上的文字留出余量。
@@ -80,9 +89,9 @@ internal fun presetColors(preset: IqujiThemePreset, dark: Boolean, customAccent:
         else -> base.hairline
     }
     val glassAlpha = when (preset) {
-        IqujiThemePreset.LiquidGlass -> 0.70f
-        IqujiThemePreset.Glassmorphism -> 0.76f
-        else -> 0.86f
+        IqujiThemePreset.LiquidGlass -> ClearSurfaceAlpha
+        IqujiThemePreset.Glassmorphism -> 0.90f
+        else -> 0.92f
     }
     return base.copy(
         muted = readable(mix(ink, surface, 0.32f)),
@@ -103,9 +112,9 @@ internal fun presetColors(preset: IqujiThemePreset, dark: Boolean, customAccent:
         disabledInk = readable(mix(surface, ink, 0.52f), 3.3f),
         disabledFill = mix(surface, ink, 0.08f),
         glassSurface = surface.copy(alpha = glassAlpha),
-        glassElevated = base.surfaceElevated.copy(alpha = glassAlpha + 0.06f),
-        glassOverlay = base.surfaceElevated.copy(alpha = 0.96f),
-        glassEdgeHighlight = Color.White.copy(alpha = if (dark) 0.15f else 0.68f),
+        glassElevated = base.surfaceElevated.copy(alpha = ClearElevatedAlpha + (glassAlpha - ClearSurfaceAlpha) * 0.5f),
+        glassOverlay = base.surfaceElevated.copy(alpha = 0.98f),
+        glassEdgeHighlight = Color.White.copy(alpha = if (dark) 0.06f else 0.68f),
     )
 }
 
@@ -122,11 +131,11 @@ internal fun ThemeConfig.surfaceColors(colors: ThemeColors): ThemeColors {
     if (surfaceStyle == SurfaceStyle.Minimal) return colors
     val clear = surfaceStyle == SurfaceStyle.Glass
     return colors.copy(
-        glassSurface = colors.surface.copy(alpha = if (clear) 0.68f else 0.86f),
-        glassElevated = colors.surfaceElevated.copy(alpha = if (clear) 0.76f else 0.90f),
-        glassOverlay = colors.surfaceElevated.copy(alpha = if (clear) 0.90f else 0.96f),
+        glassSurface = colors.surface.copy(alpha = if (clear) ClearSurfaceAlpha else 0.93f),
+        glassElevated = colors.surfaceElevated.copy(alpha = if (clear) ClearElevatedAlpha else 0.96f),
+        glassOverlay = colors.surfaceElevated.copy(alpha = if (clear) 0.96f else 0.98f),
         glassEdgeHighlight = Color.White.copy(
-            alpha = if (colors.isDark) (if (clear) 0.25f else 0.10f) else (if (clear) 0.84f else 0.45f),
+            alpha = if (colors.isDark) (if (clear) 0.08f else 0.04f) else (if (clear) 0.84f else 0.45f),
         ),
     )
 }

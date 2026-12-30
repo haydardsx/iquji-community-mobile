@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -37,9 +39,13 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -109,8 +115,8 @@ public fun IqujiProgressIndicator(
             if (bounded != null) {
                 stateDescription = listOfNotNull(label, "${fractionToPercent(bounded)}%").joinToString(" ")
                 progressBarRangeInfo = ProgressBarRangeInfo(bounded, 0f..1f)
-            } else if (label != null) {
-                stateDescription = label
+            } else {
+                if (label != null) stateDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
             }
         },
@@ -165,8 +171,6 @@ public fun IqujiProgressOverlay(
     require(progress == null || progress.isFinite())
     val tokens = IqujiThemeTokens.colors
     val bounded = progress?.coerceIn(0f, 1f)
-    val scrimInteractions = remember { MutableInteractionSource() }
-    val cardInteractions = remember { MutableInteractionSource() }
     val overlayShape = IqujiThemeTokens.shapes.overlay
 
     CoreDialog(
@@ -181,18 +185,17 @@ public fun IqujiProgressOverlay(
             modifier = modifier
                 .fillMaxSize()
                 .background(tokens.scrim)
-                .coreClickable(
-                    interactionSource = scrimInteractions,
-                    enabled = onDismissRequest != null,
-                    role = Role.Button,
-                    onClick = { onDismissRequest?.invoke() },
-                )
+                .pointerInput(onDismissRequest) {
+                    detectTapGestures { onDismissRequest?.invoke() }
+                }
                 .semantics {
-                    progressBarRangeInfo = if (bounded == null) {
-                        ProgressBarRangeInfo.Indeterminate
-                    } else {
-                        ProgressBarRangeInfo(bounded, 0f..1f)
+                    if (onDismissRequest != null) {
+                        dismiss {
+                            onDismissRequest()
+                            true
+                        }
                     }
+                    if (bounded == null) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -200,7 +203,7 @@ public fun IqujiProgressOverlay(
                 modifier = Modifier
                     .widthIn(min = 216.dp, max = 304.dp)
                     .padding(horizontal = 24.dp)
-                    .coreClickable(cardInteractions, enabled = true, role = Role.Button, onClick = {}),
+                    .pointerInput(Unit) { detectTapGestures {} },
                 style = GlassDefaults.overlay(shape = overlayShape),
             ) {
                 Column(
@@ -266,11 +269,25 @@ public fun IqujiAccordion(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .semantics {
+                            if (expanded) {
+                                collapse {
+                                    onExpandedChange(false)
+                                    true
+                                }
+                            } else {
+                                expand {
+                                    onExpandedChange(true)
+                                    true
+                                }
+                            }
+                        }
                         .coreClickable(
                             interactionSource = interactions,
                             role = Role.Button,
                             onClick = { onExpandedChange(!expanded) },
                         )
+                        .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
                         .padding(horizontal = IqujiThemeTokens.spacing.large, vertical = IqujiThemeTokens.spacing.medium),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,

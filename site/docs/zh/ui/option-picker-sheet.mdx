@@ -1,13 +1,15 @@
 ---
 title: "底部滚轮选择器 · IqujiOptionPickerSheet"
-description: "结合底部毛玻璃抽屉与单列滚轮的单选面板组件。"
+description: "在底部抽屉中滚动选择一项，再确认或放弃更改。"
 ---
 
 import MobileExample from "../../../src/MobileExample";
 
 # 底部滚轮选择器 · IqujiOptionPickerSheet
 
-结合底部毛玻璃抽屉与单列滚轮的单选面板组件。
+滚轮初始定位到 `selectedKey` 对应的选项。滚动时只更新临时选择，点击「确认」后才提交可用选项，点击「取消」保留原值。选项列表为空时不显示抽屉。
+
+在 Wasm 预览中，关闭抽屉后，读屏软件可能无法重新访问下层控件。点击「重置」会重新加载示例并清空本次操作。请在目标设备上分别使用 TalkBack 和 VoiceOver 检查焦点恢复。
 
 <MobileExample id="option-picker-sheet" language="zh" title="IqujiOptionPickerSheet">
 
@@ -16,12 +18,22 @@ import androidx.compose.runtime.*
 import com.iquji.mobile.community.component.ui.*
 
 @Composable
-fun OptionSheetExample(options: List<IqujiChoice>, onDismiss: () -> Unit) {
+fun OptionSheetExample(
+    options: List<IqujiChoice>,
+    selectedKey: String,
+    onSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
     IqujiOptionPickerSheet(
-        title = "Channel",
+        title = "选择发布渠道",
         options = options,
-        selectedKey = options.first().key,
-        onConfirm = { onDismiss() },
+        selectedKey = selectedKey,
+        confirmLabel = "确认",
+        cancelLabel = "取消",
+        onConfirm = { key ->
+            onSelected(key)
+            onDismiss()
+        },
         onDismissRequest = onDismiss,
     )
 }

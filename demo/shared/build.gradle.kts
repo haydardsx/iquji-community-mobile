@@ -7,6 +7,10 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinComposePluginCompose)
 }
 
+val demoVersion = providers.gradleProperty("releaseVersion").orElse(libs.versions.mobile)
+val demoVersionCode = providers.gradleProperty("releaseVersionCode").orElse("1")
+val minimumIosVersion = libs.versions.ios.minSdk.get()
+
 kotlin {
     android {
         namespace = "com.iquji.mobile.community.demo.shared"
@@ -16,9 +20,12 @@ kotlin {
     }
 
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.compilerOptions.freeCompilerArgs.add("-Xoverride-konan-properties=minVersion.ios=$minimumIosVersion")
         target.binaries.framework {
             baseName = "IqujiUiDemo"
             isStatic = true
+            binaryOption("bundleShortVersionString", demoVersion.get())
+            binaryOption("bundleVersion", demoVersionCode.get())
         }
     }
 

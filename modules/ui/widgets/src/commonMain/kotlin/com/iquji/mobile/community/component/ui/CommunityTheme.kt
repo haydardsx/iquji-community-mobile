@@ -39,7 +39,6 @@ import com.iquji.mobile.community.component.theme.SpacingPreset
 import com.iquji.mobile.community.component.theme.SpacingTokens
 import com.iquji.mobile.community.component.theme.SurfaceStyle
 import com.iquji.mobile.community.component.theme.TextSizePreset
-import com.iquji.mobile.community.component.theme.ThemeColorDefaults
 import com.iquji.mobile.community.component.theme.ThemeColors
 import com.iquji.mobile.community.component.theme.ThemeConfig
 import com.iquji.mobile.community.component.theme.ThemeStyleTokens
@@ -249,7 +248,6 @@ public fun IqujiTheme(
     IqujiTheme(
         darkTheme = darkTheme,
         config = config,
-        colors = ThemeColorDefaults.derive(accent = accentColor, isDark = darkTheme),
         content = content,
     )
 }

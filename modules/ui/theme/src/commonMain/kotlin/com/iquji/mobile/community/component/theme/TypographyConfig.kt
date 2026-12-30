@@ -42,8 +42,10 @@ public data class TypographyConfig(
     val letterSpacingMultiplier: Float = 1f,
 ) {
     internal val effectiveScale: Float
-        get() = (sizePreset.scale * customScale).coerceIn(0.75f, 1.6f)
+        get() = (sizePreset.scale * customScale.finiteOrDefault()).coerceIn(0.75f, 1.6f)
 }
+
+private fun Float.finiteOrDefault(): Float = if (isFinite()) this else 1f
 
 /** 语义化极简文字阶梯；完全独立于 Material Typography。 */
 @Immutable
@@ -70,8 +72,8 @@ public object ThemeTypographyDefaults {
     public fun build(config: TypographyConfig = TypographyConfig()): ThemeTypography {
         val scale = config.effectiveScale
         val style = config.stylePreset
-        val lhFactor = style.lineHeightMultiplier * config.lineHeightMultiplier.coerceIn(0.8f, 1.5f)
-        val lsFactor = style.letterSpacingMultiplier * config.letterSpacingMultiplier.coerceIn(0.5f, 1.5f)
+        val lhFactor = style.lineHeightMultiplier * config.lineHeightMultiplier.finiteOrDefault().coerceIn(0.8f, 1.5f)
+        val lsFactor = style.letterSpacingMultiplier * config.letterSpacingMultiplier.finiteOrDefault().coerceIn(0.5f, 1.5f)
 
         fun textStyle(
             baseSize: Float,
@@ -79,14 +81,15 @@ public object ThemeTypographyDefaults {
             weight: FontWeight,
             tracking: Float = 0f,
         ): TextStyle {
-            val size = (baseSize * scale).sp
-            val lineHeight = (baseLineHeight * scale * lhFactor).sp
+            // 仅约束主题自身的缩放；sp 仍由系统按用户的字体偏好解析。
+            val size = maxOf(11f, baseSize * scale)
+            val lineHeight = maxOf(baseLineHeight * scale * lhFactor, size * if (baseSize <= 16f) 1.3f else 1.1f)
             return TextStyle(
                 fontFamily = config.fontFamily,
                 fontWeight = weight,
-                fontSize = size,
-                lineHeight = lineHeight,
-                letterSpacing = (tracking * lsFactor).sp,
+                fontSize = size.sp,
+                lineHeight = lineHeight.sp,
+                letterSpacing = (tracking * scale * lsFactor).sp,
             )
         }
 

@@ -8,6 +8,22 @@ import kotlin.test.assertTrue
 
 class ThemeConfigTest {
     @Test
+    fun systemSettingsCanOnlyReduceEffectsAndDoNotOverwritePreferences() {
+        val host = ThemeConfig(surfaceStyle = SurfaceStyle.Glass, preset = IqujiThemePreset.LiquidGlass)
+        val restricted = SystemAppearance(true, true).applyTo(host, dark = true)
+        assertTrue(restricted.darkTheme)
+        assertTrue(restricted.reducedMotion)
+        assertFalse(restricted.allowsTransparency)
+        assertEquals(1f, restricted.styleTokens().pressScale)
+        assertFalse(restricted.styleTokens().frosted)
+        val standard = SystemAppearance(false)
+        assertEquals(restricted, standard.applyTo(restricted, dark = true))
+        assertEquals(host, standard.applyTo(host, dark = false))
+        assertTrue(host.allowsTransparency)
+        assertFalse(host.reducedMotion)
+    }
+
+    @Test
     fun typographyPresetScalesFontSizeAndLineHeight() {
         val standard = ThemeTypographyDefaults.build(TypographyConfig(sizePreset = TextSizePreset.Standard))
         val large = ThemeTypographyDefaults.build(TypographyConfig(sizePreset = TextSizePreset.Large))

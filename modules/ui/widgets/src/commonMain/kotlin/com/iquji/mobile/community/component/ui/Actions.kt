@@ -1,6 +1,7 @@
 package com.iquji.mobile.community.component.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,15 +24,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.MotionDefaults
 import com.iquji.mobile.community.component.core.coreClickable
@@ -154,7 +159,7 @@ public fun IqujiButton(
                 },
             )
             .coreClickable(interactions, enabled = enabled, role = Role.Button, onClick = onClick)
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .defaultMinSize(minWidth = IqujiThemeTokens.style.minimumTouchTarget, minHeight = IqujiThemeTokens.style.minimumTouchTarget)
             .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -199,7 +204,7 @@ public fun IqujiIconButton(
         modifier = modifier
             .semantics { contentDescription = label }
             .pressScale(interactions, enabled, targetScale = 0.92f)
-            .size(48.dp)
+            .size(IqujiThemeTokens.style.minimumTouchTarget)
             .clip(shape)
             .background(bg, shape)
             .then(
@@ -218,7 +223,32 @@ public fun IqujiIconButton(
     }
 }
 
-/** 极简单色筛选胶囊，通过克制红晕高亮与细描边表达选中态。 */
+internal fun localizedLabel(chinese: String, english: String): String =
+    if (Locale.current.language == "zh") chinese else english
+
+/** 关闭图标只负责绘制，整个按钮提供名称和触控目标。 */
+@Composable
+internal fun CloseAction(label: String, color: Color, onClick: () -> Unit) {
+    val interactions = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .semantics { contentDescription = label }
+            .size(IqujiThemeTokens.style.minimumTouchTarget)
+            .clip(CircleShape)
+            .coreClickable(interactions, enabled = true, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(18.dp)) {
+            val inset = size.minDimension * 0.2f
+            val end = size.minDimension - inset
+            val stroke = 1.8.dp.toPx()
+            drawLine(color, Offset(inset, inset), Offset(end, end), stroke, StrokeCap.Round)
+            drawLine(color, Offset(inset, end), Offset(end, inset), stroke, StrokeCap.Round)
+        }
+    }
+}
+
+/** 筛选胶囊通过勾选标记、背景和描边区分选中与按下。 */
 @Composable
 public fun IqujiFilterChip(
     label: String,
@@ -258,18 +288,20 @@ public fun IqujiFilterChip(
         label = "chipFg",
     )
 
-    Box(
+    Row(
         modifier = modifier
             .pressScale(interactions, enabled, targetScale = 0.95f)
             .clip(shape)
             .background(bg, shape)
             .border(IqujiThemeTokens.style.strokeWidth, border, shape)
-            .semantics { this.selected = selected }
+            .semantics { toggleableState = ToggleableState(selected) }
             .coreClickable(interactions, enabled = enabled, role = Role.Checkbox, onClick = onClick)
-            .heightIn(min = 48.dp)
+            .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
             .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.extraSmall, Alignment.CenterHorizontally),
     ) {
+        if (selected) IqujiCheckMarkIcon(color = fg)
         IqujiText(
             text = label,
             style = IqujiThemeTokens.typography.labelMedium.copy(
@@ -301,7 +333,7 @@ public fun IqujiFloatingActionButton(
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val fabShape = if (size == IqujiFabSize.Extended) IqujiThemeTokens.shapes.pill else CircleShape
-    val fabSize = if (size == IqujiFabSize.Compact) 44.dp else 54.dp
+    val fabSize = if (size == IqujiFabSize.Compact) IqujiThemeTokens.style.minimumTouchTarget else 54.dp
 
     val targetBg = when {
         !enabled -> tokens.disabledFill
@@ -320,17 +352,17 @@ public fun IqujiFloatingActionButton(
         .pressScale(interactions, enabled, targetScale = 0.93f)
         .then(
             if (size == IqujiFabSize.Extended) {
-                Modifier.heightIn(min = 48.dp)
+                Modifier.heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
             } else {
                 Modifier.size(fabSize)
             },
         )
-        .softShadow(IqujiShadowLevel.Floating, fabShape)
+        .coreClickable(interactions, enabled = enabled, role = Role.Button, onClick = onClick)
 
     val fabBody: @Composable () -> Unit = {
         Row(
             modifier = Modifier
-                .coreClickable(interactions, enabled = enabled, role = Role.Button, onClick = onClick)
+                .clearAndSetSemantics {}
                 .then(
                     if (size == IqujiFabSize.Extended) {
                         Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
@@ -342,7 +374,7 @@ public fun IqujiFloatingActionButton(
             horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.CenterHorizontally),
         ) {
             CompositionLocalProvider(IqujiLocalContentColor provides fg) {
-                Box(Modifier.clearAndSetSemantics {}) { icon() }
+                icon()
                 if (size == IqujiFabSize.Extended) {
                     IqujiText(
                         text = label,
@@ -363,11 +395,12 @@ public fun IqujiFloatingActionButton(
                 shadowLevel = IqujiShadowLevel.Floating,
             ),
         ) {
-            fabBody()
+            Box(Modifier.align(Alignment.Center)) { fabBody() }
         }
     } else {
         Box(
             modifier = surfaceModifier
+                .softShadow(IqujiShadowLevel.Floating, fabShape)
                 .clip(fabShape)
                 .background(bg, fabShape)
                 .surfaceFinish(solidAction = true)
@@ -419,32 +452,20 @@ public fun IqujiTag(
             .border(IqujiThemeTokens.style.strokeWidth, borderColor, tagShape)
             .padding(
                 start = 10.dp,
-                end = if (onClose != null) 6.dp else 10.dp,
-                top = 4.dp,
-                bottom = 4.dp,
+                end = if (onClose != null) 0.dp else 10.dp,
+                top = if (onClose != null) 0.dp else IqujiThemeTokens.spacing.extraSmall,
+                bottom = if (onClose != null) 0.dp else IqujiThemeTokens.spacing.extraSmall,
             ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         IqujiText(
             text = text,
+            modifier = Modifier.weight(1f, fill = false),
             style = IqujiThemeTokens.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
             color = contentColor,
         )
         if (onClose != null) {
-            val interactions = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
-                    .semantics { contentDescription = closeLabel }
-                    .pressScale(interactions, enabled = true, targetScale = 0.88f)
-                    .size(16.dp)
-                    .clip(CircleShape)
-                    .background(contentColor.copy(alpha = 0.14f), CircleShape)
-                    .coreClickable(interactions, enabled = true, role = Role.Button, onClick = onClose),
-                contentAlignment = Alignment.Center,
-            ) {
-                IqujiText("×", style = IqujiThemeTokens.typography.labelSmall, color = contentColor)
-            }
+            CloseAction(closeLabel, contentColor, onClose)
         }
     }
 }

@@ -92,8 +92,10 @@ internal fun HeroPhonePreview(
         ) { padding ->
             val ambientBackdrop = rememberIqujiBackdropState()
             Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().iqujiBackdropSource(ambientBackdrop)) {
-                    PreviewAmbientBackdrop(dark)
+                if (IqujiThemeTokens.config.allowsTransparency) {
+                    Box(Modifier.fillMaxSize().iqujiBackdropSource(ambientBackdrop)) {
+                        PreviewAmbientBackdrop(dark)
+                    }
                 }
                 CompositionLocalProvider(IqujiLocalBackdrop provides ambientBackdrop) {
                     Column(
@@ -128,12 +130,14 @@ internal fun HeroPhonePreview(
                                 }
                             }
                             IqujiSettingsGroup {
-                                IqujiKeyValueRow(t("City of rain", "雨城来信"), value = "32%")
-                                if (filter == "all") {
-                                    IqujiKeyValueRow(t("Wildflowers at dusk", "暮色中的野花"), value = t("Unread", "未读"))
-                                    IqujiKeyValueRow(t("A path through the dunes", "沙丘小径"), value = t("Read", "已读"))
-                                    repeat(count - 3) { index ->
-                                        IqujiKeyValueRow(t("Notebook", "随笔") + " ${index + 1}", value = t("Unread", "未读"))
+                                Column(Modifier.padding(horizontal = IqujiThemeTokens.spacing.large)) {
+                                    IqujiKeyValueRow(t("City of rain", "雨城来信"), value = "32%")
+                                    if (filter == "all") {
+                                        IqujiKeyValueRow(t("Wildflowers at dusk", "暮色中的野花"), value = t("Unread", "未读"))
+                                        IqujiKeyValueRow(t("A path through the dunes", "沙丘小径"), value = t("Read", "已读"))
+                                        repeat(count - 3) { index ->
+                                            IqujiKeyValueRow(t("Notebook", "随笔") + " ${index + 1}", value = t("Unread", "未读"))
+                                        }
                                     }
                                 }
                             }
