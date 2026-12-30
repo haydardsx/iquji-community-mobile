@@ -12,6 +12,39 @@ import kotlin.test.assertTrue
 
 class ThemePresetTest {
     @Test
+    fun densityDoesNotShrinkTargetsAndInvalidTypeScalesRecover() {
+        val invalid = TypographyConfig(
+            customScale = Float.NaN,
+            lineHeightMultiplier = Float.NEGATIVE_INFINITY,
+            letterSpacingMultiplier = Float.POSITIVE_INFINITY,
+        )
+        assertEquals(ThemeTypographyDefaults.build(), ThemeTypographyDefaults.build(invalid))
+        val compact = TypographyConfig(
+            customScale = 0.6f,
+            sizePreset = TextSizePreset.Compact,
+            stylePreset = TypographyStylePreset.Compact,
+            lineHeightMultiplier = 0.5f,
+        )
+        for (preset in IqujiThemePreset.entries) {
+            val config = ThemeConfig(preset = preset, typography = compact)
+            val type = config.presetTypography()
+            assertTrue(type.labelSmall.fontSize.value >= 11f)
+            for (text in listOf(type.bodySmall, type.bodyMedium, type.bodyLarge, type.labelSmall)) {
+                assertTrue(text.lineHeight.value >= text.fontSize.value * 1.3f)
+            }
+            val gaps = SpacingPreset.entries.map { density ->
+                val resolved = config.copy(spacingPreset = density)
+                val style = resolved.styleTokens()
+                assertEquals(48.dp, style.minimumTouchTarget)
+                resolved.presetSpacing(style).medium
+            }
+            assertTrue(gaps.zipWithNext().all { (a, b) -> a < b })
+            val badStroke = config.copy(glass = GlassConfig(hairlineWidth = Dp.Unspecified))
+            assertEquals(config.styleTokens().strokeWidth, badStroke.styleTokens().strokeWidth)
+        }
+    }
+
+    @Test
     fun shadowsCanBeDisabledAndRaisedIndependentlyOfMaterialAndRadius() {
         for (preset in IqujiThemePreset.entries) {
             val base = ThemeConfig(preset = preset, cornerRadius = 6.dp, surfaceStyle = SurfaceStyle.Solid)
@@ -138,6 +171,31 @@ class ThemePresetTest {
             }
             assertEquals(config.styleTokens().radii, config.copy(cornerRadius = Dp.Unspecified).styleTokens().radii)
         }
+    }
+
+    @Test
+    fun translucentMaterialsPreserveLegibilityOverBlackAndWhite() {
+        val failures = mutableListOf<String>()
+        for (preset in IqujiThemePreset.entries) {
+            for (dark in listOf(false, true)) {
+                val palette = ThemeColorDefaults.forPreset(preset, dark)
+                for (style in SurfaceStyle.entries) {
+                    val c = ThemeConfig(preset = preset, darkTheme = dark, surfaceStyle = style).surfaceColors(palette)
+                    val text = listOf(c.ink, c.muted, c.subtle, c.accent, c.info, c.positive, c.warning, c.critical)
+                    for ((i, tint) in listOf(c.glassSurface, c.glassElevated, c.glassOverlay).withIndex()) {
+                        for (backdrop in listOf(Color.Black, Color.White)) {
+                            val surface = tint.compositeOver(backdrop)
+                            val minText = text.minOf { contrast(it, surface) }
+                            val edge = contrast(c.hairlineStrong, surface)
+                            if (minText < 4.5f || edge < 3f) {
+                                failures += "${preset.id} dark=$dark $style layer=$i text=$minText edge=$edge"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 
     @Test

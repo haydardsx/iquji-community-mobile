@@ -39,6 +39,16 @@ fun Save(dark: Boolean, id: String?, label: String, save: () -> Unit) {
 
 The suite exposes all five foundation modules. All 16 presets ship in `theme` starting with 0.3.1. Configure `surfaceStyle`, `spacingPreset`, `cornerRadius` (0–24 dp), `shadowIntensity` (0–10, 0 disables shadows) and `accentColor` at the root. Keep `SurfaceStyle.Minimal` and null overrides to follow the preset. Use `GlassConfig(enabled = false)` for reduced transparency.
 
+## State and layout decisions
+
+| Role | Choice |
+| --- | --- |
+| Content | Use display for a page introduction, heading or title for a section, body for reading, label for controls and caption for metadata. Use a visible supporting line for help and errors. Allow system font fallback and wrapping for mixed scripts. |
+| Spacing and shape | Use 4, 8, 12, 16 and 24 dp for inline details, icons with labels, control padding, groups and sections. Density changes whitespace. Keep strokes and minimum hit areas independent. Use the preset’s control, panel and overlay shapes. |
+| State | Expose checked, selected, disabled and error semantics. Keep loading actions in place and suppress repeated taps. Pair a persistent mark with selection. Use press feedback only for the duration of contact. |
+| Navigation | Keep drafts and scroll state outside the theme. Respect safe drawing insets once per edge. Dismiss the topmost transient surface first. Keep a visible alternative to gestures and an explicit cancel path before a destructive action. |
+| Material | Use raised surfaces for popups and a scrim for modal interruption. Avoid double shadows on glass. The iOS system can reduce motion and transparency at runtime. On Android, respect disabled animations and turn off glass when the host requests an opaque UI. |
+
 ## Presets
 
 - iquji `iquji`
@@ -100,6 +110,16 @@ fun Save(dark: Boolean, id: String?, label: String, save: () -> Unit) {
 - 每种风格均检查浅色和深色。覆盖焦点、按下、选中、禁用、加载、校验与恢复。检查长译文、放大字体、读屏、软键盘和返回。正文对比度至少 4.5∶1，关键边界至少 3∶1。触控区域 Android 留足 48 dp，iOS 留足 44 pt。
 
 完整包已包含五个基础模块。0.3.1 起，16 种风格都在 `theme` 中。根节点统一设置 `surfaceStyle`、`spacingPreset`、`cornerRadius`（0–24 dp）、`shadowIntensity`（0–10，0 关闭阴影）与 `accentColor`。材质为 `SurfaceStyle.Minimal`、圆角、阴影与主色为 `null` 时跟随风格。减少透明度时传入 `GlassConfig(enabled = false)`。
+
+## 状态与布局决策
+
+| 用途 | 采用方式 |
+| --- | --- |
+| 阅读 | 展示字用于页面引言，标题区分章节，正文承担阅读，标签标识控件，说明字用于元数据。帮助和错误保留可见说明行。中英文混排允许系统字体回退和换行。 |
+| 间距与形状 | 行内细节、图文间隔、控件内边距、组内留白和分区依次从 4、8、12、16、24 dp 起选。密度只调节留白，描边和最小触控区域独立。控件、面板和浮层采用预设形状。 |
+| 状态 | 为勾选、选中、禁用和错误提供辅助语义。加载时原位反馈并拦截重复提交。选中保留可见标记，按压反馈随手指离开而结束。 |
+| 导航 | 草稿与滚动位置在主题外持有。每条边只应用一次安全区。优先关闭最上层临时界面。手势提供可见替代入口，危险操作可明确取消。 |
+| 材质 | 弹出菜单用抬升表面，模态中断配遮罩，玻璃避免重复投影。iOS 可在运行时减少动效和透明度。Android 遵循系统关闭动画的设置，宿主要求实色时关闭玻璃。 |
 
 ## 风格
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.blur.LocalBackdrop
@@ -91,12 +92,14 @@ public object GlassDefaults {
         )
 }
 
-/** 计算在实时背景模糊启用与降级（无背景源或关闭模糊）时的实际渲染底色。 */
+/** 无采样源时加深填色；关闭透明度或后端不支持模糊时按主题底色合成实色。 */
 internal fun resolvedGlassTint(
     baseTint: Color,
     isDark: Boolean,
     blurActive: Boolean,
+    opaqueSurface: Color? = null,
 ): Color {
+    if (opaqueSurface != null) return baseTint.compositeOver(opaqueSurface.copy(alpha = 1f))
     if (blurActive) return baseTint
     val fallbackAlpha = if (isDark) {
         maxOf(baseTint.alpha, 0.88f)
@@ -120,21 +123,23 @@ public fun GlassSurface(
     val colors = IqujiThemeTokens.colors
     val config = IqujiThemeTokens.config
     val shapes = IqujiThemeTokens.shapes
-    val finish = Modifier.surfaceFinish()
-
     val resolvedShape = style.shape ?: shapes.panel
     val backdrop = LocalBackdrop.current
-    val blurEnabled = config.allowsTransparency && backdrop != null && style.blurRadius > 0.dp
+    val translucent = config.allowsTransparency && backdrop?.isBlurSupported != false
+    val finish = if (translucent) Modifier.surfaceFinish() else Modifier
+    val blurPx = with(LocalDensity.current) { style.blurRadius.toPx() }
+    val blurEnabled = translucent && backdrop != null && blurPx.isFinite() && blurPx > 0.5f
     val baseTint = when {
         style.tintColor != Color.Unspecified -> style.tintColor
         style.elevated -> colors.glassElevated
         else -> colors.glassSurface
     }
-    val effectiveTint = if (config.allowsTransparency) {
-        resolvedGlassTint(baseTint, isDark = colors.isDark, blurActive = blurEnabled)
-    } else {
-        baseTint.compositeOver(colors.surface.copy(alpha = 1f))
-    }
+    val effectiveTint = resolvedGlassTint(
+        baseTint,
+        isDark = colors.isDark,
+        blurActive = blurEnabled,
+        opaqueSurface = if (translucent) null else colors.surface,
+    )
     val resolvedHairlineWidth =
         if (style.hairlineWidth != Dp.Unspecified) style.hairlineWidth else IqujiThemeTokens.style.strokeWidth
     val resolvedHairlineColor = when {
@@ -143,30 +148,30 @@ public fun GlassSurface(
         else -> colors.hairline
     }
     val resolvedHighlight = when {
-        !config.allowsTransparency -> Color.Transparent
+        !translucent -> Color.Transparent
         style.highlightColor != Color.Unspecified -> style.highlightColor
         else -> colors.glassEdgeHighlight
     }
 
+    // 玻璃与实色共用同一绘制顺序，高光始终位于正文之下。
+    val coating = Modifier.background(effectiveTint, resolvedShape).then(finish).drawBehind {
+        if (resolvedHighlight.alpha > 0f && size.height > 0f) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(resolvedHighlight.copy(alpha = resolvedHighlight.alpha * 0.45f), Color.Transparent),
+                    startY = 0f,
+                    endY = size.height * 0.45f,
+                ),
+                topLeft = Offset.Zero,
+                size = Size(size.width, size.height * 0.45f),
+            )
+        }
+    }
     Box(
         modifier = modifier
             .softShadow(style.shadowLevel, resolvedShape)
             .clip(resolvedShape)
-            .then(if (blurEnabled) Modifier else Modifier.background(effectiveTint, resolvedShape).then(finish))
-            .drawBehind {
-                // 高光层必须绘制在容器背景而非前景内容之后，避免浅色主题下泛白遮盖顶栏文字。
-                if (!blurEnabled && resolvedHighlight.alpha > 0f && size.height > 0f) {
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(resolvedHighlight.copy(alpha = resolvedHighlight.alpha * 0.45f), Color.Transparent),
-                            startY = 0f,
-                            endY = size.height * 0.45f,
-                        ),
-                        topLeft = Offset.Zero,
-                        size = Size(size.width, size.height * 0.45f),
-                    )
-                }
-            }
+            .then(if (blurEnabled) Modifier else coating)
             .border(resolvedHairlineWidth, resolvedHairlineColor, resolvedShape),
     ) {
         if (blurEnabled) {
@@ -178,21 +183,7 @@ public fun GlassSurface(
                         blurRadius = style.blurRadius,
                         shape = resolvedShape,
                     )
-                    .background(effectiveTint, resolvedShape)
-                    .then(finish)
-                    .drawBehind {
-                        if (resolvedHighlight.alpha > 0f && size.height > 0f) {
-                            drawRect(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(resolvedHighlight.copy(alpha = resolvedHighlight.alpha * 0.45f), Color.Transparent),
-                                    startY = 0f,
-                                    endY = size.height * 0.45f,
-                                ),
-                                topLeft = Offset.Zero,
-                                size = Size(size.width, size.height * 0.45f),
-                            )
-                        }
-                    },
+                    .then(coating),
             )
         }
         content()

@@ -1,5 +1,8 @@
 package com.iquji.mobile.community.component.core
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsConfiguration
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -11,6 +14,29 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CoreStateAndMathTest {
+    @Test
+    fun assistiveSliderActionsUseTheSameStepsAndCompletionRulesAsTouch() {
+        val sent = mutableListOf<Float>()
+        var finished = 0
+        fun slider(enabled: Boolean) = SemanticsConfiguration().apply {
+            sliderProgress(-5f, -10f..10f, 3, enabled, { sent += it }, { finished++ })
+        }
+
+        val enabled = slider(true)
+        val adjust = checkNotNull(enabled[SemanticsActions.SetProgress].action)
+        assertEquals(3, enabled[SemanticsProperties.ProgressBarRangeInfo].steps)
+        assertFalse(adjust(Float.NaN))
+        assertFalse(adjust(-4f))
+        assertTrue(adjust(3.5f))
+        assertTrue(adjust(99f))
+        assertEquals(listOf(5f, 10f), sent)
+        assertEquals(2, finished)
+
+        val disabled = slider(false)
+        assertTrue(SemanticsProperties.Disabled in disabled)
+        assertFalse(SemanticsActions.SetProgress in disabled)
+    }
+
     @Test
     fun filterAndSelectionPreserveDisabledAndHiddenEntries() {
         val options = listOf(ChoiceOption("a", "Design", "Drawing"), ChoiceOption("b", "Audio"))

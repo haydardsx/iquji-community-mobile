@@ -46,7 +46,10 @@ public data class ThemeStyleTokens(
     val light: Color,
     val shade: Color,
     val frosted: Boolean,
-)
+) {
+    /** 紧凑密度只压缩留白，不缩小可操作区域。 */
+    public val minimumTouchTarget: Dp get() = 48.dp
+}
 
 /** 避免在不同组件里重复判断品牌、密度与表面材质。 */
 internal fun ThemeConfig.styleTokens(): ThemeStyleTokens {
@@ -64,7 +67,7 @@ internal fun ThemeConfig.styleTokens(): ThemeStyleTokens {
         pill: Int = 999,
         frosted: Boolean = false,
     ): ThemeStyleTokens {
-        val width = glass.hairlineWidth * (stroke / 0.75f)
+        val width = glass.hairlineWidth.takeIf { it.value.isFinite() && it >= 0.dp }?.times(stroke / 0.75f) ?: stroke.dp
         val radius = cornerRadius?.takeIf { it.value.isFinite() }?.value?.coerceIn(0f, 24f)
         val scale = if (cornerScale.isFinite()) cornerScale.coerceAtLeast(0f) else 1f
         val panelRadius = radius?.times(1.5f) ?: (panel * scale)

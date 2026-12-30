@@ -10,8 +10,10 @@ description: "安装组件库、选择基础模块并浏览可交互的 Compose 
 在 Gradle 仓库中加入 `google()` 与 `mavenCentral()`。使用按钮、表单、弹窗或[页面示例](/zh/examples)时，只需引入完整组件包。它已公开依赖全部五个基础模块。
 
 ```kotlin
-kotlin.sourceSets.commonMain.dependencies {
-    implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:0.3.1")
+kotlin {
+    sourceSets.commonMain.dependencies {
+        implementation("com.iquji.mobile.community.component:iquji-community-mobile-component:1.2.0")
+    }
 }
 ```
 

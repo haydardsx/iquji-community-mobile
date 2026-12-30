@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -57,7 +59,7 @@ public fun CoreToggleRow(
                 role = role,
                 onValueChange = onCheckedChange,
             )
-            .heightIn(min = 48.dp)
+            .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
             .padding(horizontal = IqujiThemeTokens.spacing.extraSmall, vertical = IqujiThemeTokens.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = horizontalArrangement,
@@ -92,7 +94,7 @@ public fun CoreSelectableRow(
                 role = role,
                 onClick = onClick,
             )
-            .heightIn(min = 48.dp)
+            .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
             .padding(horizontal = IqujiThemeTokens.spacing.extraSmall, vertical = IqujiThemeTokens.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = horizontalArrangement,
@@ -107,7 +109,11 @@ public fun CoreSegmentedBar(
     selectedKey: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    height: Dp = 36.dp,
+    height: Dp = maxOf(
+        IqujiThemeTokens.style.minimumTouchTarget,
+        with(LocalDensity.current) { IqujiThemeTokens.typography.labelMedium.lineHeight.toDp() } +
+            IqujiThemeTokens.spacing.small,
+    ),
     containerPadding: Dp = 3.dp,
     itemShape: Shape = IqujiThemeTokens.shapes.control,
     indicator: @Composable BoxScope.(offset: Dp, segmentWidth: Dp) -> Unit,
@@ -131,7 +137,7 @@ public fun CoreSegmentedBar(
             )
             indicator(offset, segmentWidth)
         }
-        Row(Modifier.fillMaxWidth().fillMaxHeight()) {
+        Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
             options.forEach { option ->
                 key(option.key) {
                     val active = option.key == selectedKey

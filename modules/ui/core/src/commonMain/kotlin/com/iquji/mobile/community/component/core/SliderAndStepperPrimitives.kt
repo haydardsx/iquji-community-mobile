@@ -1,6 +1,7 @@
 package com.iquji.mobile.community.component.core
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,17 +12,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import com.iquji.mobile.community.component.theme.IqujiThemeTokens
 import kotlin.math.roundToInt
 
 /** 校验区间有限且严格递增，并把滑块值钳制在允许范围内。 */
@@ -126,6 +132,31 @@ public fun nearestRangeThumb(
     }
 }
 
+/** 辅助技术给出绝对目标值，转换为与拖动相同的分段值后再回传。 */
+internal fun SemanticsPropertyReceiver.sliderProgress(
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    enabled: Boolean,
+    onValueChange: (Float) -> Unit,
+    onFinished: (() -> Unit)?,
+) {
+    progressBarRangeInfo = ProgressBarRangeInfo(value, range, steps)
+    if (!enabled) {
+        disabled()
+        return
+    }
+    setProgress { target ->
+        if (!target.isFinite()) return@setProgress false
+        val fraction = (target - range.start) / (range.endInclusive - range.start)
+        val next = quantizeSliderFraction(fraction, range, steps)
+        if (next == value) return@setProgress false
+        onValueChange(next)
+        onFinished?.invoke()
+        true
+    }
+}
+
 /**
  * 无默认外观的滑块行为原语。
  *
@@ -140,7 +171,7 @@ public fun CoreSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     steps: Int = 0,
-    trackHeight: Dp = 32.dp,
+    trackHeight: Dp = IqujiThemeTokens.style.minimumTouchTarget,
     stateLabel: String? = null,
     onValueChangeFinished: (() -> Unit)? = null,
     content: @Composable BoxWithConstraintsScope.(fraction: Float, dragging: Boolean) -> Unit,
@@ -149,12 +180,20 @@ public fun CoreSlider(
     val bounded = boundedSliderValue(value, valueRange)
     val span = valueRange.endInclusive - valueRange.start
     val rawFraction = ((bounded - valueRange.start) / span).coerceIn(0f, 1f)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val currentOnChange by rememberUpdatedState(onValueChange)
+    val currentOnFinished by rememberUpdatedState(onValueChangeFinished)
+    var dragging by remember(enabled, valueRange, steps, rtl) { mutableStateOf(false) }
     val animatedFraction by animateFloatAsState(
         targetValue = rawFraction,
-        animationSpec = MotionDefaults.controlTween(),
+        animationSpec = if (dragging) snap() else MotionDefaults.controlTween(),
         label = "coreSliderFraction",
     )
-    var dragging by remember { mutableStateOf(false) }
+
+    fun changeAt(x: Float, width: Int) {
+        val fraction = x / width.coerceAtLeast(1)
+        currentOnChange(quantizeSliderFraction(if (rtl) 1f - fraction else fraction, valueRange, steps))
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -162,37 +201,28 @@ public fun CoreSlider(
             .height(trackHeight)
             .semantics {
                 if (stateLabel != null) stateDescription = stateLabel
-                progressBarRangeInfo = ProgressBarRangeInfo(bounded, valueRange, steps)
-                if (enabled) {
-                    setProgress { target ->
-                        onValueChange(boundedSliderValue(target, valueRange))
-                        onValueChangeFinished?.invoke()
-                        true
-                    }
-                }
+                sliderProgress(bounded, valueRange, steps, enabled, onValueChange, onValueChangeFinished)
             }
             .then(
                 if (enabled) {
                     Modifier
-                        .pointerInput(valueRange, steps) {
+                        .pointerInput(valueRange, steps, rtl) {
                             detectTapGestures { offset ->
-                                val width = size.width.coerceAtLeast(1)
-                                onValueChange(quantizeSliderFraction(offset.x / width, valueRange, steps))
-                                onValueChangeFinished?.invoke()
+                                changeAt(offset.x, size.width)
+                                currentOnFinished?.invoke()
                             }
                         }
-                        .pointerInput(valueRange, steps) {
+                        .pointerInput(valueRange, steps, rtl) {
                             detectHorizontalDragGestures(
                                 onDragStart = { dragging = true },
                                 onDragEnd = {
                                     dragging = false
-                                    onValueChangeFinished?.invoke()
+                                    currentOnFinished?.invoke()
                                 },
                                 onDragCancel = { dragging = false },
                                 onHorizontalDrag = { change, _ ->
                                     change.consume()
-                                    val width = size.width.coerceAtLeast(1)
-                                    onValueChange(quantizeSliderFraction(change.position.x / width, valueRange, steps))
+                                    changeAt(change.position.x, size.width)
                                 },
                             )
                         }
@@ -202,6 +232,6 @@ public fun CoreSlider(
             ),
         contentAlignment = Alignment.CenterStart,
     ) {
-        content(animatedFraction.coerceIn(0f, 1f), dragging)
+        content(if (dragging) rawFraction else animatedFraction.coerceIn(0f, 1f), dragging)
     }
 }

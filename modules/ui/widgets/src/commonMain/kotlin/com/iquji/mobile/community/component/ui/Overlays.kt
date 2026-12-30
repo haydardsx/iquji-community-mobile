@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -84,7 +87,7 @@ public fun IqujiGlassDialog(
     }
 }
 
-/** 二次确认毛玻璃对话框，确认/取消操作并排呈现且危险操作不抢占默认强主色。 */
+/** 二次确认毛玻璃对话框，确认与取消优先并排，窄屏或较大字体时分行。 */
 @Composable
 public fun IqujiConfirmDialog(
     onDismissRequest: () -> Unit,
@@ -106,12 +109,14 @@ public fun IqujiConfirmDialog(
         )
         IqujiText(
             text = message,
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             style = IqujiThemeTokens.typography.bodyMedium,
             color = tokens.muted,
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = IqujiThemeTokens.spacing.extraSmall),
+            horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
         ) {
             IqujiButton(onDismissRequest, style = IqujiButtonStyle.Secondary) {
                 IqujiText(dismissLabel)
@@ -409,6 +414,7 @@ public fun IqujiInputDialog(
         message?.takeIf { it.isNotBlank() }?.let { body ->
             IqujiText(
                 text = body,
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 style = IqujiThemeTokens.typography.bodySmall,
                 color = tokens.muted,
             )
@@ -426,9 +432,10 @@ public fun IqujiInputDialog(
             isError = submittedError != null,
             supportingText = submittedError,
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = IqujiThemeTokens.spacing.extraSmall),
+            horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
         ) {
             IqujiButton(onDismissRequest, style = IqujiButtonStyle.Secondary) {
                 IqujiText(dismissLabel)

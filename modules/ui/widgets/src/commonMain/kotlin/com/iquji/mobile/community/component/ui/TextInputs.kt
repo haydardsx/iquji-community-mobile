@@ -3,7 +3,6 @@ package com.iquji.mobile.community.component.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,18 +35,30 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.iquji.mobile.community.component.core.AnimatedPresence
+import com.iquji.mobile.community.component.core.CoreSelectableRow
 import com.iquji.mobile.community.component.core.MotionDefaults
 import com.iquji.mobile.community.component.core.coreClickable
 import com.iquji.mobile.community.component.core.pressScale
@@ -90,6 +102,25 @@ public object IqujiFieldDefaults {
     }
 }
 
+/** 错误与可见提示共用文案，未传提示时仍给出明确的错误状态。 */
+internal fun fieldMessage(isError: Boolean, supportingText: String?): String? =
+    supportingText?.takeIf { it.isNotBlank() } ?: if (isError) localizedLabel("输入无效", "Invalid input") else null
+
+internal fun SemanticsPropertyReceiver.describeField(label: String, errorMessage: String?) {
+    if (label.isNotBlank()) contentDescription = label
+    if (errorMessage != null) error(errorMessage)
+}
+
+@Composable
+internal fun FieldMessage(message: String, isError: Boolean, color: Color) {
+    IqujiText(
+        text = if (isError) localizedLabel("错误：", "Error: ") + message else message,
+        modifier = if (isError) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
+        style = IqujiThemeTokens.typography.bodySmall,
+        color = color,
+    )
+}
+
 /**
  * 极简输入框外壳：柔和圆角底色，聚焦时显示细腻边框过渡与轻量微亮阴影。
  */
@@ -115,6 +146,7 @@ public fun IqujiFieldShell(
     val tokens = IqujiThemeTokens.colors
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
+    val message = fieldMessage(isError, supportingText)
 
     val targetBorder = when {
         isError -> colors.errorBorderColor
@@ -156,21 +188,24 @@ public fun IqujiFieldShell(
             visualTransformation = visualTransformation,
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { if (label.isNotBlank()) contentDescription = label },
+                .semantics { describeField(label.ifBlank { placeholder }, message.takeIf { isError }) },
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
                         .clip(shape)
                         .background(fill, shape)
                         .border(if (focused || isError) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, border, shape)
-                        .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
+                        .padding(horizontal = IqujiThemeTokens.spacing.medium),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                 ) {
                     leading?.let { it() }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    Box(
+                        Modifier.weight(1f).padding(vertical = IqujiThemeTokens.spacing.small + 2.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
                         if (value.isEmpty() && placeholder.isNotEmpty()) {
                             IqujiText(
                                 text = placeholder,
@@ -184,12 +219,8 @@ public fun IqujiFieldShell(
                 }
             },
         )
-        supportingText?.takeIf { it.isNotBlank() }?.let { support ->
-            IqujiText(
-                text = support,
-                style = IqujiThemeTokens.typography.bodySmall,
-                color = if (isError) colors.errorBorderColor else colors.supportingColor,
-            )
+        if (message != null) {
+            FieldMessage(message, isError, if (isError) colors.errorBorderColor else colors.supportingColor)
         }
     }
 }
@@ -224,7 +255,7 @@ public fun IqujiTextField(
     )
 }
 
-/** 搜索输入框沿用常规控件轮廓，清除按钮使用小号圆角。 */
+/** 搜索框持续保留可访问名称，清除动作和输入内容共用最小高度。 */
 @Composable
 public fun IqujiSearchField(
     query: String,
@@ -244,20 +275,10 @@ public fun IqujiSearchField(
         enabled = enabled,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }),
-        trailing = if (query.isNotEmpty() && enabled) {
-            {
-                Box(
-                    modifier = Modifier
-                        .clip(IqujiThemeTokens.shapes.small)
-                        .background(tokens.controlTint, IqujiThemeTokens.shapes.small)
-                        .clickable { onQueryChange("") }
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                ) {
-                    IqujiText("×", style = IqujiThemeTokens.typography.labelSmall, color = tokens.muted)
-                }
+        trailing = {
+            if (query.isNotEmpty() && enabled) {
+                CloseAction(localizedLabel("清空搜索", "Clear search"), tokens.muted) { onQueryChange("") }
             }
-        } else {
-            null
         },
     )
 }
@@ -276,7 +297,7 @@ public fun IqujiPasswordField(
     concealLabel: String = "Hide password",
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    var visible by remember { mutableStateOf(false) }
+    var visible by remember(enabled) { mutableStateOf(false) }
     val tokens = IqujiThemeTokens.colors
     IqujiFieldShell(
         value = value,
@@ -290,17 +311,42 @@ public fun IqujiPasswordField(
         keyboardOptions = keyboardOptions,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         trailing = {
-            IqujiText(
-                text = if (visible) concealLabel else revealLabel,
-                style = IqujiThemeTokens.typography.labelMedium,
-                color = if (enabled) tokens.accent else tokens.disabledInk,
+            Box(
                 modifier = Modifier
                     .clip(IqujiThemeTokens.shapes.small)
-                    .clickable(enabled = enabled, role = Role.Button) { visible = !visible }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            )
+                    .coreClickable(remember { MutableInteractionSource() }, enabled) { visible = !visible }
+                    .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
+                    .padding(horizontal = IqujiThemeTokens.spacing.extraSmall),
+                contentAlignment = Alignment.Center,
+            ) {
+                IqujiText(
+                    text = if (visible) concealLabel else revealLabel,
+                    style = IqujiThemeTokens.typography.labelMedium,
+                    color = if (enabled) tokens.accent else tokens.disabledInk,
+                )
+            }
         },
     )
+}
+
+/** 菜单按实际锚点高度定位，优先向下打开，空间不足时向上翻转。 */
+internal class FieldMenuPosition(private val gap: Int) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val x = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.left else anchorBounds.right - popupContentSize.width
+        val below = anchorBounds.bottom + gap
+        val above = anchorBounds.top - gap - popupContentSize.height
+        val maxY = windowSize.height - popupContentSize.height
+        val y = if (below <= maxY || windowSize.height - anchorBounds.bottom >= anchorBounds.top) below else above
+        return IntOffset(
+            x.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)),
+            y.coerceIn(0, maxY.coerceAtLeast(0)),
+        )
+    }
 }
 
 /** 下拉项选择框：使用稳定列表键、平滑旋转指示与半透明毛玻璃浮层菜单。 */
@@ -315,7 +361,7 @@ public fun IqujiDropdownField(
     emptyLabel: String = "No options",
     shape: Shape = IqujiThemeTokens.shapes.control,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember(enabled) { mutableStateOf(false) }
     val tokens = IqujiThemeTokens.colors
     val selectedChoice = choices.firstOrNull { it.key == selected }
     val interactions = remember { MutableInteractionSource() }
@@ -339,10 +385,29 @@ public fun IqujiDropdownField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .pressScale(interactions, enabled, targetScale = 0.985f)
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
                     .clip(shape)
                     .background(if (enabled) tokens.controlFill else tokens.disabledFill, shape)
                     .border(if (expanded) IqujiThemeTokens.style.focusWidth else IqujiThemeTokens.style.strokeWidth, borderColor, shape)
+                    .semantics {
+                        if (label.isNotBlank()) {
+                            contentDescription = label
+                            stateDescription = selectedChoice?.label ?: emptyLabel
+                        }
+                        if (enabled) {
+                            if (expanded) {
+                                collapse {
+                                    expanded = false
+                                    true
+                                }
+                            } else {
+                                expand {
+                                    expanded = true
+                                    true
+                                }
+                            }
+                        }
+                    }
                     .coreClickable(
                         interactionSource = interactions,
                         enabled = enabled,
@@ -371,10 +436,9 @@ public fun IqujiDropdownField(
                 )
             }
             if (expanded) {
-                val offsetPx = with(LocalDensity.current) { 52.dp.roundToPx() }
+                val gap = with(LocalDensity.current) { IqujiThemeTokens.spacing.extraSmall.roundToPx() }
                 Popup(
-                    alignment = Alignment.TopStart,
-                    offset = IntOffset(0, offsetPx),
+                    popupPositionProvider = remember(gap) { FieldMenuPosition(gap) },
                     onDismissRequest = { expanded = false },
                     properties = PopupProperties(focusable = true),
                 ) {
@@ -388,29 +452,30 @@ public fun IqujiDropdownField(
                             ) {
                                 Column(
                                     modifier = Modifier
+                                        .selectableGroup()
                                         .verticalScroll(rememberScrollState())
-                                        .padding(6.dp),
+                                        .padding(IqujiThemeTokens.spacing.small),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
+                                    if (choices.isEmpty()) {
+                                        IqujiText(emptyLabel, color = tokens.muted, style = IqujiThemeTokens.typography.bodyMedium)
+                                    }
                                     choices.forEach { choice ->
                                         key(choice.key) {
                                             val active = choice.key == selected
                                             val itemShape = IqujiThemeTokens.shapes.small
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .clip(itemShape)
-                                                    .background(
-                                                        if (active) tokens.controlTint else Color.Transparent,
-                                                        itemShape,
-                                                    )
-                                                    .clickable(enabled = choice.enabled) {
-                                                        onSelected(choice.key)
-                                                        expanded = false
-                                                    }
-                                                    .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
+                                            CoreSelectableRow(
+                                                selected = active,
+                                                enabled = choice.enabled,
+                                                shape = itemShape,
+                                                modifier = Modifier.background(
+                                                    if (active) tokens.controlTint else Color.Transparent,
+                                                    itemShape,
+                                                ),
+                                                onClick = {
+                                                    expanded = false
+                                                    onSelected(choice.key)
+                                                },
                                             ) {
                                                 Column(Modifier.weight(1f)) {
                                                     IqujiText(
@@ -464,9 +529,11 @@ public fun IqujiTextArea(
     colors: IqujiFieldColors = IqujiFieldDefaults.colors(),
 ) {
     require(minLines >= 1 && maxLines >= minLines)
+    require(maxLength == null || maxLength >= 0)
     val tokens = IqujiThemeTokens.colors
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
+    val message = fieldMessage(isError, supportingText)
     val effectiveValue = if (maxLength != null && value.length > maxLength) value.take(maxLength) else value
     val overLimit = maxLength != null && effectiveValue.length >= maxLength
     val borderColor by animateColorAsState(
@@ -516,7 +583,7 @@ public fun IqujiTextArea(
             interactionSource = interactions,
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { if (label.isNotBlank()) contentDescription = label },
+                .semantics { describeField(label.ifBlank { placeholder }, message.takeIf { isError }) },
             decorationBox = { innerTextField ->
                 Box(
                     modifier = Modifier
@@ -538,19 +605,15 @@ public fun IqujiTextArea(
                 }
             },
         )
-        if (!supportingText.isNullOrBlank() || maxLength != null) {
+        if (message != null || maxLength != null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
-                    supportingText?.takeIf { it.isNotBlank() }?.let { support ->
-                        IqujiText(
-                            text = support,
-                            style = IqujiThemeTokens.typography.bodySmall,
-                            color = if (isError) colors.errorBorderColor else colors.supportingColor,
-                        )
+                    if (message != null) {
+                        FieldMessage(message, isError, if (isError) colors.errorBorderColor else colors.supportingColor)
                     }
                 }
                 maxLength?.let { limit ->

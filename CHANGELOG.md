@@ -6,7 +6,12 @@ All notable changes are recorded here. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
-No unreleased changes.
+## [1.2.0] - 2026-12-30
+
+- Align all six modules. Both theme entry points now resolve custom accent and action colors through the selected preset. Keep the same preset IDs and public imports.
+- Scale spacing separately from touch targets. Preserve readable line height and visible selection, announce field errors and expose adjustable controls to accessibility services.
+- Respect system motion preferences and iOS Reduce Transparency. Handle horizontal insets and use an opaque surface when blur is unavailable.
+- Upgrade the suite and any individually declared modules together. Recompile the app and review custom accents, large text, reduced effects and dismissal behavior on each platform.
 
 ## [0.3.1] - 2026-12-21
 

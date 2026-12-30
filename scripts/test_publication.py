@@ -1,11 +1,13 @@
 """移动制品的公开回归样例。"""
 from io import BytesIO
+import json
 from pathlib import Path
+import plistlib
 import tempfile
 import unittest
 from zipfile import ZipFile
 
-from check_publication import UI_GROUP, check_archive, check_artifacts, check_logs, check_packaged_namespace
+from check_publication import UI_GROUP, check_archive, check_artifacts, check_demo_versions, check_logs, check_packaged_namespace
 
 
 def package(entries):
@@ -17,6 +19,28 @@ def package(entries):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_demo_versions_follow_the_catalog_and_share_a_build_number(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            catalog = root / "gradle/libs.versions.toml"
+            apk = root / "demo/build/outputs/apk/release/output-metadata.json"
+            plist = root / "demo/shared/build/bin/iosSimulatorArm64/releaseFramework/IqujiUiDemo.framework/Info.plist"
+            for path in (catalog, apk, plist):
+                path.parent.mkdir(parents=True)
+            catalog.write_text('[versions]\nmobile = "1.2.3"\nios-minSdk = "16.0"\n')
+            apk.write_text(json.dumps({"elements": [{"versionName": "1.2.3", "versionCode": 1002003}]}))
+            valid = {"CFBundleShortVersionString": "1.2.3", "CFBundleVersion": "1002003", "MinimumOSVersion": "16.0"}
+            plist.write_bytes(plistlib.dumps(valid))
+            check_demo_versions(root)
+            for key, value in (("CFBundleShortVersionString", "1.0"), ("CFBundleVersion", "1"), ("MinimumOSVersion", "15.0")):
+                with self.subTest(field=key), self.assertRaisesRegex(ValueError, key):
+                    plist.write_bytes(plistlib.dumps({**valid, key: value}))
+                    check_demo_versions(root)
+            plist.write_bytes(plistlib.dumps(valid))
+            apk.write_text(json.dumps({"elements": [{"versionName": "1.0", "versionCode": 1002003}]}))
+            with self.assertRaisesRegex(ValueError, "versionName"):
+                check_demo_versions(root)
+
     def verify(self, entries):
         with ZipFile(BytesIO(package(entries))) as archive:
             check_archive(archive, "sample")

@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.Dp
 public class BackdropState internal constructor(
     internal val layer: GraphicsLayer,
 ) {
+    /** 采样源存在不代表渲染后端支持模糊。上层可据此选用不透明材质。 */
+    public val isBlurSupported: Boolean = BlurEffect(1f, 1f, TileMode.Clamp).isSupported()
+
     internal var sourcePositionInRoot: Offset by mutableStateOf(Offset.Zero)
     internal var hasRecordedContent: Boolean = false
     internal var isRecording: Boolean = false
@@ -167,7 +170,7 @@ private data class BackdropBlurElement(
  * 彻底阻断 Android HWUI 及 Skia 渲染管线中可能出现的自环 `RenderNode` 递归。
  */
 public fun Modifier.backdropSource(state: BackdropState): Modifier =
-    this then BackdropSourceElement(state)
+    if (state.isBlurSupported) this then BackdropSourceElement(state) else this
 
 /**
  * 对来自兄弟背景层 [state] 的重叠像素实时施加高斯模糊并按 [shape] 裁剪。
@@ -180,13 +183,14 @@ public fun Modifier.backdropBlur(
     blurRadius: Dp,
     shape: Shape = RectangleShape,
 ): Modifier {
-    if (state == null) return this
+    if (state == null || !state.isBlurSupported) return this
     val density = LocalDensity.current
     val blurPx = with(density) { blurRadius.toPx() }
-    if (blurPx <= 0.5f) return this
+    if (!blurPx.isFinite() || blurPx <= 0.5f) return this
+    val blur = remember(blurPx) { BlurEffect(blurPx, blurPx, TileMode.Clamp) }
     return this
         .graphicsLayer {
-            renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)
+            renderEffect = blur
             clip = true
             this.shape = shape
         }

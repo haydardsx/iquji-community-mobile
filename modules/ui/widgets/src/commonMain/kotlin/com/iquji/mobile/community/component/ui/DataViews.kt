@@ -1,6 +1,7 @@
 package com.iquji.mobile.community.component.ui
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -8,12 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -26,16 +25,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.iquji.mobile.community.component.core.CoreSelectableRow
 import com.iquji.mobile.community.component.core.MotionDefaults
 
 /** 信息条与时间线节点的受控语义色调。 */
@@ -50,42 +55,63 @@ internal data class StatusColors(
 
 /** 使用克制半透明底色与细描边表达语义层级。 */
 @Composable
-internal fun statusColors(tone: IqujiStatusTone): StatusColors {
-    val tokens = IqujiThemeTokens.colors
-    val dark = tokens.isDark
-    val fillAlpha = if (dark) 0.14f else 0.08f
-    val borderAlpha = if (dark) 0.28f else 0.18f
-    return when (tone) {
-        IqujiStatusTone.Neutral -> StatusColors(
+internal fun statusColors(tone: IqujiStatusTone): StatusColors = statusColors(IqujiThemeTokens.colors, tone)
+
+internal fun statusColors(tokens: IqujiColors, tone: IqujiStatusTone): StatusColors {
+    val color = when (tone) {
+        IqujiStatusTone.Neutral -> return StatusColors(
             container = tokens.surfaceSubtle.copy(alpha = 0.85f),
             content = tokens.muted,
             border = tokens.hairline,
             indicator = tokens.subtle,
         )
-        IqujiStatusTone.Info -> StatusColors(
-            container = tokens.info.copy(alpha = fillAlpha),
-            content = tokens.info,
-            border = tokens.info.copy(alpha = borderAlpha),
-            indicator = tokens.info,
-        )
-        IqujiStatusTone.Positive -> StatusColors(
-            container = tokens.positive.copy(alpha = fillAlpha),
-            content = tokens.positive,
-            border = tokens.positive.copy(alpha = borderAlpha),
-            indicator = tokens.positive,
-        )
-        IqujiStatusTone.Warning -> StatusColors(
-            container = tokens.warning.copy(alpha = fillAlpha),
-            content = tokens.warning,
-            border = tokens.warning.copy(alpha = borderAlpha),
-            indicator = tokens.warning,
-        )
-        IqujiStatusTone.Critical -> StatusColors(
-            container = tokens.critical.copy(alpha = fillAlpha),
-            content = tokens.critical,
-            border = tokens.critical.copy(alpha = borderAlpha),
-            indicator = tokens.critical,
-        )
+        IqujiStatusTone.Info -> tokens.info
+        IqujiStatusTone.Positive -> tokens.positive
+        IqujiStatusTone.Warning -> tokens.warning
+        IqujiStatusTone.Critical -> tokens.critical
+    }
+    return StatusColors(
+        container = color.copy(alpha = if (tokens.isDark) 0.14f else 0.08f),
+        content = color,
+        border = color.copy(alpha = if (tokens.isDark) 0.28f else 0.18f),
+        indicator = color,
+    )
+}
+
+/** 重要状态同时给出轮廓、符号和可读名称，避免只靠圆点颜色辨认。 */
+@Composable
+internal fun StatusMark(tone: IqujiStatusTone, color: Color) {
+    val name = when (tone) {
+        IqujiStatusTone.Neutral -> return
+        IqujiStatusTone.Info -> localizedLabel("提示", "Information")
+        IqujiStatusTone.Positive -> localizedLabel("成功", "Success")
+        IqujiStatusTone.Warning -> localizedLabel("警告", "Warning")
+        IqujiStatusTone.Critical -> localizedLabel("错误", "Error")
+    }
+    Box(Modifier.size(18.dp).semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(18.dp)) {
+            val stroke = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val side = size.minDimension
+            if (tone == IqujiStatusTone.Warning) {
+                val triangle = Path().apply {
+                    moveTo(side * 0.5f, side * 0.06f)
+                    lineTo(side * 0.96f, side * 0.89f)
+                    lineTo(side * 0.04f, side * 0.89f)
+                    close()
+                }
+                drawPath(triangle, color, style = stroke)
+            } else {
+                drawCircle(color, radius = side * 0.44f, style = stroke)
+            }
+            if (tone != IqujiStatusTone.Positive) {
+                val info = tone == IqujiStatusTone.Info
+                val start = if (info) 0.47f else if (tone == IqujiStatusTone.Warning) 0.39f else 0.28f
+                val end = if (info) 0.71f else if (tone == IqujiStatusTone.Warning) 0.56f else 0.53f
+                drawLine(color, Offset(center.x, side * start), Offset(center.x, side * end), stroke.width, stroke.cap)
+                drawCircle(color, 1.dp.toPx(), Offset(center.x, side * if (info) 0.29f else 0.72f))
+            }
+        }
+        if (tone == IqujiStatusTone.Positive) IqujiCheckMarkIcon(color)
     }
 }
 
@@ -183,12 +209,7 @@ public fun IqujiStatusBanner(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.small),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(colors.indicator, CircleShape),
-                )
+                StatusMark(tone, colors.indicator)
                 IqujiText(
                     text = title,
                     modifier = Modifier.semantics { heading() },
@@ -199,7 +220,7 @@ public fun IqujiStatusBanner(
             IqujiText(
                 text = message,
                 style = IqujiThemeTokens.typography.bodyMedium,
-                color = colors.content.copy(alpha = 0.88f),
+                color = colors.content,
             )
             action?.let {
                 Box(Modifier.padding(top = 4.dp)) { it() }
@@ -255,16 +276,10 @@ public fun IqujiColorPalette(
                 animationSpec = MotionDefaults.snappySpring(),
                 label = "colorRingWidth",
             )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(rowShape)
-                    .background(if (isSelected) tokens.controlTint else Color.Transparent, rowShape)
-                    .heightIn(min = 46.dp)
-                    .selectable(isSelected, role = Role.RadioButton, onClick = { onSelect(option.color) })
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
+            CoreSelectableRow(
+                selected = isSelected,
+                onClick = { onSelect(option.color) },
+                modifier = Modifier.background(if (isSelected) tokens.controlTint else Color.Transparent, rowShape),
             ) {
                 Box(
                     modifier = Modifier
@@ -283,7 +298,7 @@ public fun IqujiColorPalette(
                     modifier = Modifier.weight(1f),
                 )
                 if (isSelected) {
-                    IqujiText("✓", style = IqujiThemeTokens.typography.labelLarge, color = tokens.accent)
+                    IqujiCheckMarkIcon(color = tokens.accent)
                 }
             }
         }

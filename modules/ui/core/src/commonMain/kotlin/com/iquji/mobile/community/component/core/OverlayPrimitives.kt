@@ -6,11 +6,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -23,8 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -33,6 +41,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.iquji.mobile.community.component.blur.LocalBackdrop
 import com.iquji.mobile.community.component.blur.RegisterModalBlur
+import com.iquji.mobile.community.component.theme.IqujiThemeTokens
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -128,7 +137,8 @@ public fun NoticeHost(
     content: @Composable (NoticeData) -> Unit,
 ) {
     val current = hostState.currentNotice
-    LaunchedEffect(current) {
+    val accessibility = LocalAccessibilityManager.current
+    LaunchedEffect(current, accessibility) {
         if (current != null) {
             val timeoutMs = when (current.duration) {
                 NoticeDuration.Short -> 3500L
@@ -136,7 +146,12 @@ public fun NoticeHost(
                 NoticeDuration.Indefinite -> 0L
             }
             if (timeoutMs > 0L) {
-                delay(timeoutMs)
+                val recommended = accessibility?.calculateRecommendedTimeoutMillis(
+                    originalTimeoutMillis = timeoutMs,
+                    containsText = true,
+                    containsControls = current.actionLabel != null,
+                )
+                delay(maxOf(timeoutMs, recommended ?: timeoutMs))
                 current.dismiss()
             }
         }
@@ -144,7 +159,7 @@ public fun NoticeHost(
 
     AnimatedVisibility(
         visible = current != null,
-        modifier = modifier,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         enter = fadeIn(MotionDefaults.controlTween()) + slideInVertically(MotionDefaults.snappySpring()) { it / 2 },
         exit = fadeOut(MotionDefaults.controlTween()) + slideOutVertically(MotionDefaults.controlTween()) { it / 2 },
     ) {
@@ -162,7 +177,10 @@ public fun CoreDialog(
     RegisterModalBlur()
     Dialog(onDismissRequest = onDismissRequest, properties = properties) {
         CompositionLocalProvider(LocalBackdrop provides null) {
-            AnimatedPresence(initialScale = 0.94f) {
+            AnimatedPresence(
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
+                initialScale = 0.94f,
+            ) {
                 content()
             }
         }
@@ -174,7 +192,7 @@ public fun CoreDialog(
 public fun CoreModalSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    scrimColor: Color = Color.Black.copy(alpha = 0.34f),
+    scrimColor: Color = IqujiThemeTokens.colors.scrim,
     dismissOnScrimClick: Boolean = true,
     sheetContent: @Composable BoxScope.() -> Unit,
 ) {
@@ -184,32 +202,33 @@ public fun CoreModalSheet(
 
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = dismissOnScrimClick),
     ) {
         CompositionLocalProvider(LocalBackdrop provides null) {
             Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(scrimColor)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        enabled = dismissOnScrimClick,
-                        onClick = onDismissRequest,
-                    ),
+                modifier = modifier.fillMaxSize().background(scrimColor),
                 contentAlignment = Alignment.BottomCenter,
             ) {
+                if (dismissOnScrimClick) {
+                    Box(Modifier.matchParentSize().pointerInput(onDismissRequest) {
+                        detectTapGestures { onDismissRequest() }
+                    })
+                }
                 AnimatedVisibility(
                     visible = shown,
                     enter = fadeIn(MotionDefaults.overlayTween()) + slideInVertically(MotionDefaults.gentleSpring()) { it / 2 },
                     exit = fadeOut(MotionDefaults.controlTween()) + slideOutVertically(MotionDefaults.controlTween()) { it / 2 },
                 ) {
                     Box(
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = {},
-                        ),
+                        // 拦住抽屉空白区域上的穿透点击，避免为读屏添加无动作的按钮。
+                        modifier = Modifier.pointerInput(Unit) {}
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                            .semantics {
+                                dismiss {
+                                    onDismissRequest()
+                                    true
+                                }
+                            },
                         content = sheetContent,
                     )
                 }

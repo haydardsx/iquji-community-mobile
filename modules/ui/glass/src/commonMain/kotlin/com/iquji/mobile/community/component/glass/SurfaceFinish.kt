@@ -26,8 +26,9 @@ public fun Modifier.surfaceFinish(solidAction: Boolean = false): Modifier {
         else -> Unit
     }
     return drawWithCache {
-        val high = if (solidAction) 0.055f else if (dark) 0.08f else 0.15f
-        val low = if (solidAction) 0.05f else if (dark) 0.12f else 0.06f
+        // 暗色高光会与玻璃顶部的光泽叠加，须在预设色板的对比度余量内。
+        val high = if (solidAction) 0.055f else if (dark) 0.035f else 0.08f
+        val low = if (solidAction) 0.05f else if (dark) 0.05f else 0.06f
         val clear = Color.Transparent
         val glow = style.light.copy(alpha = high)
         val shade = style.shade.copy(alpha = low)

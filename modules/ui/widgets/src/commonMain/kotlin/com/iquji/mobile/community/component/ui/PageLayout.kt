@@ -2,7 +2,6 @@ package com.iquji.mobile.community.component.ui
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,21 +10,29 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
@@ -42,9 +49,8 @@ import com.iquji.mobile.community.component.blur.backdropSource
 import com.iquji.mobile.community.component.blur.rememberBackdropState
 import com.iquji.mobile.community.component.core.MotionDefaults
 import com.iquji.mobile.community.component.glass.GlassDefaults
+import com.iquji.mobile.community.component.glass.GlassStyle
 import com.iquji.mobile.community.component.glass.GlassSurface
-import com.iquji.mobile.community.component.glass.softShadow
-import com.iquji.mobile.community.component.glass.surfaceFinish
 
 /** 卡片视觉风格配置描述符。 */
 @Immutable
@@ -116,37 +122,35 @@ public fun IqujiCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val tokens = IqujiThemeTokens.colors
-    if (style.glass) {
-        IqujiGlassSurface(
-            modifier = modifier,
-            shape = style.shape,
-            blurRadius = style.blurRadius,
-            tintColor = tokens.glassSurface,
-            elevated = false,
-            shadowLevel = style.shadowLevel,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(style.contentPadding),
-                verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
-                content = content,
-            )
-        }
-    } else {
+    GlassSurface(
+        modifier = modifier,
+        style = panelStyle(style.glass, style.shape, style.shadowLevel, style.blurRadius),
+    ) {
         Column(
-            modifier = modifier
-                .softShadow(style.shadowLevel, style.shape)
-                .clip(style.shape)
-                .background(tokens.surface, style.shape)
-                .surfaceFinish()
-                .border(IqujiThemeTokens.style.strokeWidth, tokens.hairline, style.shape)
-                .padding(style.contentPadding),
+            modifier = (if (style.glass) Modifier.fillMaxWidth() else Modifier).padding(style.contentPadding),
             verticalArrangement = Arrangement.spacedBy(IqujiThemeTokens.spacing.medium),
             content = content,
         )
     }
+}
+
+/** 实色与玻璃只替换面板材质，保留子树内的输入、焦点和滚动位置。 */
+@Composable
+internal fun panelStyle(
+    glass: Boolean,
+    shape: Shape,
+    shadowLevel: IqujiShadowLevel,
+    blurRadius: Dp = IqujiThemeTokens.config.glass.defaultBlurRadius,
+): GlassStyle = if (glass) {
+    GlassDefaults.surface(shape = shape, shadowLevel = shadowLevel, blurRadius = blurRadius)
+} else {
+    GlassStyle(
+        shape = shape,
+        shadowLevel = shadowLevel,
+        blurRadius = 0.dp,
+        tintColor = IqujiThemeTokens.colors.surface,
+        highlightColor = Color.Transparent,
+    )
 }
 
 /** 分割线方向。 */
@@ -277,24 +281,31 @@ public fun IqujiScaffold(
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     snackbarHost: (@Composable () -> Unit)? = null,
-    contentWindowInsets: WindowInsets = WindowInsets(0, 0, 0, 0),
+    contentWindowInsets: WindowInsets = WindowInsets.safeDrawing,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val tokens = IqujiThemeTokens.colors
     val backdropState = rememberBackdropState()
     val density = LocalDensity.current
+    val canBlur = IqujiThemeTokens.config.allowsTransparency && backdropState.isBlurSupported
+    val snackGap = IqujiThemeTokens.spacing.medium
+    var consumed by remember { mutableStateOf(WindowInsets(0, 0, 0, 0)) }
+    val insets = contentWindowInsets.exclude(consumed)
 
     BackdropHost(state = backdropState) {
         val activeModals = LocalModalBlur.current?.activeModalCount ?: 0
         val modalBlurDp by animateDpAsState(
-            targetValue = if (activeModals > 0 && IqujiThemeTokens.config.allowsTransparency) 10.dp else 0.dp,
+            targetValue = if (activeModals > 0 && canBlur) 10.dp else 0.dp,
             animationSpec = MotionDefaults.overlayTween(),
             label = "modalDepthBlur",
         )
         val modalBlurPx = with(density) { modalBlurDp.toPx() }
         val activeBackdrop = LocalBackdrop.current ?: backdropState
 
-        Box(modifier = modifier.fillMaxSize().background(tokens.canvas)) {
+        // 横向安全区覆盖顶栏、正文和底栏。纵向间距交给滚动容器，避免重复避让系统栏。
+        Box(modifier = modifier.fillMaxSize().background(tokens.canvas)
+            .onConsumedWindowInsetsChanged { consumed = it }
+            .windowInsetsPadding(contentWindowInsets.only(WindowInsetsSides.Horizontal))) {
             SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
                 val layoutWidth = constraints.maxWidth
                 val layoutHeight = constraints.maxHeight
@@ -302,12 +313,12 @@ public fun IqujiScaffold(
 
                 val topMeasurables = topBar?.let { subcompose(ScaffoldSlot.TopBar, it) }.orEmpty()
                 val topPlaceables = topMeasurables.map { it.measure(loose) }
-                val topInsetPx = contentWindowInsets.getTop(density)
+                val topInsetPx = insets.getTop(density)
                 val topHeight = maxOf(topPlaceables.maxOfOrNull { it.height } ?: 0, topInsetPx)
 
                 val bottomMeasurables = bottomBar?.let { subcompose(ScaffoldSlot.BottomBar, it) }.orEmpty()
                 val bottomPlaceables = bottomMeasurables.map { it.measure(loose) }
-                val bottomInsetPx = contentWindowInsets.getBottom(density)
+                val bottomInsetPx = insets.getBottom(density)
                 val bottomHeight = maxOf(bottomPlaceables.maxOfOrNull { it.height } ?: 0, bottomInsetPx)
 
                 val contentPadding = PaddingValues(
@@ -319,9 +330,9 @@ public fun IqujiScaffold(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .backdropSource(activeBackdrop)
+                            .then(if (canBlur) Modifier.backdropSource(activeBackdrop) else Modifier)
                             .then(
-                                if (modalBlurPx > 0.5f) {
+                                if (canBlur && modalBlurPx > 0.5f) {
                                     Modifier.graphicsLayer {
                                         renderEffect = BlurEffect(modalBlurPx, modalBlurPx, TileMode.Clamp)
                                     }
@@ -347,11 +358,11 @@ public fun IqujiScaffold(
                         val x = (layoutWidth - placeable.width) / 2
                         placeable.placeRelative(x, layoutHeight - placeable.height)
                     }
-                    val snackGap = with(density) { 12.dp.roundToPx() }
+                    val snackGapPx = with(density) { snackGap.roundToPx() }
                     snackbarPlaceables.forEach { placeable ->
                         val x = (layoutWidth - placeable.width) / 2
-                        val y = layoutHeight - bottomHeight - placeable.height - snackGap
-                        placeable.placeRelative(x, maxOf(topHeight + snackGap, y))
+                        val y = layoutHeight - bottomHeight - placeable.height - snackGapPx
+                        placeable.placeRelative(x, maxOf(topHeight + snackGapPx, y))
                     }
                 }
             }

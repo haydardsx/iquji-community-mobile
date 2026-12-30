@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -28,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +54,7 @@ public fun <T> IqujiWheelPicker(
     itemLabel: (T) -> String,
     modifier: Modifier = Modifier,
     visibleCount: Int = 5,
-    itemHeight: Dp = 40.dp,
+    itemHeight: Dp = IqujiThemeTokens.style.minimumTouchTarget,
 ) {
     require(visibleCount >= 3 && visibleCount % 2 == 1) { "visibleCount must be an odd integer >= 3." }
     if (items.isEmpty()) return
@@ -59,25 +62,32 @@ public fun <T> IqujiWheelPicker(
     val tokens = IqujiThemeTokens.colors
     val density = LocalDensity.current
     val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
-    val itemHeightPx = with(density) { itemHeight.toPx() }.coerceAtLeast(1f)
+    val typography = IqujiThemeTokens.typography
+    val textHeight = with(density) { maxOf(typography.titleSmall.lineHeight.toDp(), typography.bodyMedium.lineHeight.toDp()) }
+    val rowHeight = maxOf(itemHeight, IqujiThemeTokens.style.minimumTouchTarget, textHeight + IqujiThemeTokens.spacing.small)
+    val itemHeightPx = with(density) { rowHeight.roundToPx() }.coerceAtLeast(1)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = safeIndex)
     val scope = rememberCoroutineScope()
-    val halfVisible = visibleCount / 2
+    val reducedMotion = IqujiThemeTokens.config.reducedMotion
+
+    suspend fun center(index: Int) {
+        if (reducedMotion) listState.scrollToItem(index) else listState.animateScrollToItem(index)
+    }
 
     val centeredIndex by remember(items.size, itemHeightPx) {
         derivedStateOf {
             computeWheelCenteredIndex(
                 firstVisibleIndex = listState.firstVisibleItemIndex,
                 firstVisibleOffsetPx = listState.firstVisibleItemScrollOffset,
-                itemExtentPx = itemHeightPx.toInt().coerceAtLeast(1),
+                itemExtentPx = itemHeightPx,
                 itemCount = items.size,
             )
         }
     }
 
-    LaunchedEffect(safeIndex) {
+    LaunchedEffect(safeIndex, reducedMotion) {
         if (!listState.isScrollInProgress && centeredIndex != safeIndex) {
-            listState.animateScrollToItem(safeIndex)
+            center(safeIndex)
         }
     }
 
@@ -88,25 +98,25 @@ public fun <T> IqujiWheelPicker(
                 onSelectedIndexChange(snapped)
             }
             if (listState.firstVisibleItemIndex != snapped || listState.firstVisibleItemScrollOffset != 0) {
-                listState.animateScrollToItem(snapped)
+                scope.launch { center(snapped) }
             }
         }
     }
 
-    val totalHeight = itemHeight * visibleCount
     val highlightShape = IqujiThemeTokens.shapes.control
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
-            .height(totalHeight)
+            .height(rowHeight * visibleCount)
             .clip(highlightShape)
+            .selectableGroup()
             .semantics { stateDescription = itemLabel(items[centeredIndex.coerceIn(0, items.lastIndex)]) },
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(itemHeight)
+                .height(rowHeight)
                 .clip(highlightShape)
                 .background(tokens.controlFill, highlightShape)
                 .border(IqujiThemeTokens.style.strokeWidth, tokens.hairlineStrong, highlightShape),
@@ -114,8 +124,9 @@ public fun <T> IqujiWheelPicker(
 
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxWidth().height(totalHeight),
-            contentPadding = PaddingValues(vertical = itemHeight * halfVisible),
+            modifier = Modifier.fillMaxWidth().height(maxHeight),
+            // 横屏或大字号下优先保留确认操作，按实际可用高度对齐当前行。
+            contentPadding = PaddingValues(vertical = (maxHeight - rowHeight).coerceAtLeast(0.dp) / 2),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             items(items.size) { index ->
@@ -123,18 +134,17 @@ public fun <T> IqujiWheelPicker(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(itemHeight)
+                        .height(rowHeight)
+                        .semantics { selected = isCentered }
                         .coreClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             enabled = true,
-                            role = Role.Button,
+                            role = Role.RadioButton,
                         ) {
-                            scope.launch {
-                                listState.animateScrollToItem(index)
-                            }
+                            scope.launch { center(index) }
                             onSelectedIndexChange(index)
                         }
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = IqujiThemeTokens.spacing.small),
                     contentAlignment = Alignment.Center,
                 ) {
                     IqujiText(
@@ -184,7 +194,7 @@ public fun IqujiOptionPickerSheet(
             selectedIndex = workingIndex.coerceIn(0, options.lastIndex),
             onSelectedIndexChange = { workingIndex = it },
             itemLabel = { it.label },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -234,7 +244,7 @@ public fun IqujiTimePickerDialog(
 ) {
     require(minuteStep in 1..30) { "minuteStep must be between 1 and 30." }
     val tokens = IqujiThemeTokens.colors
-    var workingTime by remember(initialTime) {
+    var workingTime by remember(initialTime, minuteStep) {
         val alignedMinute = (initialTime.minute / minuteStep) * minuteStep
         mutableStateOf(TimeValue(initialTime.hour24, alignedMinute))
     }
@@ -275,7 +285,7 @@ public fun IqujiTimePickerDialog(
         if (use24Hour) {
             val hours = remember { (0..23).toList() }
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -322,7 +332,7 @@ public fun IqujiTimePickerDialog(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
