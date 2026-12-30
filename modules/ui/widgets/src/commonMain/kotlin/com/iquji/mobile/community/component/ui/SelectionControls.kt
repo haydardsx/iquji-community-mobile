@@ -3,7 +3,6 @@ package com.iquji.mobile.community.component.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,10 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,10 +45,15 @@ public data class IqujiToggleColors(
 public object IqujiToggleDefaults {
     @Composable
     public fun switchColors(): IqujiToggleColors {
-        val tokens = IqujiThemeTokens.colors
+        return switchColors(IqujiThemeTokens.colors)
+    }
+
+    internal fun switchColors(tokens: IqujiColors): IqujiToggleColors {
+        // 自定义浅色主操作会使用黑色滑块，关闭后的轨道也要与该滑块区分。
+        val lightThumb = tokens.actionContent == Color.White
         return IqujiToggleColors(
             activeTrackColor = tokens.actionPrimary,
-            inactiveTrackColor = if (tokens.isDark) tokens.surfaceMuted else tokens.hairlineStrong,
+            inactiveTrackColor = if (tokens.isDark == lightThumb) tokens.surfaceMuted else tokens.hairlineStrong,
             thumbColor = tokens.actionContent,
             disabledColor = tokens.disabledFill,
         )
@@ -70,17 +70,37 @@ public fun IqujiCheckboxRow(
     enabled: Boolean = true,
 ) {
     val tokens = IqujiThemeTokens.colors
-    val boxShape = IqujiThemeTokens.shapes.small
-    val boxFill by animateColorAsState(
+    CoreToggleRow(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        role = Role.Checkbox,
+    ) {
+        CheckboxIndicator(checked, enabled)
+        IqujiText(
+            text = label,
+            style = IqujiThemeTokens.typography.bodyMedium,
+            color = if (enabled) tokens.ink else tokens.disabledInk,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+internal fun CheckboxIndicator(checked: Boolean, enabled: Boolean) {
+    val tokens = IqujiThemeTokens.colors
+    val shape = IqujiThemeTokens.shapes.small
+    val fill by animateColorAsState(
         targetValue = when {
-            !enabled && checked -> tokens.disabledFill
+            !enabled -> tokens.disabledFill
             checked -> tokens.accent
             else -> Color.Transparent
         },
         animationSpec = MotionDefaults.controlTween(),
         label = "checkboxFill",
     )
-    val boxBorder by animateColorAsState(
+    val border by animateColorAsState(
         targetValue = when {
             !enabled -> tokens.hairline
             checked -> tokens.accent
@@ -89,49 +109,25 @@ public fun IqujiCheckboxRow(
         animationSpec = MotionDefaults.controlTween(),
         label = "checkboxBorder",
     )
-    val checkProgress by animateFloatAsState(
+    val progress by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
         animationSpec = MotionDefaults.snappySpring(),
-        label = "checkboxScale",
+        label = "checkboxMark",
     )
-
-    CoreToggleRow(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier,
-        enabled = enabled,
-        role = Role.Checkbox,
+    Box(
+        modifier = Modifier
+            .size(20.dp)
+            .clip(shape)
+            .background(fill, shape)
+            .border(1.25.dp, border, shape),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(boxShape)
-                .background(boxFill, boxShape)
-                .border(1.25.dp, boxBorder, boxShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (checkProgress > 0.05f) {
-                Canvas(Modifier.size(12.dp)) {
-                    val path = Path().apply {
-                        moveTo(size.width * 0.14f, size.height * 0.52f)
-                        lineTo(size.width * 0.42f, size.height * 0.78f)
-                        lineTo(size.width * 0.88f, size.height * 0.24f)
-                    }
-                    drawPath(
-                        path = path,
-                        color = (if (enabled) tokens.accentContrast else tokens.disabledInk)
-                            .copy(alpha = checkProgress.coerceIn(0f, 1f)),
-                        style = Stroke(width = 1.9.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-                    )
-                }
-            }
+        if (progress > 0f) {
+            IqujiCheckMarkIcon(
+                color = (if (enabled) tokens.accentContrast else tokens.disabledInk)
+                    .copy(alpha = progress.coerceIn(0f, 1f)),
+            )
         }
-        IqujiText(
-            text = label,
-            style = IqujiThemeTokens.typography.bodyMedium,
-            color = if (enabled) tokens.ink else tokens.disabledInk,
-            modifier = Modifier.weight(1f),
-        )
     }
 }
 
@@ -190,7 +186,7 @@ public fun IqujiSwitchRow(
                     .size(21.dp)
                     .softShadow(IqujiShadowLevel.Subtle, CircleShape)
                     .clip(CircleShape)
-                    .background(if (enabled) colors.thumbColor else tokens.surfaceSubtle, CircleShape),
+                    .background(if (enabled) colors.thumbColor else tokens.disabledInk, CircleShape),
             )
         }
     }

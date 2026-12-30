@@ -9,7 +9,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -39,7 +38,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -47,7 +45,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.MotionDefaults
-import com.iquji.mobile.community.component.core.coreClickable
 import com.iquji.mobile.community.component.glass.GlassDefaults
 import com.iquji.mobile.community.component.glass.GlassSurface
 import kotlinx.coroutines.launch
@@ -287,12 +284,7 @@ public fun IqujiNoticeBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(colors.indicator, CircleShape),
-        )
+        StatusMark(tone, colors.indicator)
         IqujiText(
             text = message,
             style = IqujiThemeTokens.typography.bodySmall,
@@ -309,21 +301,7 @@ public fun IqujiNoticeBar(
             }
         }
         if (dismissible && onDismiss != null) {
-            Box(
-                modifier = Modifier
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(colors.content.copy(alpha = 0.12f), CircleShape)
-                    .coreClickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        enabled = true,
-                        role = Role.Button,
-                        onClick = onDismiss,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                IqujiText("×", style = IqujiThemeTokens.typography.labelSmall, color = colors.content)
-            }
+            CloseAction(localizedLabel("关闭通知", "Dismiss notice"), colors.content, onDismiss)
         }
     }
 }

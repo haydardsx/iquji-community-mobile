@@ -208,8 +208,8 @@ internal fun WheelPickerPreview(t: Labels) {
             IqujiChoice("cd", t("Chengdu", "成都节点")),
         )
     }
-    var idx by remember { mutableIntStateOf(1) }
     IqujiCard {
+        var idx by remember { mutableIntStateOf(1) }
         IqujiWheelPicker(
             items = options,
             selectedIndex = idx,

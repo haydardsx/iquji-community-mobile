@@ -1,13 +1,15 @@
 ---
 title: "IqujiOptionPickerSheet"
-description: "Frosted modal bottom sheet housing an inline wheel picker with confirm and cancel actions."
+description: "Choose one option on a wheel, then confirm or discard the change."
 ---
 
 import MobileExample from "../../../src/MobileExample";
 
 # IqujiOptionPickerSheet
 
-Frosted modal bottom sheet housing an inline wheel picker with confirm and cancel actions.
+The wheel starts at `selectedKey`. Scrolling changes only the pending selection. Confirm saves an enabled option and Cancel keeps the previous value. An empty list displays no sheet.
+
+In the Wasm preview, screen readers may lose access to the underlying controls after the sheet closes. **Reset** reloads the example and clears its state. Check native focus restoration with TalkBack and VoiceOver on the target devices.
 
 <MobileExample id="option-picker-sheet" language="en" title="IqujiOptionPickerSheet">
 
@@ -16,12 +18,22 @@ import androidx.compose.runtime.*
 import com.iquji.mobile.community.component.ui.*
 
 @Composable
-fun OptionSheetExample(options: List<IqujiChoice>, onDismiss: () -> Unit) {
+fun OptionSheetExample(
+    options: List<IqujiChoice>,
+    selectedKey: String,
+    onSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
     IqujiOptionPickerSheet(
-        title = "Channel",
+        title = "Release channel",
         options = options,
-        selectedKey = options.first().key,
-        onConfirm = { onDismiss() },
+        selectedKey = selectedKey,
+        confirmLabel = "Confirm",
+        cancelLabel = "Cancel",
+        onConfirm = { key ->
+            onSelected(key)
+            onDismiss()
+        },
         onDismissRequest = onDismiss,
     )
 }

@@ -1,6 +1,6 @@
 package com.iquji.mobile.community.component.ui
 
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,9 +37,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.iquji.mobile.community.component.core.CoreSlider
 import com.iquji.mobile.community.component.core.MotionDefaults
@@ -99,7 +109,7 @@ public fun IqujiSlider(
                 animationSpec = MotionDefaults.snappySpring(),
                 label = "sliderHalo",
             )
-            val trackWidth = maxWidth - 20.dp
+            val trackWidth = (maxWidth - 20.dp).coerceAtLeast(0.dp)
             val thumbX = (trackWidth * fraction).coerceIn(0.dp, trackWidth)
 
             Box(
@@ -176,8 +186,9 @@ public fun IqujiStepper(
             IqujiText("−", style = IqujiThemeTokens.typography.titleSmall)
         }
 
-        AnimatedContent(
+        Crossfade(
             targetState = current,
+            animationSpec = MotionDefaults.controlTween(),
             label = "stepperValue",
             modifier = Modifier
                 .widthIn(min = 32.dp)
@@ -220,19 +231,52 @@ public fun IqujiRangeSlider(
 ) {
     val tokens = IqujiThemeTokens.colors
     val density = LocalDensity.current
+    require(steps >= 0 && minSpan.isFinite())
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val bounded = boundedRangeValues(values, valueRange)
-    val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-5f)
+    val span = valueRange.endInclusive - valueRange.start
     val startFraction = ((bounded.start - valueRange.start) / span).coerceIn(0f, 1f)
     val endFraction = ((bounded.endInclusive - valueRange.start) / span).coerceIn(0f, 1f)
     val currentRange by rememberUpdatedState(bounded)
     val currentOnChange by rememberUpdatedState(onValuesChange)
     val currentOnFinished by rememberUpdatedState(onValuesChangeFinished)
-    var draggingThumb by remember { mutableStateOf<Boolean?>(null) }
+    var draggingThumb by remember(enabled, valueRange, steps, minSpan, rtl) { mutableStateOf<Boolean?>(null) }
+
+    fun update(start: Boolean, fraction: Float): Boolean {
+        val next = if (start) {
+            updateRangeStart(currentRange, valueRange, fraction, steps, minSpan)
+        } else {
+            updateRangeEnd(currentRange, valueRange, fraction, steps, minSpan)
+        }
+        if (next == currentRange) return false
+        currentOnChange(next)
+        return true
+    }
+
+    fun Modifier.thumbSemantics(start: Boolean): Modifier = semantics {
+        contentDescription = if (start) localizedLabel("起始值", "Start value") else localizedLabel("结束值", "End value")
+        val value = if (start) bounded.start else bounded.endInclusive
+        val gap = minSpan.coerceAtLeast(0f)
+        val range = if (start) {
+            valueRange.start..maxOf(bounded.start, bounded.endInclusive - gap)
+        } else {
+            minOf(bounded.endInclusive, bounded.start + gap)..valueRange.endInclusive
+        }
+        val intervals = ((range.endInclusive - range.start) / span * (steps + 1)).roundToInt()
+        progressBarRangeInfo = ProgressBarRangeInfo(value, range, (intervals - 1).coerceAtLeast(0))
+        if (!enabled || range.start == range.endInclusive) {
+            disabled()
+        } else {
+            setProgress { target ->
+                if (!target.isFinite() || !update(start, (target - valueRange.start) / span)) return@setProgress false
+                currentOnFinished?.invoke()
+                true
+            }
+        }
+    }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { stateDescription = rangeLabel(bounded) },
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IqujiText(
@@ -243,7 +287,7 @@ public fun IqujiRangeSlider(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(34.dp),
+                .height(IqujiThemeTokens.style.minimumTouchTarget),
             contentAlignment = Alignment.CenterStart,
         ) {
             val thumbSize = 20.dp
@@ -253,48 +297,36 @@ public fun IqujiRangeSlider(
             val startX = trackWidthDp * startFraction
             val endX = trackWidthDp * endFraction
 
+            fun fractionAt(x: Float): Float {
+                val fraction = ((x - thumbPx / 2f) / usableWidthPx).coerceIn(0f, 1f)
+                return if (rtl) 1f - fraction else fraction
+            }
+
+            fun nearestIsStart(fraction: Float): Boolean = nearestRangeThumb(
+                fraction,
+                (currentRange.start - valueRange.start) / span,
+                (currentRange.endInclusive - valueRange.start) / span,
+            ) == 0
+
             val pointerModifier = if (enabled) {
                 Modifier
-                    .pointerInput(valueRange, steps, minSpan) {
+                    .pointerInput(valueRange, steps, minSpan, rtl, thumbPx, usableWidthPx) {
                         detectTapGestures { offset ->
-                            val fraction = ((offset.x - thumbPx / 2f) / usableWidthPx).coerceIn(0f, 1f)
-                            val sFrac = ((currentRange.start - valueRange.start) / span).coerceIn(0f, 1f)
-                            val eFrac = ((currentRange.endInclusive - valueRange.start) / span).coerceIn(0f, 1f)
-                            val targetStart = nearestRangeThumb(fraction, sFrac, eFrac) == 0
-                            val updated = if (targetStart) {
-                                updateRangeStart(currentRange, valueRange, fraction, steps, minSpan)
-                            } else {
-                                updateRangeEnd(currentRange, valueRange, fraction, steps, minSpan)
-                            }
-                            currentOnChange(updated)
-                            currentOnFinished?.invoke()
+                            val fraction = fractionAt(offset.x)
+                            if (update(nearestIsStart(fraction), fraction)) currentOnFinished?.invoke()
                         }
                     }
-                    .pointerInput(valueRange, steps, minSpan) {
-                        var activeIsStart = true
-                        var pointerFraction = 0f
+                    .pointerInput(valueRange, steps, minSpan, rtl, thumbPx, usableWidthPx) {
                         detectHorizontalDragGestures(
-                            onDragStart = { startOffset ->
-                                pointerFraction = ((startOffset.x - thumbPx / 2f) / usableWidthPx).coerceIn(0f, 1f)
-                                val sFrac = ((currentRange.start - valueRange.start) / span).coerceIn(0f, 1f)
-                                val eFrac = ((currentRange.endInclusive - valueRange.start) / span).coerceIn(0f, 1f)
-                                activeIsStart = nearestRangeThumb(pointerFraction, sFrac, eFrac) == 0
-                                draggingThumb = activeIsStart
-                            },
+                            onDragStart = { draggingThumb = nearestIsStart(fractionAt(it.x)) },
                             onDragEnd = {
                                 draggingThumb = null
                                 currentOnFinished?.invoke()
                             },
                             onDragCancel = { draggingThumb = null },
-                            onHorizontalDrag = { change, dragAmount ->
+                            onHorizontalDrag = { change, _ ->
                                 change.consume()
-                                pointerFraction = (pointerFraction + dragAmount / usableWidthPx).coerceIn(0f, 1f)
-                                val updated = if (activeIsStart) {
-                                    updateRangeStart(currentRange, valueRange, pointerFraction, steps, minSpan)
-                                } else {
-                                    updateRangeEnd(currentRange, valueRange, pointerFraction, steps, minSpan)
-                                }
-                                currentOnChange(updated)
+                                draggingThumb?.let { update(it, fractionAt(change.position.x)) }
                             },
                         )
                     }
@@ -305,7 +337,7 @@ public fun IqujiRangeSlider(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(34.dp)
+                    .height(IqujiThemeTokens.style.minimumTouchTarget)
                     .then(pointerModifier),
                 contentAlignment = Alignment.CenterStart,
             ) {
@@ -328,11 +360,13 @@ public fun IqujiRangeSlider(
                 }
 
                 RangeSliderThumb(
+                    modifier = Modifier.thumbSemantics(start = true),
                     offsetX = startX,
                     enabled = enabled,
                     dragging = draggingThumb == true,
                 )
                 RangeSliderThumb(
+                    modifier = Modifier.thumbSemantics(start = false),
                     offsetX = endX,
                     enabled = enabled,
                     dragging = draggingThumb == false,
@@ -344,6 +378,7 @@ public fun IqujiRangeSlider(
 
 @Composable
 private fun RangeSliderThumb(
+    modifier: Modifier,
     offsetX: Dp,
     enabled: Boolean,
     dragging: Boolean,
@@ -367,11 +402,47 @@ private fun RangeSliderThumb(
         modifier = Modifier
             .offset(x = offsetX)
             .size(20.dp)
+            .then(modifier)
             .softShadow(IqujiShadowLevel.Raised, CircleShape)
             .clip(CircleShape)
             .background(if (enabled) tokens.surfaceElevated else tokens.surfaceSubtle, CircleShape)
             .border(IqujiThemeTokens.style.strokeWidth, tokens.hairlineStrong, CircleShape),
     )
+}
+
+/** 点按和拖动均按控件实际宽度取值，半星模式以每颗星的中心为分界。 */
+internal fun ratingAt(
+    x: Float,
+    width: Float,
+    maxStars: Int,
+    allowHalf: Boolean,
+    rtl: Boolean,
+): Float {
+    val fraction = (x / width.coerceAtLeast(1f)).coerceIn(0f, 1f)
+    val value = (if (rtl) 1f - fraction else fraction) * maxStars
+    val units = if (allowHalf) 2 else 1
+    return kotlin.math.ceil(value * units).coerceIn(1f, maxStars.toFloat() * units) / units
+}
+
+internal fun SemanticsPropertyReceiver.ratingProgress(
+    rating: Float,
+    maxStars: Int,
+    allowHalf: Boolean,
+    onChange: ((Float) -> Unit)?,
+) {
+    val units = if (allowHalf) 2 else 1
+    val range = 0f..maxStars.toFloat()
+    stateDescription = "$rating/$maxStars"
+    progressBarRangeInfo = ProgressBarRangeInfo(rating, range, maxStars * units - 1)
+    if (onChange != null) {
+        setProgress { target ->
+            if (!target.isFinite()) return@setProgress false
+            val next = (target.coerceIn(range) * units).roundToInt().toFloat() / units
+            if (next == rating) return@setProgress false
+            onChange(next)
+            true
+        }
+    }
 }
 
 /**
@@ -388,34 +459,24 @@ public fun IqujiRatingBar(
     spacing: Dp = 6.dp,
     onRatingChange: ((Float) -> Unit)? = null,
 ) {
-    require(maxStars > 0)
+    require(maxStars > 0 && rating.isFinite())
     val tokens = IqujiThemeTokens.colors
-    val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val clamped = rating.coerceIn(0f, maxStars.toFloat())
     val currentOnChange by rememberUpdatedState(onRatingChange)
 
-    fun mapOffsetToRating(xPx: Float, totalWidthPx: Float): Float {
-        if (totalWidthPx <= 0f) return clamped
-        val raw = (xPx / totalWidthPx).coerceIn(0f, 1f) * maxStars
-        return if (allowHalf) {
-            ((raw * 2f).roundToInt().coerceIn(1, maxStars * 2) / 2f)
-        } else {
-            kotlin.math.ceil(raw.toDouble()).toInt().coerceIn(1, maxStars).toFloat()
-        }
-    }
-
     val interactiveModifier = if (onRatingChange != null) {
-        val totalWidthPx = with(density) { (starSize * maxStars + spacing * (maxStars - 1)).toPx() }
         Modifier
-            .pointerInput(maxStars, allowHalf, starSize, spacing) {
+            .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
+            .pointerInput(maxStars, allowHalf, rtl) {
                 detectTapGestures { offset ->
-                    currentOnChange?.invoke(mapOffsetToRating(offset.x, totalWidthPx))
+                    currentOnChange?.invoke(ratingAt(offset.x, size.width.toFloat(), maxStars, allowHalf, rtl))
                 }
             }
-            .pointerInput(maxStars, allowHalf, starSize, spacing) {
+            .pointerInput(maxStars, allowHalf, rtl) {
                 detectHorizontalDragGestures { change, _ ->
                     change.consume()
-                    currentOnChange?.invoke(mapOffsetToRating(change.position.x, totalWidthPx))
+                    currentOnChange?.invoke(ratingAt(change.position.x, size.width.toFloat(), maxStars, allowHalf, rtl))
                 }
             }
     } else {
@@ -424,8 +485,10 @@ public fun IqujiRatingBar(
 
     Row(
         modifier = modifier
-            .then(interactiveModifier)
-            .semantics { stateDescription = "$clamped/$maxStars" },
+            .wrapContentWidth(Alignment.Start)
+            .widthIn(max = starSize * maxStars + spacing * (maxStars - 1))
+            .semantics { ratingProgress(clamped, maxStars, allowHalf, onRatingChange) }
+            .then(interactiveModifier),
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -439,7 +502,10 @@ public fun IqujiRatingBar(
                     style = Stroke(width = 1.4.dp.toPx()),
                 )
                 if (starFill > 0f) {
-                    clipRect(right = size.width * starFill) {
+                    clipRect(
+                        left = if (rtl) size.width * (1f - starFill) else 0f,
+                        right = if (rtl) size.width else size.width * starFill,
+                    ) {
                         drawPath(
                             path = path,
                             color = tokens.accent,

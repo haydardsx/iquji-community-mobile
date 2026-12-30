@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -91,7 +95,9 @@ public fun IqujiPopupMenu(
                     style = GlassDefaults.overlay(shape = IqujiThemeTokens.shapes.panel),
                 ) {
                     Column(
-                        modifier = Modifier.padding(6.dp),
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(IqujiThemeTokens.spacing.small),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         items.forEach { item ->
@@ -108,6 +114,7 @@ public fun IqujiPopupMenu(
                                         .fillMaxWidth()
                                         .clip(itemShape)
                                         .background(if (item.selected) tokens.controlTint else Color.Transparent, itemShape)
+                                        .semantics { if (item.selected) selected = true }
                                         .coreClickable(
                                             interactionSource = remember { MutableInteractionSource() },
                                             enabled = item.enabled,
@@ -116,6 +123,7 @@ public fun IqujiPopupMenu(
                                             onDismissRequest()
                                             item.onClick()
                                         }
+                                        .heightIn(min = IqujiThemeTokens.style.minimumTouchTarget)
                                         .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.small + 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),

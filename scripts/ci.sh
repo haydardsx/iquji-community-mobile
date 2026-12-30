@@ -23,7 +23,7 @@ if [[ "${1:-}" == --quick ]]; then exit 0; fi
 ./gradlew --no-daemon --console=plain testAndroidHostTest iosSimulatorArm64Test \
   publishAllPublicationsToLocalVerificationRepository :demo:assembleDebug :demo:assembleRelease \
   :demo:shared:linkReleaseFrameworkIosSimulatorArm64 "$@"
-python3 "$checks_root/scripts/check_publication.py" build/maven-repository --root "$candidate_root"
+python3 "$checks_root/scripts/check_publication.py" build/maven-repository --root "$candidate_root" --check-demo
 python3 "$checks_root/.github/scripts/public_tree.py" --directory build/maven-repository
 python3 "$checks_root/scripts/verify_consumer.py" --repository "$candidate_root/build/maven-repository"
 bash site/build-showcase.sh --no-daemon

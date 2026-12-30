@@ -304,6 +304,85 @@ async function interactions(page) {
   console.log('Navigation, state, reload, language and color modes ✓');
 }
 
+async function pickerAndAppearance(browser) {
+  const page = await testPage(browser);
+  const frame = preview(page);
+  const button = name => frame.getByRole('button', { name, exact: true });
+  const settle = () => frame.locator('body').evaluate(() => new Promise(
+    done => requestAnimationFrame(() => requestAnimationFrame(done)),
+  ));
+  // 在未缩放的预览视口中校验触控面积和居中定位，不依赖外层手机壳的显示比例。
+  const centered = async (name, previousWidth = 0, expand = true) => {
+    await settle();
+    const item = await button(name).elementHandle();
+    await page.waitForFunction(({ el, previousWidth, expand }) => {
+      const list = el.closest('[role=list]').getBoundingClientRect();
+      const row = el.getBoundingClientRect();
+      return (expand ? row.width > previousWidth : row.width < previousWidth) &&
+        Math.abs(row.y + row.height / 2 - list.y - list.height / 2) <= 1;
+    }, { el: item, previousWidth, expand });
+    const { width, height } = await item.evaluate(el => el.getBoundingClientRect().toJSON());
+    assert(height >= 48, name + ' target height ' + height);
+    return width;
+  };
+  await openPreview(page, '/ui/wheel-picker', 'wheel-picker');
+  await centered('Shanghai');
+  await button('Edge').click({ force: true });
+  let width = await centered('Edge');
+  await page.locator('.style-toggle').click();
+  await page.locator(menu + ' [data-material="Glass"]').click();
+  for (const density of ['Compact', 'Standard', 'Relaxed']) {
+    await page.locator(menu + ' [data-density="' + density + '"]').click();
+    await frame.locator('html[data-applied-preferences^="' + density + '/Glass/"]').waitFor();
+    width = await centered('Edge', width, density === 'Compact');
+  }
+  await page.keyboard.press('Escape');
+
+  await openPreview(page, '/ui/option-picker-sheet', 'option-picker-sheet');
+  // 给抽屉一个横屏高度，确认操作区不会被滚轮挤出窗口。
+  await page.locator(phone).evaluate(el => { el.style.height = '340px'; });
+  const trigger = button('Open option sheet (beta)');
+  await page.waitForFunction(el => el.getBoundingClientRect().bottom <= 340, await trigger.elementHandle());
+  const target = await trigger.boundingBox();
+  await trigger.click({ force: true });
+  const title = frame.getByRole('heading', { name: 'Release channel' });
+  await title.click({ force: true });
+  await centered('Beta');
+  await button('Stable').click({ force: true });
+  await centered('Stable');
+  assert(await button('Confirm').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+  await button('Confirm').click({ force: true });
+  await title.waitFor({ state: 'hidden' });
+  await settle();
+  await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+  await title.waitFor();
+  await centered('Stable');
+  await button('Cancel').click({ force: true });
+  await title.waitFor({ state: 'hidden' });
+
+  await openPreview(page, '/ui/glass', 'glass');
+  await page.locator('.style-toggle').click();
+  await page.locator(presetButton('liquid-glass')).click();
+  await page.keyboard.press('Escape');
+  await checkTheme(page, 'liquid-glass', 'light');
+  await settle();
+  const glass = await checkPixels(page, 'light');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', { features: [
+    { name: 'prefers-reduced-motion', value: 'reduce' },
+    { name: 'prefers-reduced-transparency', value: 'reduce' },
+  ] });
+  // Chromium 的媒体模拟不保证派发透明度变化事件，重载后校验首次绘制。
+  await openPreview(page, '/ui/glass', 'glass');
+  await checkTheme(page, 'liquid-glass', 'light');
+  await frame.locator('html[data-applied-preferences*="/false/"]').waitFor();
+  await settle();
+  assert(!glass.equals(await checkPixels(page, 'light')), 'Reduced transparency did not change the glass surface');
+  await cdp.detach();
+  await page.close();
+  console.log('Wheel targets, density, material state, constrained sheet and reduced transparency ✓');
+}
+
 async function narrowScreens(browser) {
   const page = await testPage(browser);
   await page.setViewportSize({ width: 360, height: 800 });
@@ -325,6 +404,7 @@ try {
   await examples(sample);
   await interactions(sample);
   await sample.close();
+  await pickerAndAppearance(browser);
   const routes = [...previews];
   const checks = Array.from({ length: 4 }, async () => {
     const page = await testPage(browser);

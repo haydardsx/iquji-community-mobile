@@ -16,16 +16,8 @@ import com.iquji.mobile.community.component.shape.ShapeDefaults
 import com.iquji.mobile.community.component.shape.ShapeTokens
 import com.iquji.mobile.community.component.shape.SmoothRoundedCornerShape
 
-internal fun ThemeConfig.presetSpacing(style: ThemeStyleTokens): SpacingTokens {
-    val spacing = SpacingDefaults.tokens(spacingPreset)
-    return spacing.copy(
-        extraSmall = spacing.extraSmall * style.gapScale,
-        small = spacing.small * style.gapScale,
-        medium = spacing.medium * style.gapScale,
-        large = spacing.large * style.gapScale,
-        extraLarge = spacing.extraLarge * style.gapScale,
-    )
-}
+internal fun ThemeConfig.presetSpacing(style: ThemeStyleTokens): SpacingTokens =
+    SpacingDefaults.tokens(spacingPreset).scaled(style.gapScale)
 
 internal fun ThemeConfig.presetTypography(): ThemeTypography {
     val style = when (preset) {

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -34,7 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -148,6 +151,9 @@ public fun IqujiBottomNavigation(
     val tokens = IqujiThemeTokens.colors
     val pillShape = IqujiThemeTokens.shapes.pill
     val activeIndex = destinations.indexOfFirst { it.key == selected }
+    val labelHeight = with(LocalDensity.current) { IqujiThemeTokens.typography.labelSmall.lineHeight.toDp() }
+    val iconHeight = if (destinations.any { it.icon != null }) 20.dp else 0.dp
+    val itemHeight = maxOf(54.dp, labelHeight + iconHeight + IqujiThemeTokens.spacing.small)
 
     Box(
         modifier = modifier
@@ -169,7 +175,7 @@ public fun IqujiBottomNavigation(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(5.dp)
-                    .height(54.dp),
+                    .height(itemHeight),
             ) {
                 val slotWidth = maxWidth / destinations.size
                 if (activeIndex >= 0) {
@@ -220,7 +226,7 @@ public fun IqujiBottomNavigation(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 destination.icon?.let { iconSlot ->
-                                    Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(20.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                                         CompositionLocalProvider(IqujiLocalContentColor provides tint) {
                                             iconSlot()
                                         }
@@ -328,7 +334,10 @@ public fun IqujiNavigationTabs(
                                 role = Role.Tab,
                                 onClick = { onSelected(destination.key) },
                             )
-                            .heightIn(min = 36.dp)
+                            .sizeIn(
+                                minWidth = IqujiThemeTokens.style.minimumTouchTarget,
+                                minHeight = IqujiThemeTokens.style.minimumTouchTarget,
+                            )
                             .padding(horizontal = IqujiThemeTokens.spacing.medium, vertical = IqujiThemeTokens.spacing.extraSmall + 2.dp),
                         contentAlignment = Alignment.Center,
                     ) {
